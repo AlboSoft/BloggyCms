@@ -24,6 +24,10 @@ abstract class Middleware {
         $this->db = $db;
         $this->routeParams = $routeParams;
     }
+
+    public function setRouteParams(array $routeParams): void {
+        $this->routeParams = $routeParams;
+    }
     
     /**
     * Обработка middleware

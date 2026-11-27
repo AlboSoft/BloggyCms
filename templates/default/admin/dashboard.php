@@ -32,7 +32,7 @@
                         <div class="language-icon">
                             <?php 
                             $currentLang = $_SESSION['admin_language'] ?? SettingsHelper::get('general', 'admin_language', 'ru_RU');
-                            $langFlag = $currentLang === 'ru_RU' ? '🇷🇺' : ($currentLang === 'en_EN' ? '🇬🇧' : '🌐');
+                            $langFlag = strcasecmp((string)$currentLang, 'ru_ru') === 0 ? '🇷🇺' : (strcasecmp((string)$currentLang, 'en_en') === 0 ? '🇬🇧' : '🌐');
                             ?>
                             <div class="language-icon-inner">
                                 <?php echo bloggy_icon('bs', 'translate', '24', '#6c757d'); ?>

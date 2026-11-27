@@ -30,7 +30,7 @@ class CommentsSettings {
                     \FieldFactory::icon('icon_badge', [
                         'title' => LANG_CONTROLLER_COMMENTS_SETTINGS_ICON_BADGE,
                         'default' => 'bs:rocket',
-                        'icons_page_url' => '/admin/icons',
+                        'icons_page_url' => ADMIN_URL . '/icons',
                         'show' => 'field:show_admin_badge'
                     ]),
                     \FieldFactory::color('bg_badge', [
@@ -63,6 +63,38 @@ class CommentsSettings {
                             ]
                         ]
                     ])
+                ]
+            ]),
+
+            new \Fieldset(LANG_CONTROLLER_COMMENTS_SETTINGS_FIELDSET_SPAM, [
+                'icon' => 'bi bi-shield-check',
+                'columns' => '12',
+                'fields' => [
+                    \FieldFactory::checkbox('enable_captcha', [
+                        'title' => LANG_CONTROLLER_COMMENTS_SETTINGS_ENABLE_CAPTCHA,
+                        'default' => true,
+                        'switch' => true,
+                    ]),
+                    \FieldFactory::checkbox('captcha_guests_only', [
+                        'title' => LANG_CONTROLLER_COMMENTS_SETTINGS_CAPTCHA_GUESTS_ONLY,
+                        'default' => true,
+                        'switch' => true,
+                        'show' => 'field:enable_captcha',
+                    ]),
+                    \FieldFactory::select('captcha_type', [
+                        'title' => LANG_CONTROLLER_COMMENTS_SETTINGS_CAPTCHA_TYPE,
+                        'default' => 'math',
+                        'options' => [
+                            'math' => LANG_CONTROLLER_COMMENTS_SETTINGS_CAPTCHA_TYPE_MATH,
+                            'text' => LANG_CONTROLLER_COMMENTS_SETTINGS_CAPTCHA_TYPE_TEXT,
+                            'image' => LANG_CONTROLLER_COMMENTS_SETTINGS_CAPTCHA_TYPE_IMAGE,
+                        ],
+                        'show' => 'field:enable_captcha',
+                    ]),
+                    \FieldFactory::number('max_submissions_per_ip', [
+                        'title' => LANG_CONTROLLER_COMMENTS_SETTINGS_RATE_LIMIT,
+                        'default' => 15,
+                    ]),
                 ]
             ]),
 

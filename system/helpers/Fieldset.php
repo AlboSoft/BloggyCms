@@ -42,6 +42,14 @@ class Fieldset {
         $this->fields[] = $field;
         return $this;
     }
+
+    /**
+    * Возвращает все поля группы
+    * @return array
+    */
+    public function getFields(): array {
+        return is_array($this->fields) ? $this->fields : [];
+    }
     
     /**
     * Рендерит всю группу полей 

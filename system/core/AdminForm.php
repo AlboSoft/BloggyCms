@@ -67,33 +67,48 @@ abstract class AdminForm {
     public function getFieldMapping(): array {
         $mapping = [];
         $fieldsets = $this->getFieldsets();
-        
+
         foreach ($fieldsets as $fieldset) {
-            // Получаем поля через рефлексию (нужно будет добавить метод в Fieldset)
-            // Пока оставляем пустым, дочерние классы будут определять маппинг явно
+            if (!method_exists($fieldset, 'getFields')) {
+                continue;
+            }
+            foreach ($fieldset->getFields() as $field) {
+                if (!is_object($field) || !method_exists($field, 'getName')) {
+                    continue;
+                }
+                $name = $field->getName();
+                if (!$name || ($field instanceof FieldAlert)) {
+                    continue;
+                }
+                $mapping[$name] = [
+                    'storage' => method_exists($field, 'getStorage') ? $field->getStorage() : 'field',
+                    'db_field' => method_exists($field, 'getDbField') ? $field->getDbField() : $name,
+                    'json_key' => method_exists($field, 'getJsonKey') ? ($field->getJsonKey() ?: $name) : $name,
+                ];
+            }
         }
-        
+
         return $mapping;
     }
-    
+
     /**
-    * Рендерит форму
+    * Рендерит форму вместе со скрытым CSRF-полем
     * @param array $currentData Текущие данные для заполнения формы
     * @return string HTML формы
     */
     public function render(array $currentData = []): string {
         $fieldsets = $this->getFieldsets();
-        $html = '';
-        
+        $html = CsrfToken::field(get_class($this));
+
         foreach ($fieldsets as $fieldset) {
             $html .= $fieldset->render($currentData);
         }
-        
+
         return $html;
     }
-    
+
     /**
-    * Обрабатывает отправку формы
+    * Обрабатывает отправку формы (включая обязательную проверку CSRF и валидацию полей)
     * @param array $postData Данные из $_POST
     * @param array $files Данные из $_FILES
     * @return bool true если данные валидны и обработаны
@@ -102,10 +117,16 @@ abstract class AdminForm {
         $this->isSubmitted = true;
         $this->rawData = $postData;
         $this->files = $files;
-        
+
+        $token = (string)($postData['csrf_token'] ?? '');
+        if (!$this->verifyCsrfToken($token) && !CsrfToken::verifyRequest(get_class($this))) {
+            $this->addError('csrf_token', 'Invalid CSRF token');
+            return false;
+        }
+
         $this->data = $this->prepareData($postData, $files);
         $this->validate();
-        
+
         return $this->isValid();
     }
     
@@ -150,6 +171,36 @@ abstract class AdminForm {
     */
     public function validate(): void {
         $fieldsets = $this->getFieldsets();
+        foreach ($fieldsets as $fieldset) {
+            if (!method_exists($fieldset, 'getFields')) {
+                continue;
+            }
+            foreach ($fieldset->getFields() as $field) {
+                if (!is_object($field) || !method_exists($field, 'getName')) {
+                    continue;
+                }
+                $name = $field->getName();
+                $options = method_exists($field, 'getOptions') ? $field->getOptions() : [];
+                $label = !empty($options['title']) ? $options['title'] : $name;
+
+                $dbField = method_exists($field, 'getDbField') ? $field->getDbField() : $name;
+                $val = $this->data['fields'][$dbField]
+                    ?? $this->data['json'][$name]
+                    ?? $this->rawData[$name]
+                    ?? ($this->rawData['settings'][$name] ?? null);
+
+                if (method_exists($field, 'isRequired') && $field->isRequired()) {
+                    if ($val === null || (is_string($val) && trim($val) === '') || (is_array($val) && empty($val))) {
+                        $this->addError($name, sprintf('%s is required', $label));
+                        continue;
+                    }
+                }
+
+                if (!empty($options['maxlength']) && is_string($val) && mb_strlen($val) > (int)$options['maxlength']) {
+                    $this->addError($name, sprintf('%s exceeds maximum length (%d)', $label, (int)$options['maxlength']));
+                }
+            }
+        }
     }
     
     /**

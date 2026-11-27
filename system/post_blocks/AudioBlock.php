@@ -444,7 +444,8 @@ class AudioBlock extends BasePostBlock {
                     throw new Exception(LANG_POSTBLOCK_AUDIO_ERROR_INVALID_FORMAT);
                 }
 
-                $safeName = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($file['name']));
+                $stem = \FileUpload::sanitizeStem(pathinfo($file['name'] ?? '', PATHINFO_FILENAME));
+                $safeName = bin2hex(random_bytes(8)) . ($stem !== '' ? '_' . $stem : '') . '.mp3';
                 $destPath = $uploadDir . $safeName;
 
                 if (!move_uploaded_file($file['tmp_name'], $destPath)) {

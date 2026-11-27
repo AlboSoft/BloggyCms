@@ -218,54 +218,43 @@ class Edit extends PostAction {
     */
     private function processFeaturedImage($post) {
         if (!empty($_POST['uploaded_image_path'])) {
-            $this->deleteOldImage($post['featured_image']);
-            return $_POST['uploaded_image_path'];
+            $candidate = basename((string)$_POST['uploaded_image_path']);
+            if ($candidate === $_POST['uploaded_image_path'] &&
+                preg_match('/^[a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|gif|webp)$/i', $candidate) &&
+                is_file(UPLOADS_PATH . '/images/' . $candidate)) {
+                if (($post['featured_image'] ?? '') !== $candidate) {
+                    $this->deleteOldImage($post['featured_image'] ?? null);
+                }
+                return $candidate;
+            }
+            return $post['featured_image'] ?? null;
         }
-        
+
         if (!empty($_FILES['featured_image']['tmp_name'])) {
-            return $this->uploadNewImage($post['featured_image']);
+            return $this->uploadNewImage($post['featured_image'] ?? null);
         }
-        
+
         if (isset($_POST['remove_featured_image']) && $_POST['remove_featured_image'] == '1') {
-            $this->deleteOldImage($post['featured_image']);
+            $this->deleteOldImage($post['featured_image'] ?? null);
             return null;
         }
-        
+
         return $post['featured_image'] ?? null;
     }
 
-    /**
-    * Загружает новое изображение на сервер
-    * @param string|null $oldImage Имя старого изображения для удаления
-    * @return string|null Имя загруженного файла или null
-    */
     private function uploadNewImage($oldImage) {
         $uploadDir = UPLOADS_PATH . '/images/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-        
-        $fileName = uniqid() . '_' . basename($_FILES['featured_image']['name']);
-        $targetPath = $uploadDir . $fileName;
-
-        if (move_uploaded_file($_FILES['featured_image']['tmp_name'], $targetPath)) {
-            $this->deleteOldImage($oldImage);
-            return $fileName;
-        }
-        
-        return null;
+        $fileName = \FileUpload::uploadImage($_FILES['featured_image'], $uploadDir, 5120);
+        $this->deleteOldImage($oldImage);
+        return $fileName;
     }
 
-    /**
-    * Удаляет старое изображение с сервера
-    * @param string|null $imageName Имя файла для удаления
-    * @return void
-    */
     private function deleteOldImage($imageName) {
         if (!empty($imageName)) {
-            $oldImagePath = UPLOADS_PATH . '/images/' . $imageName;
-            if (file_exists($oldImagePath)) {
-                unlink($oldImagePath);
+            $safeName = basename((string)$imageName);
+            $oldImagePath = UPLOADS_PATH . '/images/' . $safeName;
+            if ($safeName !== '' && is_file($oldImagePath)) {
+                @unlink($oldImagePath);
             }
         }
     }

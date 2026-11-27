@@ -184,18 +184,18 @@ class AdminIndex extends SettingsAction {
         }
         
         $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $fileType = mime_content_type($file['tmp_name']);
-        
-        if (!in_array($fileType, $allowedTypes)) {
+        $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name'], $allowedTypes);
+
+        if ($safeExt === null) {
             throw new \Exception(LANG_ACTION_SETTINGS_ADMININDEX_INVALID_IMAGE_TYPE);
         }
-        
+
         if ($file['size'] > 5 * 1024 * 1024) {
             throw new \Exception(LANG_ACTION_SETTINGS_ADMININDEX_IMAGE_TOO_LARGE);
         }
-        
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $fileName = uniqid() . '_' . $this->generateSlug(pathinfo($file['name'], PATHINFO_FILENAME)) . '.' . $extension;
+
+        $slugStem = $this->generateSlug(pathinfo($file['name'], PATHINFO_FILENAME));
+        $fileName = bin2hex(random_bytes(8)) . ($slugStem !== '' ? '_' . $slugStem : '') . '.' . $safeExt;
         $targetPath = $uploadDir . $fileName;
         
         if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
@@ -258,10 +258,13 @@ class AdminIndex extends SettingsAction {
             try {
                 $file = $_FILES['favicon_file'];
                 
-                $allowedTypes = ['ico', 'png', 'svg', 'jpg', 'jpeg', 'gif', 'webp'];
-                $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-                
-                if (!in_array($extension, $allowedTypes)) {
+                $allowedFaviconMimes = [
+                    'image/x-icon', 'image/vnd.microsoft.icon',
+                    'image/png', 'image/jpeg', 'image/gif', 'image/webp'
+                ];
+                $extension = \FileUpload::verifyImageAndGetExtension($file['tmp_name'], $allowedFaviconMimes);
+
+                if ($extension === null || ($file['size'] ?? 0) > 2 * 1024 * 1024) {
                     throw new \Exception(LANG_ACTION_SETTINGS_ADMININDEX_FAVICON_INVALID_TYPE);
                 }
                 

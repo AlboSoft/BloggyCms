@@ -144,23 +144,20 @@ class Create extends PostAction {
     */
     private function processFeaturedImage() {
         if (!empty($_POST['uploaded_image_path'])) {
-            return $_POST['uploaded_image_path'];
+            $candidate = basename((string)$_POST['uploaded_image_path']);
+            if ($candidate === $_POST['uploaded_image_path'] &&
+                preg_match('/^[a-zA-Z0-9_-]+\.(?:jpg|jpeg|png|gif|webp)$/i', $candidate) &&
+                is_file(UPLOADS_PATH . '/images/' . $candidate)) {
+                return $candidate;
+            }
+            throw new \Exception(LANG_ACTION_POSTS_CREATE_ERROR_IMAGE_UPLOAD);
         }
-        
+
         if (!empty($_FILES['featured_image']['tmp_name'])) {
             $uploadDir = UPLOADS_PATH . '/images/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            $fileName = uniqid() . '_' . basename($_FILES['featured_image']['name']);
-            $targetPath = $uploadDir . $fileName;
-
-            if (!move_uploaded_file($_FILES['featured_image']['tmp_name'], $targetPath)) {
-                throw new \Exception(LANG_ACTION_POSTS_CREATE_ERROR_IMAGE_UPLOAD);
-            }
-            return $fileName;
+            return \FileUpload::uploadImage($_FILES['featured_image'], $uploadDir, 5120);
         }
-        
+
         return null;
     }
 

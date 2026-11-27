@@ -63,7 +63,7 @@
 | | |
 |---|---|
 | ⚡ **Никакой сборки** | Без Composer, npm, консольных команд и миграций. Загрузите файлы, откройте домен и пройдите мастер из четырёх шагов. |
-| 🧩 **Всё — модуль** | 26 встроенных контроллеров, каждый самодостаточен: `manifest.php`, `routes.php`, `Model.php`, `actions/`, `permissions.php`, `hooks/`. |
+| 🧩 **Всё — модуль** | 28 встроенных контроллеров в самодостаточных папках (`manifest.php`, `routes.php`, `actions/`, а также при необходимости `Model.php`, `Settings.php`, `permissions.php`, `hooks/`). |
 | 🧱 **Блоки вместо WYSIWYG** | 16 пост-блоков и 12 HTML-блоков «из коробки». Контент остаётся структурированной разметкой, а не мешаниной из инлайн-стилей. |
 | 🪝 **Событийное ядро** | `Event::listen()`, `Event::trigger()`, `Event::filter()` с приоритетами. Расширяйте что угодно, не трогая файлы ядра. |
 | 🔐 **Безопасность внутри** | Права по группам пользователей, CSRF-токены, middleware для админки, капча (математическая, текстовая, графическая, honeypot), защита от перебора паролей, проверка загружаемых файлов. |
@@ -89,7 +89,7 @@
 
 ### Архитектура
 
-Ядро намеренно компактное и читаемое — 24 класса ядра, 40 хелперов и никакого фреймворка «под капотом».
+Ядро намеренно компактное и читаемое — 25 классов ядра и 39 файлов хелперов (плюс подпапка `fields/`), без фреймворка «под капотом».
 
 | Компонент | Роль |
 |---|---|
@@ -187,15 +187,23 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    # Запрет исполнения любых скриптов в директории пользовательских загрузок
+    location ~* ^/uploads/.*\.(?:php\d*|phtml|phar|phps|cgi|pl|py|sh)$ {
+        deny all;
+    }
+
+    # Защита скрытых файлов (.git, .env, .htaccess) и внутренних директорий движка
+    location ~ /\.(?!well-known) { deny all; }
+    location ^~ /system/          { deny all; }
+    location ~* ^/cache/(?!.*\.(?:css|js)$) { deny all; }
+    location ^~ /install/         { deny all; }  # включите после установки
+
     location ~ \.php$ {
+        try_files $uri =404;
         include fastcgi_params;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
     }
-
-    # Внутренние файлы движка не должны быть доступны напрямую
-    location ^~ /system/  { deny all; }
-    location ^~ /install/ { deny all; }  # включите после установки
 }
 ```
 
@@ -210,10 +218,10 @@ BloggyCMS/
 ├── install/                   # Двуязычный мастер установки из 4 шагов + демо-данные
 ├── system/
 │   ├── config/                # version.ini, создаваемые config.php / database.php
-│   ├── controllers/           # 26 модулей (posts, pages, users, seo, addons, …)
-│   ├── core/                  # 24 класса ядра: Event, Router, App, Database, …
+│   ├── controllers/           # 28 модулей (posts, pages, templates, users, seo, addons, …)
+│   ├── core/                  # 25 классов ядра: Event, Router, App, Database, …
 │   ├── fields/                # 12 типов пользовательских полей
-│   ├── helpers/               # 40 хелперов: API, Auth, CSRF, Captcha, Backup, …
+│   ├── helpers/               # 39 хелперов (+ fields/): API, Auth, CSRF, Captcha, …
 │   ├── html_blocks/           # 12 HTML-блоков для страниц и лейаутов
 │   ├── languages/             # Наборы локалей ru_RU и en_En
 │   └── post_blocks/           # 16 контентных блоков для редактора постов

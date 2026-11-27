@@ -1,5 +1,10 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/helpers.php';
+install_require_entrypoint();
+install_enforce_lock();
 
 $current_lang = $_SESSION['install_lang'] ?? 'ru';
 
@@ -78,34 +83,52 @@ if (isset($_SESSION['db_connected']) && $_SESSION['db_connected']) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!install_verify_csrf()) {
+        $errors[] = $current_lang == 'ru' ? 'Недействительный токен безопасности' : 'Invalid security token';
+    }
+
     $dbConfig = array_merge($dbConfig, [
-        'host' => $_POST['db_host'] ?? 'localhost',
-        'name' => $_POST['db_name'] ?? '',
-        'user' => $_POST['db_user'] ?? '',
-        'pass' => $_POST['db_pass'] ?? '',
-        'prefix' => $_POST['db_prefix'] ?? 'bc_',
-        'port' => $_POST['db_port'] ?? '3306',
+        'host' => trim((string)($_POST['db_host'] ?? 'localhost')),
+        'name' => trim((string)($_POST['db_name'] ?? '')),
+        'user' => trim((string)($_POST['db_user'] ?? '')),
+        'pass' => (string)($_POST['db_pass'] ?? ''),
+        'prefix' => trim((string)($_POST['db_prefix'] ?? 'bc_')),
+        'port' => (string)(int)($_POST['db_port'] ?? 3306),
         'install_demo' => isset($_POST['install_demo']) ? 1 : 0
     ]);
     $_SESSION['db_config'] = $dbConfig;
 
-    if (empty($dbConfig['name'])) {
-        $errors[] = $t['db_name'] . ' - ' . ($current_lang == 'ru' ? 'обязательное поле' : 'required field');
+    if ($dbConfig['host'] === '' || !preg_match('/^[a-zA-Z0-9._:-]{1,253}$/', $dbConfig['host']) || strpos($dbConfig['host'], ';') !== false) {
+        $errors[] = $t['host'] . ' - ' . ($current_lang == 'ru' ? 'некорректное значение' : 'invalid value');
     }
-    
+    $portInt = (int)$dbConfig['port'];
+    if ($portInt < 1 || $portInt > 65535) {
+        $errors[] = $t['port'] . ' - ' . ($current_lang == 'ru' ? 'некорректный порт' : 'invalid port');
+    }
+    if ($dbConfig['name'] === '') {
+        $errors[] = $t['db_name'] . ' - ' . ($current_lang == 'ru' ? 'обязательное поле' : 'required field');
+    } elseif (!preg_match('/^[a-zA-Z0-9_$]{1,64}$/', $dbConfig['name'])) {
+        $errors[] = $t['db_name'] . ' - ' . ($current_lang == 'ru' ? 'допустимы только латинские буквы, цифры и _' : 'only letters, digits and _ are allowed');
+    }
+    if ($dbConfig['prefix'] !== '' && !preg_match('/^[a-zA-Z0-9_]{1,16}$/', $dbConfig['prefix'])) {
+        $errors[] = $t['db_prefix'] . ' - ' . ($current_lang == 'ru' ? 'допустимы только латинские буквы, цифры и _ (до 16 символов)' : 'only letters, digits and _ allowed (max 16 chars)');
+    }
+
     if (empty($errors)) {
         try {
-            $dsn = "mysql:host={$dbConfig['host']};port={$dbConfig['port']};charset=utf8mb4";
+            $dsn = "mysql:host={$dbConfig['host']};port={$portInt};charset=utf8mb4";
             $pdo = new PDO($dsn, $dbConfig['user'], $dbConfig['pass'], [
                 PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, 
                 PDO::ATTR_TIMEOUT => 5
             ]);
-            
-            $stmt = $pdo->query("SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = '{$dbConfig['name']}'");
+
+            $stmt = $pdo->prepare("SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?");
+            $stmt->execute([$dbConfig['name']]);
             if (!$stmt->fetch()) {
-                $errors[] = $t['db_not_exists'] . ": " . htmlspecialchars($dbConfig['name']);
+                $errors[] = $t['db_not_exists'] . ": " . $dbConfig['name'];
             } else {
-                $stmt = $pdo->query("SELECT COUNT(*) as table_count FROM information_schema.tables WHERE table_schema = '{$dbConfig['name']}'");
+                $stmt = $pdo->prepare("SELECT COUNT(*) as table_count FROM information_schema.tables WHERE table_schema = ?");
+                $stmt->execute([$dbConfig['name']]);
                 $result = $stmt->fetch(PDO::FETCH_ASSOC);
                 
                 if ($result['table_count'] > 0) {
@@ -172,6 +195,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php } ?>
 
 <form method="post" class="needs-validation" id="db-form" novalidate>
+    <?php echo install_csrf_field(); ?>
     <div class="form-row">
         <div class="form-group">
             <label class="form-label"><?php echo $t['host']; ?> <span class="required">*</span></label>
@@ -234,7 +258,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <div><strong><?php echo $t['important']; ?>:</strong> <?php echo $t['permissions_hint']; ?></div>
     </div>
     <div class="mt-4 flex-between">
-        <a href="?restart=1" class="btn btn-outline"><?php echo icon('bs', 'arrow-left', '16'); ?> <?php echo $t['back_btn']; ?></a>
+        <a href="?back=1" class="btn btn-outline"><?php echo icon('bs', 'arrow-left', '16'); ?> <?php echo $t['back_btn']; ?></a>
         <div class="flex">
             <button type="button" id="test-connection" class="btn btn-secondary"><?php echo icon('bs', 'plug', '16'); ?> <?php echo $t['test_btn']; ?></button>
             <button type="submit" class="btn btn-primary"><?php echo $t['connect_btn']; ?> <?php echo icon('bs', 'arrow-right', '16'); ?></button>

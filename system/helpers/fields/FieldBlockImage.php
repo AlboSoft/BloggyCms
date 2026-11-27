@@ -126,8 +126,11 @@ class FieldBlockImage extends Field {
                         }
                     }
                     
-                    $fileExtension = pathinfo($fileData['name'], PATHINFO_EXTENSION);
-                    $fileName = $repeaterName . '_' . $index . '_' . $fieldName . '_' . uniqid() . '.' . $fileExtension;
+                    $safeExt = \FileUpload::verifyImageAndGetExtension($fileData['tmp_name']);
+                    if ($safeExt === null || ($fileData['size'] ?? 0) > 5 * 1024 * 1024) {
+                        continue;
+                    }
+                    $fileName = \FileUpload::sanitizeStem((string)$repeaterName) . '_' . (int)$index . '_' . \FileUpload::sanitizeStem((string)$fieldName) . '_' . bin2hex(random_bytes(8)) . '.' . $safeExt;
                     $filePath = $uploadDir . $fileName;
                     
                     if (move_uploaded_file($fileData['tmp_name'], $filePath)) {

@@ -35,13 +35,24 @@ class App {
             session_start();
         }
         
-        $this->db = new Database();
+        $this->db = Database::getInstance();
         $this->router = new Router();
-        
-        AdminAuthMiddleware::handle();
-        
+
+        $this->registerMiddlewares();
+        $this->runMiddlewares();
+
         $this->initFieldShortcodes();
         $this->loadControllerHooks();
+
+        if (class_exists('Event')) {
+            if (method_exists('Event', 'initialize')) {
+                Event::initialize();
+            }
+            Event::trigger('app.init', [
+                'db' => $this->db,
+                'app' => $this
+            ]);
+        }
 
         $debugEnabled = SettingsHelper::get('general', 'debug_mode', false);
         DebugHandler::init($debugEnabled, $this->db);
@@ -60,8 +71,11 @@ class App {
     /**
     * Запуск всех middleware
     */
-    private function runMiddlewares() {
+    private function runMiddlewares(array $route = []) {
         foreach ($this->middlewares as $name => $middleware) {
+            if ($middleware instanceof Middleware) {
+                $middleware->setRouteParams($route);
+            }
             if (!$middleware->handle()) {
                 exit;
             }
@@ -138,7 +152,9 @@ class App {
     */
     private function initFieldShortcodes() {
         global $db;
-        $db = $this->db;
+        if (empty($db)) {
+            $db = $this->db;
+        }
         
         try {
             $fieldManager = new FieldManager($this->db);
@@ -266,6 +282,8 @@ class App {
                 }
             }
             
+            $this->runMiddlewares($route);
+
             $params = $route['params'] ?? [];
             $this->callControllerAction($controller, $actionName, $params);
         } else {

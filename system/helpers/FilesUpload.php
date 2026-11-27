@@ -40,8 +40,11 @@ class FilesUpload {
                 continue;
             }
             
-            $fileExtension = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
-            if (!empty($allowedTypes) && !in_array($fileExtension, $allowedTypes)) {
+            if (empty($allowedTypes)) {
+                $allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+            }
+            $tmpItem = $files['tmp_name'][$i];
+            if (!self::isImage($tmpItem)) {
                 $results[] = [
                     'success' => false,
                     'error' => sprintf(LANG_HELPER_FILESUPLOAD_INVALID_TYPE, implode(', ', $allowedTypes)),
@@ -49,15 +52,26 @@ class FilesUpload {
                 ];
                 continue;
             }
-            
+            $canonicalExt = \FileUpload::verifyImageAndGetExtension($tmpItem);
+            $normalizedAllowed = array_map(function($e) { return $e === 'jpeg' ? 'jpg' : strtolower($e); }, $allowedTypes);
+            if ($canonicalExt === null || !in_array($canonicalExt, $normalizedAllowed, true)) {
+                $results[] = [
+                    'success' => false,
+                    'error' => sprintf(LANG_HELPER_FILESUPLOAD_INVALID_TYPE, implode(', ', $allowedTypes)),
+                    'file_name' => $files['name'][$i]
+                ];
+                continue;
+            }
+
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);
             }
-            
-            $fileName = uniqid() . '_' . self::sanitizeFileName($files['name'][$i]);
-            $targetPath = $uploadDir . '/' . $fileName;
-            
-            if (!move_uploaded_file($files['tmp_name'][$i], $targetPath)) {
+
+            $stem = \FileUpload::sanitizeStem(pathinfo($files['name'][$i], PATHINFO_FILENAME));
+            $fileName = bin2hex(random_bytes(8)) . ($stem !== '' ? '_' . $stem : '') . '.' . $canonicalExt;
+            $targetPath = rtrim($uploadDir, '/\\') . '/' . $fileName;
+
+            if (!move_uploaded_file($tmpItem, $targetPath)) {
                 $results[] = [
                     'success' => false,
                     'error' => LANG_HELPER_FILESUPLOAD_SAVE_ERROR,
@@ -221,12 +235,7 @@ class FilesUpload {
     * @return bool true если файл является изображением
     */
     public static function isImage($filePath) {
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mimeType = finfo_file($finfo, $filePath);
-        finfo_close($finfo);
-        
-        return in_array($mimeType, $allowedTypes);
+        return \FileUpload::verifyImageAndGetExtension((string)$filePath) !== null;
     }
     
     /**

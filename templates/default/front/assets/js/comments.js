@@ -394,6 +394,13 @@ class CommentsSystem {
             
             const result = await response.json();
             
+            if (result.captcha_html) {
+                const capEl = form.querySelector('.captcha-container');
+                if (capEl) {
+                    capEl.outerHTML = result.captcha_html;
+                }
+            }
+
             if (result.success) {
                 this.handleCommentSuccess(result, form);
             } else {

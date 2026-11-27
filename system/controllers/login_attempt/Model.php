@@ -21,20 +21,21 @@ class LoginAttemptModel {
     * @return string IP адрес клиента
     */
     public function getClientIP() {
-        $ip = $_SERVER['HTTP_CLIENT_IP'] ?? 
-              $_SERVER['HTTP_X_FORWARDED_FOR'] ?? 
-              $_SERVER['HTTP_X_FORWARDED'] ?? 
-              $_SERVER['HTTP_FORWARDED_FOR'] ?? 
-              $_SERVER['HTTP_FORWARDED'] ?? 
-              $_SERVER['REMOTE_ADDR'] ?? 
-              '0.0.0.0';
-        
-        if (strpos($ip, ',') !== false) {
-            $ips = explode(',', $ip);
-            $ip = trim($ips[0]);
+        $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+
+        if (defined('TRUSTED_PROXIES') && is_array(TRUSTED_PROXIES) && in_array($remoteAddr, TRUSTED_PROXIES, true)) {
+            $forwarded = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '';
+            if ($forwarded !== '') {
+                $ips = array_map('trim', explode(',', $forwarded));
+                foreach ($ips as $candidate) {
+                    if (filter_var($candidate, FILTER_VALIDATE_IP)) {
+                        return $candidate;
+                    }
+                }
+            }
         }
-        
-        return $ip;
+
+        return filter_var($remoteAddr, FILTER_VALIDATE_IP) ? $remoteAddr : '0.0.0.0';
     }
 
     /**

@@ -54,10 +54,11 @@ class LanguageController extends Controller {
             Notification::success(LANG_CONTROLLER_LANGUAGE_SAVE_SUCCESS);
             
             if ($languageChanged) {
-                $languageDisplayName = ($adminLanguage === 'en_En') ? LANG_CONTROLLER_LANGUAGE_ENGLISH : LANG_CONTROLLER_LANGUAGE_RUSSIAN;
-                
+                $languageDisplayName = (strcasecmp($adminLanguage, 'en_en') === 0) ? LANG_CONTROLLER_LANGUAGE_ENGLISH : LANG_CONTROLLER_LANGUAGE_RUSSIAN;
+                $htmlLang = htmlspecialchars(strtolower(substr((string)$adminLanguage, 0, 2)), ENT_QUOTES, 'UTF-8');
+
                 echo '<!DOCTYPE html>
-                    <html lang="ru">
+                    <html lang="' . $htmlLang . '">
                     <head>
                         <meta charset="UTF-8">
                         <meta name="viewport" content="width=device-width, initial-scale=1.0">

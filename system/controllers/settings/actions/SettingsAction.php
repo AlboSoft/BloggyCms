@@ -266,50 +266,73 @@ abstract class SettingsAction {
     * @return void
     */
     protected function updateConfigTemplate($template) {
-        $configFile = BASE_PATH . '/system/config/config.php';
-        
-        if (!file_exists($configFile) || !is_writable($configFile)) {
-            throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONFIG_NOT_WRITABLE);
+        $template = trim((string)$template);
+        if (!preg_match('/^[a-zA-Z0-9_-]+$/', $template) || !is_dir(TEMPLATES_PATH . '/' . $template)) {
+            throw new \Exception('Invalid template name');
         }
-        
-        $content = file_get_contents($configFile);
-        $newContent = preg_replace(
-            "/define\('DEFAULT_TEMPLATE',\s*'([^']*)'\);/",
-            "define('DEFAULT_TEMPLATE', '$template');",
-            $content
-        );
-        
-        if ($content !== $newContent) {
-            file_put_contents($configFile, $newContent);
-        }
+
+        $this->safelyUpdateConfigConstant('DEFAULT_TEMPLATE', $template);
     }
 
     /**
     * Обновляет базовый URL сайта в конфигурационном файле
     * @param string $newUrl Новый базовый URL
-    * @throws \Exception Если файл конфигурации недоступен для записи
+    * @throws \Exception Если файл конфигурации недоступен для записи или URL некорректен
     * @return void
     */
     protected function updateConfigBaseUrl($newUrl) {
+        $newUrl = rtrim(trim((string)$newUrl), '/');
+        if ($newUrl === '' || preg_match('/[\r\n\0]/', $newUrl) ||
+            !filter_var($newUrl, FILTER_VALIDATE_URL) ||
+            !preg_match('#^https?://#i', $newUrl)) {
+            throw new \Exception('Invalid BASE_URL');
+        }
+
+        $this->safelyUpdateConfigConstant('BASE_URL', $newUrl);
+    }
+
+    /**
+    * Безопасно обновляет строковую константу в config.php с экранированием, бэкапом и атомарной записью
+    */
+    private function safelyUpdateConfigConstant(string $constName, string $value): void {
         $configFile = BASE_PATH . '/system/config/config.php';
-        
+
         if (!file_exists($configFile) || !is_writable($configFile)) {
             throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONFIG_NOT_WRITABLE);
         }
-        
-        $content = file_get_contents($configFile);
-        $newUrl = rtrim($newUrl, '/');
-        
-        $escapedCurrent = preg_quote(BASE_URL, '/');
-        
-        $newContent = preg_replace(
-            "/define\('BASE_URL',\s*'{$escapedCurrent}'\);/",
-            "define('BASE_URL', '{$newUrl}');",
-            $content
-        );
-        
-        if ($newContent !== $content) {
-            file_put_contents($configFile, $newContent);
+
+        $fp = fopen($configFile, 'rb');
+        if (!$fp) {
+            throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONFIG_NOT_WRITABLE);
+        }
+        flock($fp, LOCK_SH);
+        $content = stream_get_contents($fp);
+        flock($fp, LOCK_UN);
+        fclose($fp);
+
+        if (!is_string($content) || $content === '') {
+            throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONFIG_NOT_WRITABLE);
+        }
+
+        $exported = var_export($value, true);
+        $pattern = "/define\(\s*'" . preg_quote($constName, '/') . "'\s*,\s*'(?:\\\\.|[^'\\\\])*'\s*\)\s*;/";
+        $newContent = preg_replace_callback($pattern, function() use ($constName, $exported) {
+            return "define('{$constName}', {$exported});";
+        }, $content, 1, $replacedCount);
+
+        if ($replacedCount === 0 || $newContent === null || $newContent === $content) {
+            return;
+        }
+
+        @copy($configFile, $configFile . '.bak');
+        $tmpFile = $configFile . '.tmp.' . uniqid('', true);
+        if (file_put_contents($tmpFile, $newContent, LOCK_EX) === false) {
+            @unlink($tmpFile);
+            throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONFIG_NOT_WRITABLE);
+        }
+        if (!@rename($tmpFile, $configFile)) {
+            @unlink($tmpFile);
+            throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONFIG_NOT_WRITABLE);
         }
     }
 }

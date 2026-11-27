@@ -209,96 +209,117 @@
                     }
                     
                     $isPasswordProtected = isset($item['password_protected']) && $item['password_protected'] == 1;
-                    $title = html($item['title'] ?? '');
-                    $description = html($item['description'] ?? $item['short_description'] ?? '');
-                    
-                    if (!empty($query)) {
-                        $words = explode(' ', $query);
-                        foreach ($words as $word) {
-                            if (mb_strlen($word) > 2) {
-                                $title = preg_replace('/(' . preg_quote($word, '/') . ')/iu', '<mark>$1</mark>', $title);
-                                $description = preg_replace('/(' . preg_quote($word, '/') . ')/iu', '<mark>$1</mark>', $description);
-                            }
+                    $rawTitle = (string)($item['title'] ?? '');
+                    $rawDesc = mb_strimwidth(strip_tags((string)($item['description'] ?? $item['short_description'] ?? '')), 0, 200, '...');
+
+                    $highlightSafe = function(string $text) use ($query): string {
+                        if (empty($query) || $text === '') {
+                            return html($text);
                         }
-                    }
-                    
+                        $words = array_values(array_unique(array_filter(
+                            preg_split('/\s+/u', trim((string)$query)) ?: [],
+                            function($w) { return mb_strlen($w) > 2; }
+                        )));
+                        if (empty($words)) {
+                            return html($text);
+                        }
+                        $pattern = '/(' . implode('|', array_map(function($w) { return preg_quote($w, '/'); }, $words)) . ')/iu';
+                        $parts = preg_split($pattern, $text, -1, PREG_SPLIT_DELIM_CAPTURE);
+                        if ($parts === false) {
+                            return html($text);
+                        }
+                        $out = '';
+                        foreach ($parts as $idx => $part) {
+                            $escaped = html($part);
+                            $out .= ($idx % 2 === 1) ? '<mark>' . $escaped . '</mark>' : $escaped;
+                        }
+                        return $out;
+                    };
+
+                    $title = $highlightSafe($rawTitle);
+                    $description = $highlightSafe($rawDesc);
+                    $safeSlug = rawurlencode((string)($item['slug'] ?? ''));
+
                     switch ($contentType) {
                         case 'post':
-                            $url = BASE_URL . '/post/' . ($item['slug'] ?? '');
+                            $url = BASE_URL . '/post/' . $safeSlug;
                             $typeLabel = LANG_TEMPLATE_SEARCH_TYPE_POST;
                             $typeClass = 'primary';
                             $metaInfo = '';
-                            
+
                             if (!empty($item['category_name'])) {
-                                $metaInfo .= '<a href="' . BASE_URL . '/category/' . html($item['category_slug'] ?? '') . '" class="tg-search-result-category">' . html($item['category_name']) . '</a>';
+                                $metaInfo .= '<a href="' . html(BASE_URL . '/category/' . rawurlencode((string)($item['category_slug'] ?? ''))) . '" class="tg-search-result-category">' . html($item['category_name']) . '</a>';
                             }
-                            
-                            $metaInfo .= '<span class="tg-search-result-date">' . 
-                                bloggy_icon('bs', 'calendar', '12', 'currentColor', 'tg-mr-1') . 
-                                time_ago($item['created_at'] ?? '') . 
+
+                            $metaInfo .= '<span class="tg-search-result-date">' .
+                                bloggy_icon('bs', 'calendar', '12', 'currentColor', 'tg-mr-1') .
+                                time_ago($item['created_at'] ?? '') .
                                 '</span>';
-                            
+
                             if (!empty($item['views'])) {
-                                $metaInfo .= '<span class="tg-search-result-views" title="' . LANG_TEMPLATE_SEARCH_VIEWS_TITLE . '">' . 
-                                    bloggy_icon('bs', 'eye', '12', 'currentColor', 'tg-mr-1') . 
-                                    $item['views'] . 
+                                $metaInfo .= '<span class="tg-search-result-views" title="' . LANG_TEMPLATE_SEARCH_VIEWS_TITLE . '">' .
+                                    bloggy_icon('bs', 'eye', '12', 'currentColor', 'tg-mr-1') .
+                                    (int)$item['views'] .
                                     '</span>';
                             }
-                            
+
                             $stats = '';
                             if (!empty($item['comments_count'])) {
-                                $stats .= '<span title="' . LANG_TEMPLATE_SEARCH_COMMENTS_TITLE . '">' . 
-                                    bloggy_icon('bs', 'chat-dots', '12', 'currentColor', 'tg-mr-1') . 
-                                    $item['comments_count'] . 
+                                $stats .= '<span title="' . LANG_TEMPLATE_SEARCH_COMMENTS_TITLE . '">' .
+                                    bloggy_icon('bs', 'chat-dots', '12', 'currentColor', 'tg-mr-1') .
+                                    (int)$item['comments_count'] .
                                     '</span>';
                             }
                             break;
-                            
+
                         case 'page':
-                            $url = BASE_URL . '/page/' . ($item['slug'] ?? '');
+                            $url = BASE_URL . '/page/' . $safeSlug;
                             $typeLabel = LANG_TEMPLATE_SEARCH_TYPE_PAGE;
                             $typeClass = 'info';
-                            $metaInfo = '<span class="tg-search-result-date">' . 
-                                bloggy_icon('bs', 'calendar', '12', 'currentColor', 'tg-mr-1') . 
-                                time_ago($item['created_at'] ?? '') . 
+                            $metaInfo = '<span class="tg-search-result-date">' .
+                                bloggy_icon('bs', 'calendar', '12', 'currentColor', 'tg-mr-1') .
+                                time_ago($item['created_at'] ?? '') .
                                 '</span>';
                             $stats = '';
                             break;
-                            
+
                         case 'category':
-                            $url = BASE_URL . '/category/' . ($item['slug'] ?? '');
+                            $url = BASE_URL . '/category/' . $safeSlug;
                             $typeLabel = LANG_TEMPLATE_SEARCH_TYPE_CATEGORY;
                             $typeClass = 'success';
-                            $metaInfo = '<span class="tg-search-result-count">' . 
-                                bloggy_icon('bs', 'folder', '12', 'currentColor', 'tg-mr-1') . 
-                                ($item['posts_count'] ?? 0) . ' ' . plural($item['posts_count'] ?? 0, [LANG_TEMPLATE_SEARCH_POSTS_1, LANG_TEMPLATE_SEARCH_POSTS_2, LANG_TEMPLATE_SEARCH_POSTS_3]) . 
+                            $metaInfo = '<span class="tg-search-result-count">' .
+                                bloggy_icon('bs', 'folder', '12', 'currentColor', 'tg-mr-1') .
+                                (int)($item['posts_count'] ?? 0) . ' ' . plural((int)($item['posts_count'] ?? 0), [LANG_TEMPLATE_SEARCH_POSTS_1, LANG_TEMPLATE_SEARCH_POSTS_2, LANG_TEMPLATE_SEARCH_POSTS_3]) .
                                 '</span>';
                             $stats = '';
                             break;
-                            
+
                         case 'tag':
-                            $url = BASE_URL . '/tag/' . ($item['slug'] ?? '');
+                            $url = BASE_URL . '/tag/' . $safeSlug;
                             $typeLabel = LANG_TEMPLATE_SEARCH_TYPE_TAG;
                             $typeClass = 'warning';
-                            $metaInfo = '<span class="tg-search-result-count">' . 
-                                bloggy_icon('bs', 'tag', '12', 'currentColor', 'tg-mr-1') . 
-                                ($item['posts_count'] ?? 0) . ' ' . plural($item['posts_count'] ?? 0, [LANG_TEMPLATE_SEARCH_POSTS_1, LANG_TEMPLATE_SEARCH_POSTS_2, LANG_TEMPLATE_SEARCH_POSTS_3]) . 
+                            $metaInfo = '<span class="tg-search-result-count">' .
+                                bloggy_icon('bs', 'tag', '12', 'currentColor', 'tg-mr-1') .
+                                (int)($item['posts_count'] ?? 0) . ' ' . plural((int)($item['posts_count'] ?? 0), [LANG_TEMPLATE_SEARCH_POSTS_1, LANG_TEMPLATE_SEARCH_POSTS_2, LANG_TEMPLATE_SEARCH_POSTS_3]) .
                                 '</span>';
                             $stats = '';
                             break;
-                            
+
                         case 'user':
-                            $url = BASE_URL . '/profile/' . ($item['slug'] ?? '');
+                            $url = BASE_URL . '/profile/' . $safeSlug;
                             $typeLabel = LANG_TEMPLATE_SEARCH_TYPE_USER;
                             $typeClass = 'secondary';
-                            $metaInfo = '<span class="tg-search-result-date">' . 
-                                bloggy_icon('bs', 'person', '12', 'currentColor', 'tg-mr-1') . 
-                                LANG_TEMPLATE_SEARCH_REGISTERED . ': ' . date('d.m.Y', strtotime($item['registered_at'] ?? $item['created_at'] ?? '')) . 
+                            $rawRegDate = (string)($item['registered_at'] ?? $item['created_at'] ?? '');
+                            $regTimestamp = $rawRegDate !== '' ? strtotime($rawRegDate) : false;
+                            $formattedRegDate = $regTimestamp ? date('d.m.Y', $regTimestamp) : '—';
+                            $metaInfo = '<span class="tg-search-result-date">' .
+                                bloggy_icon('bs', 'person', '12', 'currentColor', 'tg-mr-1') .
+                                LANG_TEMPLATE_SEARCH_REGISTERED . ': ' . html($formattedRegDate) .
                                 '</span>';
                             if (!empty($item['posts_count'])) {
-                                $metaInfo .= '<span class="tg-search-result-count">' . 
-                                    bloggy_icon('bs', 'file-text', '12', 'currentColor', 'tg-mr-1') . 
-                                    $item['posts_count'] . ' ' . plural($item['posts_count'], [LANG_TEMPLATE_SEARCH_POSTS_1, LANG_TEMPLATE_SEARCH_POSTS_2, LANG_TEMPLATE_SEARCH_POSTS_3]) . 
+                                $metaInfo .= '<span class="tg-search-result-count">' .
+                                    bloggy_icon('bs', 'file-text', '12', 'currentColor', 'tg-mr-1') .
+                                    (int)$item['posts_count'] . ' ' . plural((int)$item['posts_count'], [LANG_TEMPLATE_SEARCH_POSTS_1, LANG_TEMPLATE_SEARCH_POSTS_2, LANG_TEMPLATE_SEARCH_POSTS_3]) .
                                     '</span>';
                             }
                             $stats = '';
@@ -317,7 +338,7 @@
                         <div class="tg-card-body">
                             <div class="tg-search-result-content">
                                 <?php if ($contentType == 'post' && $featuredImage) { ?>
-                                <a href="<?php echo $url; ?>" class="tg-search-result-image">
+                                <a href="<?php echo html($url); ?>" class="tg-search-result-image">
                                     <img src="<?php echo $featuredImage; ?>" 
                                          alt="<?php echo html($item['title'] ?? ''); ?>"
                                          loading="lazy">
@@ -333,7 +354,7 @@
                                     </div>
                                     
                                     <h2 class="tg-search-result-title">
-                                        <a href="<?php echo $url; ?>">
+                                        <a href="<?php echo html($url); ?>">
                                             <?php echo $title; ?>
                                         </a>
                                         <?php if ($contentType == 'post' && $isPasswordProtected) { ?>
@@ -345,7 +366,7 @@
                                     
                                     <?php if (!empty($description)) { ?>
                                     <p class="tg-search-result-excerpt">
-                                        <?php echo mb_strimwidth($description, 0, 200, '...'); ?>
+                                        <?php echo $description; ?>
                                     </p>
                                     <?php } ?>
                                     
@@ -354,7 +375,7 @@
                                             <?php if ($contentType == 'post' && !empty($item['tags'])) { ?>
                                             <div class="tg-search-result-tags">
                                                 <?php foreach (array_slice($item['tags'], 0, 3) as $tag) { ?>
-                                                <a href="<?php echo BASE_URL; ?>/tag/<?php echo html($tag['slug']); ?>" 
+                                                <a href="<?php echo html(BASE_URL . '/tag/' . rawurlencode((string)$tag['slug'])); ?>" 
                                                    class="tg-tag">
                                                     #<?php echo html($tag['name']); ?>
                                                 </a>
@@ -372,7 +393,7 @@
                                             <?php } ?>
                                         </div>
                                         
-                                        <a href="<?php echo $url; ?>" 
+                                        <a href="<?php echo html($url); ?>" 
                                            class="tg-btn tg-btn-sm tg-btn-outline">
                                             <?php echo $contentType == 'post' ? LANG_TEMPLATE_SEARCH_READ_BTN : LANG_TEMPLATE_SEARCH_GO_BTN; ?>
                                             <?php echo bloggy_icon('bs', 'arrow-right', '12', 'currentColor', 'tg-ml-1'); ?>

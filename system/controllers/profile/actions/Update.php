@@ -194,9 +194,9 @@ class Update extends ProfileAction {
         }
 
         $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $fileType = mime_content_type($file['tmp_name']);
-        
-        if (!in_array($fileType, $allowedTypes)) {
+        $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name'], $allowedTypes);
+
+        if ($safeExt === null) {
             $this->redirectWithError(LANG_ACTION_PROFILE_UPDATE_AVATAR_TYPE_ERROR, '/profile/edit');
             return null;
         }
@@ -208,14 +208,13 @@ class Update extends ProfileAction {
 
         $currentUser = $this->userModel->getById($_SESSION['user_id']);
         if (!empty($currentUser['avatar']) && $currentUser['avatar'] !== 'default.jpg') {
-            $oldAvatarPath = $uploadDir . $currentUser['avatar'];
-            if (file_exists($oldAvatarPath)) {
-                unlink($oldAvatarPath);
+            $oldAvatarPath = $uploadDir . basename((string)$currentUser['avatar']);
+            if (is_file($oldAvatarPath)) {
+                @unlink($oldAvatarPath);
             }
         }
 
-        $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $filename = 'user_' . $_SESSION['user_id'] . '_' . time() . '.' . $ext;
+        $filename = 'user_' . (int)$_SESSION['user_id'] . '_' . time() . '_' . bin2hex(random_bytes(4)) . '.' . $safeExt;
         $targetPath = $uploadDir . $filename;
 
         if (!move_uploaded_file($file['tmp_name'], $targetPath)) {

@@ -1,22 +1,26 @@
 RewriteEngine On
 
-# Если файл или директория существуют, используем их напрямую
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+RewriteRule ^system(/|$) - [F,L]
+RewriteRule ^cache/(?!.*\.(?:css|js)$) - [F,L,NC]
+
+RewriteRule ^uploads/.*\.(?:php\d*|phtml|phar|phps|cgi|pl|py|sh|shtml|asp|aspx|jsp)$ - [F,L,NC]
+
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
 
-# Защита системных директорий
-RewriteCond %{REQUEST_URI} ^/system/
-RewriteRule ^ index.php [L]
 
-# Перенаправляем все остальные запросы на index.php
 RewriteRule ^ index.php [QSA,L]
 
-# PHP настройки
-php_value upload_max_filesize 10M
-php_value post_max_size 10M
-php_value max_execution_time 300
-php_value max_input_time 300
+# PHP настройки (при работе через mod_php)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 10M
+    php_value post_max_size 10M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
 
 # Установка дефолтной кодировки
 AddDefaultCharset UTF-8
@@ -24,8 +28,13 @@ AddDefaultCharset UTF-8
 # Защита от просмотра листинга директорий
 Options -Indexes
 
-# Защита файлов .htaccess и .htpasswd
-<Files ~ "^\.ht">
-    Order allow,deny
-    Deny from all
-</Files>
+# Защита файлов .htaccess, .htpasswd, .ini, .lock, .log, .sql
+<FilesMatch "(^\.ht|\.(?:ini|lock|log|sql|bak)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

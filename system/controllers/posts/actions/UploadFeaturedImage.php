@@ -24,27 +24,16 @@ class UploadFeaturedImage extends PostAction {
 
             $file = $_FILES['featured_image'];
             
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            $fileType = mime_content_type($file['tmp_name']);
-            if (!in_array($fileType, $allowedTypes)) {
-                throw new \Exception(LANG_ACTION_POSTS_UPLOADFEATUREDIMAGE_INVALID_TYPE);
-            }
-            
             if ($file['size'] > 5 * 1024 * 1024) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADFEATUREDIMAGE_FILE_TOO_LARGE);
             }
+            $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name']);
+            if ($safeExt === null) {
+                throw new \Exception(LANG_ACTION_POSTS_UPLOADFEATUREDIMAGE_INVALID_TYPE);
+            }
 
             $uploadDir = UPLOADS_PATH . '/images/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $fileName = uniqid() . '_' . basename($file['name']);
-            $targetPath = $uploadDir . $fileName;
-
-            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-                throw new \Exception(LANG_ACTION_POSTS_UPLOADFEATUREDIMAGE_SAVE_ERROR);
-            }
+            $fileName = \FileUpload::uploadImage($file, $uploadDir, 5120);
 
             echo json_encode([
                 'success' => true,

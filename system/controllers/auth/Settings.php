@@ -31,7 +31,7 @@ class AdminSettings {
                 'fields' => [
                     \FieldFactory::checkbox('enable_register', [
                         'title' => LANG_CONTROLLER_AUTH_SETTINGS_ENABLE_REGISTER,
-                        'default' => true,
+                        'default' => false,
                         'switch' => true
                     ]),
                     \FieldFactory::string('disable_register_reason', [

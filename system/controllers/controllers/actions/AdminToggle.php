@@ -6,7 +6,13 @@ class AdminToggle extends ControllersAction {
     
     public function execute() {
         header('Content-Type: application/json');
-        
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !\CsrfToken::verifyRequest()) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+            return;
+        }
+
         $controller = $_POST['controller'] ?? null;
         $enabled = $_POST['enabled'] ?? null;
         

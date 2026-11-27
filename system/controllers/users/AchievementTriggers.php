@@ -180,12 +180,24 @@ class AchievementTriggers {
                 return $count;
                 
             case 'login_days':
+                $daysCount = 0;
+                try {
+                    $prefix = method_exists($this->db, 'getPrefix') ? $this->db->getPrefix() : '';
+                    $hasDaysTable = $this->db->fetch("SHOW TABLES LIKE ?", [$prefix . 'user_login_days']);
+                    if ($hasDaysTable) {
+                        $resDays = $this->db->fetch(
+                            "SELECT COUNT(DISTINCT login_date) as count FROM user_login_days WHERE user_id = ?",
+                            [$userId]
+                        );
+                        $daysCount = (int)($resDays['count'] ?? 0);
+                    }
+                } catch (\Throwable $e) {}
                 $result = $this->db->fetch(
-                    "SELECT COUNT(DISTINCT DATE(last_login)) as count FROM users WHERE id = ? AND last_login IS NOT NULL",
+                    "SELECT CASE WHEN last_login IS NOT NULL THEN 1 ELSE 0 END as count FROM users WHERE id = ?",
                     [$userId]
                 );
-                $count = (int)($result['count'] ?? 0);
-                return $count;
+                $fallbackCount = (int)($result['count'] ?? 0);
+                return max($daysCount, $fallbackCount);
                 
             default:
                 return 0;

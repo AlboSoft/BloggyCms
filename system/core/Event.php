@@ -73,15 +73,16 @@ class Event {
                 $callback = $listener['callback'];
                 $acceptedArgs = $listener['acceptedArgs'];
                 
+                $expectsRef = self::firstParamByRef($callback);
                 $callbackArgs = [];
                 if (is_array($args) && $acceptedArgs > 0) {
                     if ($acceptedArgs === 1 && self::isAssoc($args)) {
-                        $callbackArgs = [$args];
+                        $callbackArgs = $expectsRef ? [&$args] : [$args];
                     } else {
                         $callbackArgs = array_slice(array_values($args), 0, $acceptedArgs);
                     }
                 } elseif (!is_array($args) && $acceptedArgs > 0) {
-                    $callbackArgs = [$args];
+                    $callbackArgs = $expectsRef ? [&$args] : [$args];
                 }
                 
                 $callbackResult = call_user_func_array($callback, $callbackArgs);
@@ -224,6 +225,24 @@ class Event {
     * @param array $arr
     * @return bool
     */
+    private static function firstParamByRef($callback): bool {
+        try {
+            if ($callback instanceof Closure || is_string($callback)) {
+                $ref = new ReflectionFunction($callback);
+            } elseif (is_array($callback) && count($callback) === 2) {
+                $ref = new ReflectionMethod($callback[0], $callback[1]);
+            } elseif (is_object($callback) && method_exists($callback, '__invoke')) {
+                $ref = new ReflectionMethod($callback, '__invoke');
+            } else {
+                return false;
+            }
+            $params = $ref->getParameters();
+            return isset($params[0]) && $params[0]->isPassedByReference();
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
     private static function isAssoc(array $arr) {
         if ($arr === []) {
             return false;

@@ -32,16 +32,17 @@ class UploadGalleryImages extends PostAction {
 
             foreach ($_FILES['gallery_images']['name'] as $index => $name) {
                 if ($_FILES['gallery_images']['error'][$index] === UPLOAD_ERR_OK) {
-                    $fileType = mime_content_type($_FILES['gallery_images']['tmp_name'][$index]);
-                    
-                    if (!in_array($fileType, $allowedTypes)) {
+                    $tmpName = $_FILES['gallery_images']['tmp_name'][$index];
+                    $safeExt = \FileUpload::verifyImageAndGetExtension($tmpName, $allowedTypes);
+                    if ($safeExt === null || ($_FILES['gallery_images']['size'][$index] ?? 0) > 5 * 1024 * 1024) {
                         continue;
                     }
 
-                    $fileName = uniqid() . '_' . basename($name);
+                    $stem = \FileUpload::sanitizeStem(pathinfo($name, PATHINFO_FILENAME));
+                    $fileName = bin2hex(random_bytes(8)) . ($stem !== '' ? '_' . $stem : '') . '.' . $safeExt;
                     $targetPath = $uploadDir . $fileName;
 
-                    if (move_uploaded_file($_FILES['gallery_images']['tmp_name'][$index], $targetPath)) {
+                    if (move_uploaded_file($tmpName, $targetPath)) {
                         $uploadedFiles[] = [
                             'url' => BASE_URL . '/uploads/images/gallery/' . $fileName,
                             'path' => $fileName,

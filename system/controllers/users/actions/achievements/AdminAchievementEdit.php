@@ -116,24 +116,14 @@ class AdminAchievementEdit extends AdminAchievementAction {
         }
         
         $uploadDir = UPLOADS_PATH . '/achievements/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-        
-        $fileName = uniqid() . '_' . basename($_FILES['image']['name']);
-        $targetPath = $uploadDir . $fileName;
-        
-        if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
-            if (!empty($achievement['image'])) {
-                $oldImage = $uploadDir . $achievement['image'];
-                if (file_exists($oldImage)) {
-                    unlink($oldImage);
-                }
+        $fileName = \FileUpload::uploadImage($_FILES['image'], $uploadDir, 5120);
+        if (!empty($achievement['image'])) {
+            $oldImage = $uploadDir . basename((string)$achievement['image']);
+            if (is_file($oldImage)) {
+                @unlink($oldImage);
             }
-            return $fileName;
         }
-        
-        return null;
+        return $fileName;
     }
     
     /**

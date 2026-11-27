@@ -123,16 +123,7 @@ class AdminCreate extends UserAction {
     private function handleAvatarUpload($userData) {
         if (!empty($_FILES['avatar']['tmp_name'])) {
             $uploadDir = UPLOADS_PATH . '/avatars/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            
-            $fileName = uniqid() . '_' . basename($_FILES['avatar']['name']);
-            $targetPath = $uploadDir . $fileName;
-
-            if (move_uploaded_file($_FILES['avatar']['tmp_name'], $targetPath)) {
-                $userData['avatar'] = $fileName;
-            }
+            $userData['avatar'] = \FileUpload::uploadImage($_FILES['avatar'], $uploadDir, 5120);
         }
         
         return $userData;

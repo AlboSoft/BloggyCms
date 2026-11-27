@@ -4,7 +4,7 @@
 * Автоматически подключается при загрузке контроллера
 */
 
-\Event::listen('controller.render.before', function($eventData) {
+\Event::listen('controller.render.before', function(&$eventData) {
     if (!isset($eventData['template']) || strpos($eventData['template'], 'posts/show') === false) {
         return;
     }
@@ -36,12 +36,13 @@
     
     if ($metaSettings['canonical_enabled']) {
         $canonical = BASE_URL . '/post/' . $post['slug'];
-        \Event::trigger('seo.meta.canonical', ['url' => &$canonical]);
-        $data['canonical_url'] = $canonical;
+        $canonicalEvent = ['url' => &$canonical];
+        \Event::trigger('seo.meta.canonical', $canonicalEvent);
+        $eventData['data']['canonical_url'] = $canonical;
     }
     
     if ($metaSettings['og_enabled']) {
-        $data['og_data'] = [
+        $eventData['data']['og_data'] = [
             'title' => $post['title'],
             'description' => $post['short_description'] ?? '',
             'url' => BASE_URL . '/post/' . $post['slug'],
@@ -53,7 +54,7 @@
     }
     
     if ($metaSettings['schema_enabled']) {
-        $data['schema_data'] = [
+        $eventData['data']['schema_data'] = [
             '@context' => 'https://schema.org',
             '@type' => 'BlogPosting',
             'headline' => $post['title'],

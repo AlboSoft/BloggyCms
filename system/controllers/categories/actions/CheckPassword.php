@@ -48,7 +48,7 @@ class CheckPassword extends CategoryAction {
                 return;
             }
             
-            if (!$category['password_protected'] || $category['password'] === $password) {
+            if (!$category['password_protected'] || hash_equals((string)$category['password'], (string)$password)) {
                 if (!isset($_SESSION['category_access'])) {
                     $_SESSION['category_access'] = [];
                 }

@@ -12,3 +12,6 @@ define('LANG_ACTION_COMMENTS_ADD_SUCCESS_PENDING', 'Comment submitted for modera
 define('LANG_ACTION_COMMENTS_ADD_PENDING_NOTICE', 'Your comment has been sent for moderation. It will appear after administrator approval.');
 define('LANG_ACTION_COMMENTS_ADD_SAVE_ERROR', 'Failed to save comment');
 define('LANG_ACTION_COMMENTS_ADD_ERROR', 'Error adding comment: ');
+define('LANG_ACTION_COMMENTS_ADD_CAPTCHA_FAILED', 'Incorrect CAPTCHA answer');
+define('LANG_ACTION_COMMENTS_ADD_RATE_LIMITED', 'Too many comments submitted recently. Please try again later.');
+define('LANG_ACTION_COMMENTS_ADD_SPAM_DETECTED', 'Submission rejected by spam protection');

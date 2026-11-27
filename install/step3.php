@@ -1,5 +1,10 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/helpers.php';
+install_require_entrypoint();
+install_enforce_lock();
 
 $current_lang = $_SESSION['install_lang'] ?? 'ru';
 
@@ -111,7 +116,8 @@ if (!isset($_SESSION['db_connected']) || !$_SESSION['db_connected']) {
 function importDemoSql(PDO $pdo, string $prefix): void {
     $demoFile = __DIR__ . '/demo.sql';
     if (!file_exists($demoFile)) {
-        throw new Exception("Файл demo.sql не найден");
+        $isRu = ($_SESSION['install_lang'] ?? 'ru') === 'ru';
+        throw new Exception($isRu ? "Файл demo.sql не найден" : "File demo.sql not found");
     }
     
     $sql = file_get_contents($demoFile);
@@ -167,12 +173,12 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
         'time_format' => 'H:i',
         'site_author' => $siteConfig['admin_username'],
         'contact_email' => $siteConfig['admin_email'],
-        'site_tagline' => 'Мой блог',
-        'site_description' => 'Современный блог на BloggyCMS',
-        'meta_keywords' => 'блог, cms, php, программирование',
+        'site_tagline' => ($siteConfig['site_language'] === 'ru_RU' ? 'Мой блог' : 'My Blog'),
+        'site_description' => ($siteConfig['site_language'] === 'ru_RU' ? 'Современный блог на BloggyCMS' : 'Modern blog powered by BloggyCMS'),
+        'meta_keywords' => ($siteConfig['site_language'] === 'ru_RU' ? 'блог, cms, php, программирование' : 'blog, cms, php, programming'),
         'enable_sitemap' => '1',
         'enable_robots_txt' => '1',
-        'maintenance_message' => 'Сайт временно недоступен. Ведутся технические работы.',
+        'maintenance_message' => ($siteConfig['site_language'] === 'ru_RU' ? 'Сайт временно недоступен. Ведутся технические работы.' : 'Site is temporarily unavailable due to scheduled maintenance.'),
         'admin_language' => $siteConfig['admin_language'],
         'site_language' => $siteConfig['site_language'],
         'allow_user_language_switch' => 1
@@ -238,7 +244,7 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
 
 $errors = [];
 $siteConfig = [
-    'site_name' => 'Мой блог', 
+    'site_name' => ($current_lang === 'ru' ? 'Мой блог' : 'My Blog'), 
     'site_url' => '', 
     'admin_email' => '', 
     'admin_username' => 'admin', 
@@ -260,6 +266,9 @@ if (isset($_SESSION['site_config'])) $siteConfig = array_merge($siteConfig, $_SE
 $siteConfig['site_url'] = $detectedSiteUrl;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!install_verify_csrf()) {
+        $errors[] = $current_lang == 'ru' ? 'Недействительный токен безопасности' : 'Invalid security token';
+    }
     $siteConfig = array_merge($siteConfig, [
         'site_name' => trim($_POST['site_name']),
         'site_url' => $detectedSiteUrl,
@@ -274,21 +283,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($siteConfig['site_name'])) $errors[] = $t['site_name'] . ' - ' . ($current_lang == 'ru' ? 'обязательное поле' : 'required field');
     if (empty($siteConfig['admin_email']) || !filter_var($siteConfig['admin_email'], FILTER_VALIDATE_EMAIL)) $errors[] = $t['email'] . ' - ' . ($current_lang == 'ru' ? 'некорректный email' : 'invalid email');
-    if (empty($siteConfig['admin_username']) || strlen($siteConfig['admin_username']) < 3) $errors[] = $t['username'] . ' - ' . ($current_lang == 'ru' ? 'минимум 3 символа' : 'minimum 3 characters');
+    if (empty($siteConfig['admin_username']) || !preg_match('/^[a-zA-Z0-9_-]{3,32}$/', $siteConfig['admin_username'])) $errors[] = $t['username'] . ' - ' . ($current_lang == 'ru' ? '3–32 символа (латинские буквы, цифры, _ или -)' : '3–32 characters (letters, digits, _ or -)');
+    if (!isset($availableLocales[$siteConfig['admin_language']])) $siteConfig['admin_language'] = 'ru_RU';
+    if (!isset($availableLocales[$siteConfig['site_language']])) $siteConfig['site_language'] = 'ru_RU';
     if (empty($siteConfig['admin_password'])) $errors[] = $t['password'] . ' - ' . ($current_lang == 'ru' ? 'обязательное поле' : 'required field');
     elseif (strlen($siteConfig['admin_password']) < 6) $errors[] = $t['password'] . ' - ' . ($current_lang == 'ru' ? 'минимум 6 символов' : 'minimum 6 characters');
     elseif ($siteConfig['admin_password'] !== $siteConfig['admin_password_confirm']) $errors[] = $t['password'] . ' - ' . ($current_lang == 'ru' ? 'пароли не совпадают' : 'passwords do not match');
 
     if (empty($errors)) {
         try {
-            $db = $_SESSION['db_config'];
-            $dsn = "mysql:host={$db['host']};port={$db['port']};dbname={$db['name']};charset=utf8mb4";
+            $db = $_SESSION['db_config'] ?? [];
+            $prefix = (string)($db['prefix'] ?? '');
+            if ($prefix !== '' && !preg_match('/^[a-zA-Z0-9_]{1,16}$/', $prefix)) {
+                throw new Exception($current_lang == 'ru' ? 'Недопустимый префикс таблиц' : 'Invalid table prefix');
+            }
+            if (empty($db['name']) || !preg_match('/^[a-zA-Z0-9_$]{1,64}$/', (string)$db['name'])) {
+                throw new Exception($current_lang == 'ru' ? 'Недопустимое имя базы данных' : 'Invalid database name');
+            }
+            $portInt = (int)($db['port'] ?? 3306);
+            $dsn = "mysql:host={$db['host']};port={$portInt};dbname={$db['name']};charset=utf8mb4";
             $pdo = new PDO($dsn, $db['user'], $db['pass'], [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 30]);
-            
-            $sql = file_get_contents('install.sql');
+
+            $sql = file_get_contents(__DIR__ . '/install.sql');
             $sql = preg_replace('/^--.*$/m', '', $sql);
             $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);
-            $prefix = $db['prefix'];
             $sql = str_replace('{#}', $prefix, $sql);
             $queries = array_filter(array_map('trim', explode(';', $sql)));
             
@@ -320,45 +338,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$siteConfig['admin_username'], $siteConfig['admin_email']]);
             $existing = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            if ($existing) {
+            if ($existing && !empty($db['install_demo'])) {
                 $stmt = $pdo->prepare("UPDATE `{$usersTable}` SET password = ?, email = ?, is_admin = 1 WHERE id = ?");
                 $stmt->execute([$hashedPassword, $siteConfig['admin_email'], $existing['id']]);
                 $userId = $existing['id'];
-            } else {
+            } elseif (!$existing) {
                 $stmt = $pdo->prepare("INSERT INTO `{$usersTable}` (username, password, email, is_admin, status, created_at) VALUES (?, ?, ?, 1, 'active', NOW())");
                 $stmt->execute([$siteConfig['admin_username'], $hashedPassword, $siteConfig['admin_email']]);
                 $userId = $pdo->lastInsertId();
+            } else {
+                throw new Exception($current_lang == 'ru' ? 'Пользователь уже существует в базе данных' : 'Administrator user already exists in database');
             }
 
-            $configDir = '../system/config';
+            $configDir = dirname(__DIR__) . '/system/config';
             if (!file_exists($configDir)) mkdir($configDir, 0755, true);
-            if (!is_writable($configDir)) throw new Exception("Директория не доступна для записи");
+            if (!is_writable($configDir)) {
+                throw new Exception($current_lang == 'ru' ? 'Директория system/config недоступна для записи' : 'Directory system/config is not writable');
+            }
+            if (file_exists($configDir . '/install.lock')) {
+                throw new Exception($current_lang == 'ru' ? 'Система уже установлена' : 'System is already installed');
+            }
 
-            $dbContent = "<?php
-            define('DB_HOST', '".addslashes($db['host'])."');
-            define('DB_NAME', '".addslashes($db['name'])."');
-            define('DB_USER', '".addslashes($db['user'])."');
-            define('DB_PASS', '".addslashes($db['pass'])."');
-            define('DB_PREFIX', '".addslashes($db['prefix'])."');
-            define('DB_CHARSET', 'utf8mb4');
-            define('DB_COLLATE', 'utf8mb4_unicode_ci');";
-            file_put_contents($configDir.'/database.php', $dbContent);
+            $dbContent = "<?php\n"
+                . "define('DB_HOST', " . var_export((string)$db['host'], true) . ");\n"
+                . "define('DB_NAME', " . var_export((string)$db['name'], true) . ");\n"
+                . "define('DB_USER', " . var_export((string)$db['user'], true) . ");\n"
+                . "define('DB_PASS', " . var_export((string)$db['pass'], true) . ");\n"
+                . "define('DB_PREFIX', " . var_export($prefix, true) . ");\n"
+                . "define('DB_CHARSET', 'utf8mb4');\n"
+                . "define('DB_COLLATE', 'utf8mb4_unicode_ci');\n";
+            file_put_contents($configDir . '/database.php', $dbContent, LOCK_EX);
 
-            $configContent = "<?php
-            define('BASE_PATH', dirname(dirname(__DIR__)));
-            define('SYSTEM_PATH', BASE_PATH.'/system');
-            define('TEMPLATES_PATH', BASE_PATH.'/templates');
-            define('UPLOADS_PATH', BASE_PATH.'/uploads');
-            define('BASE_URL', '".addslashes(rtrim($siteConfig['site_url'],'/'))."');
-            define('ADMIN_URL', BASE_URL.'/admin');
-            define('DEFAULT_TEMPLATE', 'default');
-            define('USER_ONLINE_INTERVAL', 300);
-            define('CACHE_DIR', BASE_PATH.'/cache');
-            define('ADDONS_TEMP_DIR', UPLOADS_PATH . '/temp_addon/');
-            define('LANGUAGES_PATH', BASE_PATH . '/system/languages');
-            if(!is_dir(CACHE_DIR)) @mkdir(CACHE_DIR,0755,true);";
-            file_put_contents($configDir.'/config.php', $configContent);
-            file_put_contents(dirname(__DIR__).'/system/config/install.lock', date('Y-m-d H:i:s')."\n");
+            $cleanSiteUrl = rtrim((string)$siteConfig['site_url'], '/');
+            $configContent = "<?php\n"
+                . "define('BASE_PATH', dirname(dirname(__DIR__)));\n"
+                . "define('SYSTEM_PATH', BASE_PATH . '/system');\n"
+                . "define('TEMPLATES_PATH', BASE_PATH . '/templates');\n"
+                . "define('UPLOADS_PATH', BASE_PATH . '/uploads');\n"
+                . "define('BASE_URL', " . var_export($cleanSiteUrl, true) . ");\n"
+                . "define('ADMIN_URL', BASE_URL . '/admin');\n"
+                . "define('DEFAULT_TEMPLATE', 'default');\n"
+                . "define('USER_ONLINE_INTERVAL', 300);\n"
+                . "define('CACHE_DIR', BASE_PATH . '/cache');\n"
+                . "define('ADDONS_TEMP_DIR', UPLOADS_PATH . '/temp_addon/');\n"
+                . "define('LANGUAGES_PATH', BASE_PATH . '/system/languages');\n"
+                . "if (!is_dir(CACHE_DIR)) @mkdir(CACHE_DIR, 0755, true);\n";
+            file_put_contents($configDir . '/config.php', $configContent, LOCK_EX);
+            file_put_contents($configDir . '/install.lock', date('Y-m-d H:i:s') . "\n", LOCK_EX);
+            unset($_SESSION['install_in_progress']);
 
             $_SESSION['install_step'] = 4;
             $_SESSION['install_complete'] = true;
@@ -379,11 +406,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php } ?>
 
 <form method="post" class="needs-validation" novalidate>
+    <?php echo install_csrf_field(); ?>
     <h3><?php echo icon('bs', 'globe2', '16'); ?> <?php echo $t['blog_settings']; ?></h3>
     <div class="form-row">
         <div class="form-group">
             <label class="form-label"><?php echo $t['site_name']; ?> <span class="required">*</span></label>
-            <input type="text" name="site_name" class="form-input" value="<?php echo htmlspecialchars($siteConfig['site_name']); ?>" required placeholder="Мой блог">
+            <input type="text" name="site_name" class="form-input" value="<?php echo htmlspecialchars($siteConfig['site_name']); ?>" required placeholder="<?php echo $current_lang === 'ru' ? 'Мой блог' : 'My Blog'; ?>">
             <div class="form-hint"><?php echo icon('bs', 'info-circle', '14'); ?> <?php echo $t['site_name_hint']; ?></div>
         </div>
         <div class="form-group">
@@ -472,7 +500,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
 
     <div class="mt-4 flex-between">
-        <a href="index.php" class="btn btn-outline"><?php echo icon('bs', 'arrow-left', '16'); ?> <?php echo $t['back']; ?></a>
+        <a href="?back=2" class="btn btn-outline"><?php echo icon('bs', 'arrow-left', '16'); ?> <?php echo $t['back']; ?></a>
         <div class="flex">
             <button type="submit" class="btn btn-primary" id="install-btn">
                 <?php echo $t['install']; ?> <?php echo icon('bs', 'check-lg', '16'); ?>

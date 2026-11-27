@@ -63,7 +63,7 @@
 | | |
 |---|---|
 | ⚡ **Zero build step** | No Composer, no npm, no CLI, no migration tooling. Upload the files, open your domain, finish the 4-step wizard. |
-| 🧩 **Everything is a module** | 26 built-in controllers, each one self-contained: `manifest.php`, `routes.php`, `Model.php`, `actions/`, `permissions.php`, `hooks/`. |
+| 🧩 **Everything is a module** | 28 built-in controllers in self-contained folders (`manifest.php`, `routes.php`, `actions/`, plus optional `Model.php`, `Settings.php`, `permissions.php`, `hooks/`). |
 | 🧱 **Blocks, not WYSIWYG** | 16 post blocks and 12 HTML blocks out of the box. Your content stays structured markup instead of a soup of inline styles. |
 | 🪝 **Event-driven core** | `Event::listen()`, `Event::trigger()`, `Event::filter()` with priorities. Extend anything without editing a single core file. |
 | 🔐 **Security in the box** | Permission-based groups, CSRF tokens, admin middleware, captcha (math / text / image / honeypot), login-attempt throttling, validated uploads. |
@@ -89,7 +89,7 @@
 
 ### Architecture
 
-The core is intentionally small and readable — 24 core classes, 40 helpers, no framework behind the scenes.
+The core is intentionally small and readable — 25 core classes and 39 helper files (plus `fields/` helpers), with no framework behind the scenes.
 
 | Component | Role |
 |---|---|
@@ -187,15 +187,23 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    # Never execute scripts inside user uploads
+    location ~* ^/uploads/.*\.(?:php\d*|phtml|phar|phps|cgi|pl|py|sh)$ {
+        deny all;
+    }
+
+    # Block dotfiles (.git, .env, .htaccess) and internal engine directories
+    location ~ /\.(?!well-known) { deny all; }
+    location ^~ /system/          { deny all; }
+    location ~* ^/cache/(?!.*\.(?:css|js)$) { deny all; }
+    location ^~ /install/         { deny all; }  # enable after installation
+
     location ~ \.php$ {
+        try_files $uri =404;
         include fastcgi_params;
         fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
     }
-
-    # Engine internals must never be reachable directly
-    location ^~ /system/  { deny all; }
-    location ^~ /install/ { deny all; }  # enable after installation
 }
 ```
 
@@ -210,10 +218,10 @@ BloggyCMS/
 ├── install/                   # Bilingual 4-step web installer + demo data
 ├── system/
 │   ├── config/                # version.ini, generated config.php / database.php
-│   ├── controllers/           # 26 modules (posts, pages, users, seo, addons, …)
-│   ├── core/                  # 24 core classes: Event, Router, App, Database, …
+│   ├── controllers/           # 28 modules (posts, pages, templates, users, seo, addons, …)
+│   ├── core/                  # 25 core classes: Event, Router, App, Database, …
 │   ├── fields/                # 12 custom field types
-│   ├── helpers/               # 40 helpers: API, Auth, CSRF, Captcha, Backup, …
+│   ├── helpers/               # 39 helpers (+ fields/): API, Auth, CSRF, Captcha, …
 │   ├── html_blocks/           # 12 HTML blocks for page layouts
 │   ├── languages/             # ru_RU and en_En locale sets
 │   └── post_blocks/           # 16 content blocks for the post editor

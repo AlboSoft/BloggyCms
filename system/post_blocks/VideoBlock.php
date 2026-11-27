@@ -579,8 +579,15 @@ class VideoBlock extends BasePostBlock {
             }
         }
         
-        $ext = $subdir === 'video' ? 'mp4' : pathinfo($file['name'], PATHINFO_EXTENSION);
-        $safeName = uniqid() . '.' . $ext;
+        if ($subdir === 'video') {
+            $ext = 'mp4';
+        } else {
+            $ext = \FileUpload::verifyImageAndGetExtension($file['tmp_name'], ['image/jpeg', 'image/png', 'image/webp']);
+            if ($ext === null) {
+                throw new Exception(LANG_POSTBLOCK_VIDEO_UPLOAD_INVALID_POSTER);
+            }
+        }
+        $safeName = bin2hex(random_bytes(8)) . '.' . $ext;
         $destPath = $uploadDir . $safeName;
         
         if (!move_uploaded_file($file['tmp_name'], $destPath)) {

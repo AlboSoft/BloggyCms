@@ -34,17 +34,11 @@ class UploadBlockImage extends PostAction {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADBLOCKIMAGE_FILE_TOO_LARGE);
             }
 
+            if (\FileUpload::verifyImageAndGetExtension($file['tmp_name']) === null) {
+                throw new \Exception(LANG_ACTION_POSTS_UPLOADBLOCKIMAGE_INVALID_TYPE);
+            }
             $uploadDir = UPLOADS_PATH . '/images/blocks/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-
-            $fileName = uniqid() . '_' . basename($file['name']);
-            $targetPath = $uploadDir . $fileName;
-
-            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-                throw new \Exception(LANG_ACTION_POSTS_UPLOADBLOCKIMAGE_SAVE_ERROR);
-            }
+            $fileName = \FileUpload::uploadImage($file, $uploadDir, 10240);
 
             echo json_encode([
                 'success' => true,

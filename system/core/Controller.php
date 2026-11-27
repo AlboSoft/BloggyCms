@@ -18,7 +18,7 @@ class Controller {
     /**
     * @var string Заголовок страницы
     */
-    protected $pageTitle = LANG_CORE_CONTROLLER_DEFAULT_PAGE_TITLE;
+    protected $pageTitle = 'BloggyCMS';
     
     /**
     * @var string Имя контроллера
@@ -29,7 +29,7 @@ class Controller {
     * @var array Метаинформация о контроллере
     */
     protected $controllerInfo = [
-        'name' => LANG_CORE_CONTROLLER_BASE_NAME,
+        'name' => 'Base Controller',
         'author' => 'BloggyCMS',
         'version' => '1.0.0',
         'has_settings' => false,
@@ -54,6 +54,13 @@ class Controller {
     public function __construct($db, $app = null) {
         $this->db = $db;
         $this->app = $app;
+
+        if (defined('LANG_CORE_CONTROLLER_DEFAULT_PAGE_TITLE') && $this->pageTitle === 'BloggyCMS') {
+            $this->pageTitle = LANG_CORE_CONTROLLER_DEFAULT_PAGE_TITLE;
+        }
+        if (defined('LANG_CORE_CONTROLLER_BASE_NAME') && ($this->controllerInfo['name'] ?? 'Base Controller') === 'Base Controller') {
+            $this->controllerInfo['name'] = LANG_CORE_CONTROLLER_BASE_NAME;
+        }
         
         $className = get_class($this);
         $this->controllerName = str_replace('Controller', '', $className);
@@ -117,11 +124,12 @@ class Controller {
     */
     public function render($template, $data = []) {
 
-        Event::trigger('controller.render.before', [
+        $renderEventData = [
             'template' => $template,
-            'data' => $data,
+            'data' => &$data,
             'controller' => $this
-        ]);
+        ];
+        Event::trigger('controller.render.before', $renderEventData);
 
         if (!isset($data['pageTitle'])) {
             $data['pageTitle'] = $this->pageTitle;
@@ -190,11 +198,12 @@ class Controller {
         
         extract($data);
 
-        Event::trigger('controller.render.after', [
+        $renderAfterData = [
             'template' => $template,
             'content' => &$content,
-            'data' => $data
-        ]);
+            'data' => &$data
+        ];
+        Event::trigger('controller.render.after', $renderAfterData);
 
         if (class_exists('ConstantHelper')) {
             ConstantHelper::ensureFileConstants($layoutFile);
@@ -233,6 +242,9 @@ class Controller {
     * @return string Обработанный контент
     */
     public function processContent(string $content): string {
+        if (function_exists('process_shortcodes')) {
+            return process_shortcodes($content);
+        }
         if (class_exists('Shortcodes')) {
             return Shortcodes::process($content);
         }
@@ -310,7 +322,10 @@ class Controller {
             return $model;
         }
         
-        throw new Exception(sprintf(LANG_CORE_CONTROLLER_PROPERTY_NOT_FOUND, $name));
+        $msg = defined('LANG_CORE_CONTROLLER_PROPERTY_NOT_FOUND')
+            ? LANG_CORE_CONTROLLER_PROPERTY_NOT_FOUND
+            : 'Property %s not found in controller';
+        throw new Exception(sprintf($msg, $name));
     }
     
     /**

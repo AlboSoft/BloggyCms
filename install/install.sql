@@ -778,6 +778,15 @@ CREATE TABLE IF NOT EXISTS `{#}user_achievements_data` (
 -- Структура таблицы `{#}user_activity`
 --
 
+CREATE TABLE IF NOT EXISTS `{#}user_login_days` (
+  `user_id` int NOT NULL,
+  `login_date` date NOT NULL,
+  PRIMARY KEY (`user_id`,`login_date`),
+  KEY `idx_user_login_days_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
 CREATE TABLE IF NOT EXISTS `{#}user_activity` (
   `user_id` int NOT NULL,
   `last_activity` timestamp NULL DEFAULT CURRENT_TIMESTAMP,

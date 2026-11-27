@@ -7,114 +7,33 @@ if (class_exists('ShortcodeRegistry')) {
 /**
 * Класс для регистрации и обработки шорткодов
 */
+if (!class_exists('Shortcodes') && file_exists(dirname(__DIR__) . '/core/Shortcodes.php')) {
+    require_once dirname(__DIR__) . '/core/Shortcodes.php';
+}
+
+/**
+* Класс для регистрации и обработки шорткодов (единый реестр с Shortcodes)
+*/
 class ShortcodeRegistry {
 
-    private static $shortcodes = [];
-    
-    /**
-    * Регистрирует новый шорткод
-    * @param string $name Имя шорткода
-    * @param callable $callback Функция обработки
-    */
     public static function add($name, $callback) {
-        $name = strtolower($name);
-        self::$shortcodes[$name] = $callback;
+        Shortcodes::add((string)$name, $callback);
     }
-    
-    /**
-    * Удаляет шорткод 
-    * @param string $name Имя шорткода
-    */
+
     public static function remove($name) {
-        $name = strtolower($name);
-        unset(self::$shortcodes[$name]);
+        Shortcodes::remove((string)$name);
     }
-    
-    /**
-    * Получает все зарегистрированные шорткоды
-    * @return array Массив шорткодов
-    */
+
     public static function getAll() {
-        return self::$shortcodes;
+        return Shortcodes::getAll();
     }
-    
-    /**
-    * Проверяет, зарегистрирован ли шорткод
-    * @param string $name Имя шорткода
-    * @return bool
-    */
+
     public static function has($name) {
-        $name = strtolower($name);
-        return isset(self::$shortcodes[$name]);
+        return Shortcodes::has((string)$name);
     }
-    
-    /**
-    * Обрабатывает шорткоды в контенте
-    * @param string $content Контент для обработки
-    * @return string Обработанный контент
-    */
+
     public static function process(string $content): string {
-        
-        if (empty(self::$shortcodes)) {
-            return $content;
-        }
-        
-        $pairedPattern = '/\{([a-z0-9_-]+(?::[a-z0-9_-]+)?)\}(.*?)\{\/\1\}/is';
-        
-        $content = preg_replace_callback(
-            $pairedPattern,
-            function($matches) {
-                $fullMatch = $matches[0];
-                $name = strtolower($matches[1]);
-                $innerContent = $matches[2];
-                
-                if (self::has($name)) {
-                    try {
-                        $result = call_user_func(self::$shortcodes[$name], [], $innerContent);
-                        return $result !== null ? $result : $fullMatch;
-                    } catch (Exception $e) {
-                        return $fullMatch;
-                    }
-                } else {
-                    return $fullMatch;
-                }
-            },
-            $content
-        );
-        
-        $simplePattern = '/\{([a-z0-9_-]+(?::[a-z0-9_-]+)?)(?:\s+([^}]+))?\}/i';
-        
-        $content = preg_replace_callback(
-            $simplePattern,
-            function($matches) {
-                $fullMatch = $matches[0];
-                $name = strtolower($matches[1]);
-                $attrs = [];
-                
-                if (isset($matches[2])) {
-                    $attrString = $matches[2];
-                    
-                    preg_match_all('/(\w+)\s*=\s*["\']([^"\']+)["\']/', $attrString, $attrMatches, PREG_SET_ORDER);
-                    foreach ($attrMatches as $attr) {
-                        $attrs[$attr[1]] = $attr[2];
-                    }
-                }
-                
-                if (self::has($name)) {
-                    try {
-                        $result = call_user_func(self::$shortcodes[$name], $attrs);
-                        return $result !== null ? $result : $fullMatch;
-                    } catch (Exception $e) {
-                        return $fullMatch;
-                    }
-                } else {
-                    return $fullMatch;
-                }
-            },
-            $content
-        );
-        
-        return $content;
+        return Shortcodes::process($content);
     }
 }
 

@@ -396,6 +396,18 @@ class CommentController extends Controller {
         $action->setController($this);
         return $action->execute();
     }
+
+    public function captchaRefreshAction() {
+        header('Content-Type: application/json; charset=UTF-8');
+        if (!\CaptchaHelper::isRequiredForComments()) {
+            echo json_encode(['success' => true, 'html' => '']);
+            return;
+        }
+        echo json_encode([
+            'success' => true,
+            'html' => \CaptchaHelper::renderForComments()
+        ]);
+    }
     
     /**
     * Действие: Удаление комментария пользователем

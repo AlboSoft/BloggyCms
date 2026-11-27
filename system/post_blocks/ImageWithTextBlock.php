@@ -697,8 +697,11 @@ class ImageWithTextBlock extends BasePostBlock {
                 return ['success' => false, 'error' => LANG_POSTBLOCK_IMAGETEXT_UPLOAD_WRITABLE_ERROR];
             }
 
-            $fileExtension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
-            $fileName = 'image_text_' . uniqid() . '_' . time() . '.' . $fileExtension;
+            $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name']);
+            if ($safeExt === null) {
+                return ['success' => false, 'error' => LANG_POSTBLOCK_IMAGETEXT_UPLOAD_SAVE_ERROR];
+            }
+            $fileName = 'image_text_' . bin2hex(random_bytes(8)) . '_' . time() . '.' . $safeExt;
             $filePath = $uploadDir . $fileName;
             if (!move_uploaded_file($file['tmp_name'], $filePath)) {
                 return ['success' => false, 'error' => LANG_POSTBLOCK_IMAGETEXT_UPLOAD_SAVE_ERROR];

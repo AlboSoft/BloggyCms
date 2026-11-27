@@ -1,5 +1,6 @@
 <?php 
 require_once __DIR__ . '/../helpers.php';
+install_require_entrypoint();
 $current_lang = $_SESSION['install_lang'] ?? 'ru';
 ?>
 <!DOCTYPE html>
@@ -7,7 +8,7 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Установка BloggyCMS</title>
+    <title><?php echo $current_lang === 'ru' ? 'Установка BloggyCMS' : 'BloggyCMS Installation'; ?></title>
     <link rel="stylesheet" href="assets/css/style.css">
 </head>
 <body class="install-page">

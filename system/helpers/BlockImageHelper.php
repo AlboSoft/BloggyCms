@@ -27,31 +27,29 @@ class BlockImageHelper {
         
         $file = $_FILES[$fileField];
         
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
-        $fileType = mime_content_type($file['tmp_name']);
-        
-        if (!in_array($fileType, $allowedTypes)) {
+        $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name']);
+        if ($safeExt === null) {
             $result['error'] = LANG_HELPER_BLOCKIMAGE_INVALID_TYPE;
             return $result;
         }
-        
+
         $maxSize = 5 * 1024 * 1024;
         if ($file['size'] > $maxSize) {
             $result['error'] = LANG_HELPER_BLOCKIMAGE_FILE_TOO_LARGE;
             return $result;
         }
-        
-        $uploadDir = 'uploads/images/html_blocks/' . $blockSystemName . '/';
+
+        $safeBlock = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$blockSystemName);
+        $uploadDir = 'uploads/images/html_blocks/' . $safeBlock . '/';
         if (!file_exists($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
-        
-        if (!empty($currentValue) && file_exists($currentValue)) {
-            unlink($currentValue);
+
+        if (!empty($currentValue) && strpos((string)$currentValue, 'uploads/') === 0 && is_file($currentValue)) {
+            @unlink($currentValue);
         }
-        
-        $fileExtension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $fileName = $fieldName . '_' . uniqid() . '.' . $fileExtension;
+
+        $fileName = \FileUpload::sanitizeStem((string)$fieldName) . '_' . bin2hex(random_bytes(8)) . '.' . $safeExt;
         $filePath = $uploadDir . $fileName;
         
         if (move_uploaded_file($file['tmp_name'], $filePath)) {
@@ -153,27 +151,26 @@ class BlockImageHelper {
     private static function uploadRepeaterFile($fileData, $blockSystemName, $repeaterName, $index, $fieldName) {
         $result = ['success' => false, 'file_path' => '', 'error' => ''];
         
-        $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml'];
-        $fileType = mime_content_type($fileData['tmp_name']);
-        
-        if (!in_array($fileType, $allowedTypes)) {
+        $safeExt = \FileUpload::verifyImageAndGetExtension($fileData['tmp_name']);
+        if ($safeExt === null) {
             $result['error'] = LANG_HELPER_BLOCKIMAGE_INVALID_TYPE;
             return $result;
         }
-        
+
         $maxSize = 5 * 1024 * 1024;
         if ($fileData['size'] > $maxSize) {
             $result['error'] = LANG_HELPER_BLOCKIMAGE_FILE_TOO_LARGE;
             return $result;
         }
-        
-        $uploadDir = 'uploads/images/html_blocks/' . $blockSystemName . '/repeater/' . $repeaterName . '/';
+
+        $safeBlock = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$blockSystemName);
+        $safeRep = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$repeaterName);
+        $uploadDir = 'uploads/images/html_blocks/' . $safeBlock . '/repeater/' . $safeRep . '/';
         if (!file_exists($uploadDir)) {
             mkdir($uploadDir, 0755, true);
         }
-        
-        $fileExtension = pathinfo($fileData['name'], PATHINFO_EXTENSION);
-        $fileName = $repeaterName . '_' . $index . '_' . $fieldName . '_' . uniqid() . '.' . $fileExtension;
+
+        $fileName = $safeRep . '_' . (int)$index . '_' . \FileUpload::sanitizeStem((string)$fieldName) . '_' . bin2hex(random_bytes(8)) . '.' . $safeExt;
         $filePath = $uploadDir . $fileName;
         
         if (move_uploaded_file($fileData['tmp_name'], $filePath)) {

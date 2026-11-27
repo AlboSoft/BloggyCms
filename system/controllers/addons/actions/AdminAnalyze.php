@@ -23,7 +23,11 @@ class AdminAnalyze extends AddonAction {
             if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
                 throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_INVALID_METHOD);
             }
-            
+
+            if (!\CsrfToken::verifyRequest()) {
+                throw new \Exception('Invalid CSRF token');
+            }
+
             if (!isset($_FILES['addon_file']) || $_FILES['addon_file']['error'] !== UPLOAD_ERR_OK) {
                 throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_FILE_NOT_UPLOADED);
             }
@@ -31,7 +35,7 @@ class AdminAnalyze extends AddonAction {
             $file = $_FILES['addon_file'];
             
             $fileInfo = pathinfo($file['name']);
-            if (strtolower($fileInfo['extension'] ?? '') !== 'zip') {
+            if (strtolower($fileInfo['extension'] ?? '') !== 'zip' || !\FileUpload::isZip($file['tmp_name'])) {
                 throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_INVALID_FORMAT);
             }
             
@@ -97,17 +101,7 @@ class AdminAnalyze extends AddonAction {
     * Распаковка ZIP-архива
     */
     private function extractZip($zipPath, $extractPath) {
-        if (!class_exists('ZipArchive')) {
-            throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_NO_ZIPARCHIVE);
-        }
-        
-        $zip = new \ZipArchive();
-        if ($zip->open($zipPath) !== true) {
-            throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CANT_OPEN_ZIP);
-        }
-        
-        $zip->extractTo($extractPath);
-        $zip->close();
+        AdminUpload::safeExtractZip($zipPath, $extractPath);
     }
     
     /**

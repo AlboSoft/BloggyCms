@@ -1,5 +1,10 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/helpers.php';
+install_require_entrypoint();
+install_enforce_lock(true);
 
 $current_lang = $_SESSION['install_lang'] ?? 'ru';
 

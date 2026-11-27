@@ -32,9 +32,37 @@ class Add extends CommentAction {
         }
         
         try {
+            if (!\CsrfToken::verifyRequest()) {
+                $this->sendError('Invalid security token', $isAjax);
+                return;
+            }
+
+            if (!\CaptchaHelper::verifyHoneypot($_POST)) {
+                $this->sendError(LANG_ACTION_COMMENTS_ADD_SPAM_DETECTED, $isAjax);
+                return;
+            }
+
             if (!\AuthHelper::canAddComment()) {
                 $this->sendError(LANG_ACTION_COMMENTS_ADD_NO_PERMISSION, $isAjax);
                 return;
+            }
+
+            if (\CaptchaHelper::isRequiredForComments()) {
+                $captchaId = (string)($_POST['captcha_id'] ?? '');
+                $captchaAnswer = (string)($_POST['captcha_answer'] ?? '');
+                if ($captchaId === '' || !\CaptchaHelper::verify($captchaId, $captchaAnswer)) {
+                    $this->sendError(LANG_ACTION_COMMENTS_ADD_CAPTCHA_FAILED, $isAjax, true);
+                    return;
+                }
+            }
+
+            $maxPerIp = (int)\SettingsHelper::get('controller_comments', 'max_submissions_per_ip', 15);
+            if ($maxPerIp > 0 && !\Auth::isAdmin()) {
+                $clientIp = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+                if (!\CaptchaHelper::checkRateLimit('comments_add', $clientIp, ['max_submissions_per_ip' => $maxPerIp])) {
+                    $this->sendError(LANG_ACTION_COMMENTS_ADD_RATE_LIMITED, $isAjax);
+                    return;
+                }
             }
 
             if (empty($_POST['post_id'])) {
@@ -111,6 +139,7 @@ class Add extends CommentAction {
                         'comment' => $commentData,
                         'is_admin' => $this->isAdmin(),
                         'needs_moderation' => $status === 'pending',
+                        'captcha_html' => \CaptchaHelper::isRequiredForComments() ? \CaptchaHelper::renderForComments() : '',
                         'message' => $status === 'approved' 
                             ? LANG_ACTION_COMMENTS_ADD_SUCCESS_APPROVED
                             : LANG_ACTION_COMMENTS_ADD_SUCCESS_PENDING
@@ -165,14 +194,18 @@ class Add extends CommentAction {
     * @param bool $isAjax Является ли запрос AJAX-запросом
     * @return void
     */
-    private function sendError($message, $isAjax) {
+    private function sendError($message, $isAjax, bool $refreshCaptcha = false) {
         if ($isAjax) {
             http_response_code(400);
             header('Content-Type: application/json');
-            echo json_encode([
+            $payload = [
                 'success' => false,
                 'message' => $message
-            ]);
+            ];
+            if ($refreshCaptcha && \CaptchaHelper::isRequiredForComments()) {
+                $payload['captcha_html'] = \CaptchaHelper::renderForComments();
+            }
+            echo json_encode($payload);
         } else {
             \Notification::error($message);
             $this->redirect($_SERVER['HTTP_REFERER'] ?? BASE_URL);

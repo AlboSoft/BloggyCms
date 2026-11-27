@@ -38,35 +38,53 @@ class Register extends AuthAction {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_INVALID_CSRF);
                 }
 
-                if (empty($_POST['username'])) {
+                $username = trim((string)($_POST['username'] ?? ''));
+                $email = trim((string)($_POST['email'] ?? ''));
+                $password = (string)($_POST['password'] ?? '');
+                $passwordConfirm = (string)($_POST['password_confirm'] ?? '');
+                $rawDisplayName = trim((string)($_POST['display_name'] ?? ''));
+
+                if ($username === '') {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_USERNAME_REQUIRED);
                 }
+                if (!preg_match('/^[a-zA-Z0-9_-]{3,32}$/', $username)) {
+                    throw new \Exception(defined('LANG_ACTION_AUTH_REGISTER_USERNAME_INVALID')
+                        ? LANG_ACTION_AUTH_REGISTER_USERNAME_INVALID
+                        : 'Username may contain only letters, numbers, _ and - (3–32 characters)');
+                }
 
-                if (empty($_POST['email'])) {
+                if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($email) > 190) {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_EMAIL_REQUIRED);
                 }
 
-                if (empty($_POST['password'])) {
+                if ($password === '' || strlen($password) < 6) {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_PASSWORD_REQUIRED);
                 }
 
-                if ($_POST['password'] !== $_POST['password_confirm']) {
+                if ($password !== $passwordConfirm) {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_PASSWORD_MISMATCH);
                 }
 
-                if ($this->userModel->getByUsername($_POST['username'])) {
+                if ($this->userModel->getByUsername($username)) {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_USERNAME_EXISTS);
                 }
 
-                if ($this->userModel->getByEmail($_POST['email'])) {
+                if ($this->userModel->getByEmail($email)) {
                     throw new \Exception(LANG_ACTION_AUTH_REGISTER_EMAIL_EXISTS);
                 }
 
+                $safeDisplayName = $rawDisplayName !== ''
+                    ? mb_substr(trim(strip_tags($rawDisplayName)), 0, 64)
+                    : $username;
+                if ($safeDisplayName === '') {
+                    $safeDisplayName = $username;
+                }
+
                 $userData = [
-                    'username' => $_POST['username'],
-                    'email' => $_POST['email'],
-                    'password' => password_hash($_POST['password'], PASSWORD_DEFAULT),
-                    'display_name' => $_POST['display_name'] ?? $_POST['username'],
+                    'username' => $username,
+                    'email' => $email,
+                    'password' => password_hash($password, PASSWORD_DEFAULT),
+                    'display_name' => $safeDisplayName,
                     'status' => 'active'
                 ];
 
@@ -79,6 +97,7 @@ class Register extends AuthAction {
                     $achievementTriggers->onUserRegistered($userId);
                 } catch (\Exception $e) {}
 
+                session_regenerate_id(true);
                 $user = $this->userModel->getById($userId);
                 $_SESSION['user_id'] = $user['id'];
                 $_SESSION['username'] = $user['username'];

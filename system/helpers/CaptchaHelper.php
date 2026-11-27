@@ -131,7 +131,13 @@ class CaptchaHelper {
         }
         
         $question = sprintf(LANG_HELPER_CAPTCHA_MATH_QUESTION, $a, $op, $b);
-        $answer = eval("return {$a} {$op} {$b};");
+        if ($op === '*') {
+            $answer = $a * $b;
+        } elseif ($op === '-') {
+            $answer = $a - $b;
+        } else {
+            $answer = $a + $b;
+        }
         
         return [
             'question' => $question,
@@ -289,8 +295,40 @@ class CaptchaHelper {
     }
     
     /**
-    * Рендеринг HTML капчи
+    * Определяет, требуется ли капча при отправке комментария для текущего пользователя
     */
+    public static function isRequiredForComments(): bool {
+        if (class_exists('Auth') && Auth::isAdmin()) {
+            return false;
+        }
+        $enabled = SettingsHelper::get('controller_comments', 'enable_captcha', true);
+        if ($enabled === false || $enabled === 0 || $enabled === '0') {
+            return false;
+        }
+        $guestsOnly = SettingsHelper::get('controller_comments', 'captcha_guests_only', true);
+        $isGuestOnlyBool = !($guestsOnly === false || $guestsOnly === 0 || $guestsOnly === '0');
+        if ($isGuestOnlyBool && class_exists('Auth') && Auth::isLoggedIn()) {
+            return false;
+        }
+        return true;
+    }
+
+    /**
+    * Генерирует и рендерит актуальную капчу для формы комментариев
+    */
+    public static function renderForComments(): string {
+        $type = (string)SettingsHelper::get('controller_comments', 'captcha_type', self::TYPE_MATH);
+        if (!in_array($type, [self::TYPE_MATH, self::TYPE_TEXT, self::TYPE_IMAGE], true)) {
+            $type = self::TYPE_MATH;
+        }
+        $settings = [
+            'captcha_question' => SettingsHelper::get('controller_comments', 'captcha_question', ''),
+            'captcha_answer' => SettingsHelper::get('controller_comments', 'captcha_answer', ''),
+        ];
+        $data = self::generate($type, $settings);
+        return self::render($data, $settings);
+    }
+
     public static function render($captchaData, $settings = []) {
         ob_start();
         ?>
@@ -301,7 +339,7 @@ class CaptchaHelper {
                 <div class="captcha-image mb-2">
                     <img src="<?= $captchaData['image'] ?>" alt="Captcha" style="max-width: 200px; border: 1px solid #ddd; border-radius: 4px;">
                     <div class="mt-1">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="this.closest('.captcha-container').querySelector('img').src='<?= $captchaData['image'] ?>' + '&refresh=' + Date.now()">
+                        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="(function(btn){fetch((window.BASE_URL||'')+'/comment/captcha-refresh',{headers:{'X-Requested-With':'XMLHttpRequest'}}).then(function(r){return r.json();}).then(function(d){if(d&&d.html){var c=btn.closest('.captcha-container');if(c)c.outerHTML=d.html;}});})(this)">
                             <i class="bi bi-arrow-clockwise"></i> <?php echo LANG_HELPER_CAPTCHA_REFRESH_BTN; ?>
                         </button>
                     </div>

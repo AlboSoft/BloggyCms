@@ -144,42 +144,56 @@ class DebugHandler {
     * Собирает контекст для логирования (переменные, сессии, запрос)
     * @return array
     */
+    private static function scrubSensitiveData($data, int $depth = 0) {
+        if ($depth > 5) {
+            return '[max-depth]';
+        }
+        if (is_array($data)) {
+            $clean = [];
+            foreach ($data as $key => $value) {
+                $keyStr = (string)$key;
+                if (preg_match('/(pass|pwd|secret|token|csrf|xsrf|key|auth|cookie|session|captcha|answer|pin|cvv|smtp|credential)/i', $keyStr)) {
+                    $clean[$key] = '[REDACTED]';
+                } else {
+                    $clean[$key] = self::scrubSensitiveData($value, $depth + 1);
+                }
+            }
+            return $clean;
+        }
+        if (is_string($data) && strlen($data) > 512) {
+            return substr($data, 0, 512) . '...[truncated]';
+        }
+        return $data;
+    }
+
     private static function getContext() {
         $context = [];
-        
+
         if (!empty($_GET)) {
-            $context['get'] = $_GET;
+            $context['get'] = self::scrubSensitiveData($_GET);
         }
-        
+
         if (!empty($_POST)) {
-            $safePost = $_POST;
-            foreach ($safePost as $key => $value) {
-                if (stripos($key, 'password') !== false || stripos($key, 'passwd') !== false) {
-                    $safePost[$key] = '***';
-                }
-            }
-            $context['post'] = $safePost;
+            $context['post'] = self::scrubSensitiveData($_POST);
         }
-        
+
         if (!empty($_SESSION)) {
-            $safeSession = $_SESSION;
-            $sensitiveKeys = ['password', 'passwd', 'csrf_token', 'csrf_tokens'];
-            foreach ($sensitiveKeys as $key) {
-                if (isset($safeSession[$key])) {
-                    $safeSession[$key] = '***';
-                }
-            }
-            $context['session'] = $safeSession;
+            $context['session'] = [
+                'user_id' => $_SESSION['user_id'] ?? null,
+                'is_admin' => !empty($_SESSION['is_admin']),
+                'admin_language' => $_SESSION['admin_language'] ?? null,
+                'keys' => array_keys($_SESSION),
+            ];
         }
-        
+
+        $safeUri = isset($_SERVER['REQUEST_URI']) ? preg_replace('/([?&][^=]*(?:token|pass|key|secret|auth)[^=]*)=[^&]*/i', '$1=[REDACTED]', (string)$_SERVER['REQUEST_URI']) : null;
         $context['server'] = [
-            'request_uri' => $_SERVER['REQUEST_URI'] ?? null,
+            'request_uri' => $safeUri,
             'http_method' => $_SERVER['REQUEST_METHOD'] ?? null,
-            'http_user_agent' => $_SERVER['HTTP_USER_AGENT'] ?? null,
+            'http_user_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? substr((string)$_SERVER['HTTP_USER_AGENT'], 0, 255) : null,
             'remote_addr' => $_SERVER['REMOTE_ADDR'] ?? null,
-            'http_referer' => $_SERVER['HTTP_REFERER'] ?? null
         ];
-        
+
         return $context;
     }
 }

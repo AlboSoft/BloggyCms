@@ -118,11 +118,32 @@ class ControllerManager {
                     
                     if (method_exists($controller, 'getControllerInfo')) {
                         $controllerInfo = $controller->getControllerInfo();
+                        $baseDefaultName = defined('LANG_CORE_CONTROLLER_BASE_NAME') ? LANG_CORE_CONTROLLER_BASE_NAME : 'Base Controller';
+                        if (isset($controllerInfo['name']) && ($controllerInfo['name'] === 'Base Controller' || $controllerInfo['name'] === $baseDefaultName)) {
+                            unset($controllerInfo['name']);
+                        }
                         $info = array_merge($info, $controllerInfo);
                     }
-                    
+
+                    $manifestFile = dirname($controllerFile) . '/manifest.php';
+                    if (is_file($manifestFile)) {
+                        if (class_exists('ConstantHelper')) {
+                            ConstantHelper::ensureFileConstants($manifestFile);
+                        }
+                        $manifestData = @include $manifestFile;
+                        if (is_array($manifestData)) {
+                            $info = array_merge($info, $manifestData);
+                        }
+                    }
+
                     $info['has_settings'] = $this->checkControllerHasSettings($dirName, $controllerFile);
-                    
+
+                    if (isset($this->controllers[$info['key']])) {
+                        $prevClass = $this->controllers[$info['key']]['class'] ?? '';
+                        if ($prevClass && method_exists($prevClass, 'getDefaultSettings') && !method_exists($controller, 'getDefaultSettings')) {
+                            $info['class'] = $prevClass;
+                        }
+                    }
                     $this->controllers[$info['key']] = $info;
                     break;
                 } catch (\Throwable $e) {

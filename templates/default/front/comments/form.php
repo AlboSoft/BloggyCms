@@ -67,8 +67,12 @@ if (!$canComment && !$isLoggedIn) { ?>
     
     <div class="card-body tg-card-body">
         <form action="<?= $ajaxUrl ?>" method="post" id="comment-form-element">
-            <input type="hidden" name="post_id" value="<?= $postId ?>">
-            <input type="hidden" name="parent_id" value="<?= $parentId ?>" id="comment-parent-id">
+            <input type="hidden" name="csrf_token" value="<?= html(\CsrfToken::getPersistentToken()) ?>">
+            <input type="hidden" name="post_id" value="<?= (int)$postId ?>">
+            <input type="hidden" name="parent_id" value="<?= (int)$parentId ?>" id="comment-parent-id">
+            <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
+                <input type="text" name="website" value="" tabindex="-1" autocomplete="off">
+            </div>
             
             <div id="comment-form-status" style="display: none;"></div>
             
@@ -181,6 +185,10 @@ if (!$canComment && !$isLoggedIn) { ?>
                 </small>
             </div>
             
+            <?php if (\CaptchaHelper::isRequiredForComments()) { ?>
+                <?php echo \CaptchaHelper::renderForComments(); ?>
+            <?php } ?>
+
             <div class="d-flex justify-content-between align-items-center">
                 
                 <div class="d-flex gap-2 align-items-center">

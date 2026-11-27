@@ -128,7 +128,7 @@ class AdminIndex extends ControllersAction {
             'admin', 'auth', 'settings', 'users', 'posts', 'categories', 
             'pages', 'menu', 'comments', 'profile', 'search', 
             'tags', 'fields', 'html_blocks', 'icons', 'postblocks', 'home', 'fragments',
-            'docs', 'addons', 'archive', 'forms', 'login_attempt', 'notifications', 'seo', 'debug', 'language', 'controllers'
+            'docs', 'addons', 'archive', 'templates', 'login_attempt', 'notifications', 'seo', 'debug', 'language', 'controllers'
         ];
         $info['is_system'] = in_array(strtolower($dirName), $systemControllers);
         

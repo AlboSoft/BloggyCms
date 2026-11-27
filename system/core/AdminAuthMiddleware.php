@@ -3,111 +3,125 @@
 /**
 * Middleware для проверки доступа к административной панели
 */
-class AdminAuthMiddleware {
+class AdminAuthMiddleware extends Middleware {
 
     /**
-    * Основной метод обработки middleware
+    * Основной метод обработки middleware (цепочка Middleware)
     * @return bool
     */
-    public static function handle() {
+    public function handle(): bool {
+        $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
-        $currentUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
-        
         if (self::isStaticFile($currentUri)) {
             return true;
         }
-        
-        $normalizedUri = rtrim(str_replace('\\', '/', $currentUri), '/') . '/';
-        if (strpos($normalizedUri, '/admin/login/') === 0 || 
-            $currentUri === ADMIN_URL . '/login' ||
-            $currentUri === ADMIN_URL . '/login/') {
+
+        $relativeUri = self::stripBasePath($currentUri);
+        $normalizedRel = rtrim(str_replace('\\', '/', $relativeUri), '/') . '/';
+
+        if ($normalizedRel === '/admin/login/') {
             return true;
         }
-        
-        if (strpos($currentUri, '/admin') === 0) {
-            return self::checkAdminAccess();
+
+        $isAdminPrefix = ($relativeUri === '/admin' || strpos($normalizedRel, '/admin/') === 0);
+        $isAdminRoute = !empty($this->routeParams['admin']);
+
+        if ($isAdminPrefix || $isAdminRoute) {
+            return $this->checkAdminAccess();
         }
-        
+
         return true;
     }
-    
+
+    /**
+    * Обратная совместимость со статическим вызовом
+    * @param array $routeParams
+    * @return bool
+    */
+    public static function check(array $routeParams = []): bool {
+        $instance = new self(null, $routeParams);
+        return $instance->handle();
+    }
+
+    /**
+    * Убирает путь подкаталога BASE_URL из URI запроса
+    */
+    public static function stripBasePath(string $uri): string {
+        $baseUrl = defined('BASE_URL') ? (string)BASE_URL : '';
+        if ($baseUrl !== '') {
+            $basePath = rtrim((string)(parse_url($baseUrl, PHP_URL_PATH) ?? ''), '/');
+            if ($basePath !== '' && ($uri === $basePath || strpos($uri, $basePath . '/') === 0)) {
+                $uri = substr($uri, strlen($basePath)) ?: '/';
+            }
+        }
+        return $uri === '' ? '/' : $uri;
+    }
+
     /**
     * Проверка доступа администратора
     * @return bool
     */
-    private static function checkAdminAccess() {
+    private function checkAdminAccess(): bool {
         $isAjax = self::isAjaxRequest();
-        
+        $authRequiredMsg = defined('LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_AUTH_REQUIRED')
+            ? LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_AUTH_REQUIRED
+            : 'Authentication required';
+        $accessDeniedMsg = defined('LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_ACCESS_DENIED')
+            ? LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_ACCESS_DENIED
+            : 'Access denied';
+
         if (!isset($_SESSION['user_id'])) {
             if ($isAjax) {
-                self::jsonError(LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_AUTH_REQUIRED, 401);
+                $this->jsonError($authRequiredMsg, 401);
             } else {
-                self::redirect(ADMIN_URL . '/login', LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_AUTH_REQUIRED);
+                $this->redirect(ADMIN_URL . '/login', $authRequiredMsg);
             }
             return false;
         }
-        
-        if (!isset($_SESSION['is_admin']) || !$_SESSION['is_admin']) {
+
+        if (empty($_SESSION['is_admin'])) {
             if ($isAjax) {
-                self::jsonError(LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_ACCESS_DENIED, 403);
+                $this->jsonError($accessDeniedMsg, 403);
             } else {
-                self::redirect(BASE_URL, LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_ACCESS_DENIED);
+                $this->redirect(BASE_URL ?: '/', $accessDeniedMsg);
             }
             return false;
         }
-        
+
+        // Глобальная CSRF-защита всех изменяющих состояние запросов в админ-панели
+        $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+        if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            if (class_exists('CsrfToken') && !\CsrfToken::verifyRequest()) {
+                $csrfMsg = 'Invalid or expired CSRF security token';
+                if ($isAjax || self::expectsJson()) {
+                    $this->jsonError($csrfMsg, 403);
+                } else {
+                    $this->redirect($_SERVER['HTTP_REFERER'] ?? ADMIN_URL, $csrfMsg);
+                }
+                return false;
+            }
+        }
+
         return true;
     }
-    
-    /**
-    * Проверяет, является ли URI статическим файлом
-    * @param string $uri URI для проверки
-    * @return bool
-    */
-    private static function isStaticFile($uri) {
+
+    private static function isStaticFile(string $uri): bool {
         $staticExtensions = [
             'css', 'js', 'png', 'jpg', 'jpeg', 'gif', 'ico', 'svg',
             'woff', 'woff2', 'ttf', 'eot', 'map', 'txt', 'xml'
         ];
-        
         $extension = pathinfo($uri, PATHINFO_EXTENSION);
-        return in_array(strtolower($extension), $staticExtensions);
+        return in_array(strtolower($extension), $staticExtensions, true);
     }
-    
-    /**
-    * Проверяет, является ли запрос AJAX-запросом
-    * @return bool
-    */
-    private static function isAjaxRequest() {
-        return isset($_SERVER['HTTP_X_REQUESTED_WITH']) 
+
+    private static function isAjaxRequest(): bool {
+        return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
             && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
     }
-    
-    /**
-    * Прерывание выполнения с редиректом
-    * @param string $url URL для редиректа
-    * @param string|null $message Сообщение об ошибке
-    */
-    private static function redirect($url, $message = null) {
-        if ($message) {
-            \Notification::error($message);
-        }
-        header('Location: ' . $url);
-        exit;
-    }
-    
-    /**
-    * Прерывание выполнения с JSON-ответом (для AJAX)
-    * @param string $message Сообщение об ошибке
-    * @param int $statusCode HTTP статус код
-    */
-    private static function jsonError($message, $statusCode = 403) {
-        http_response_code($statusCode);
-        header('Content-Type: application/json');
-        echo json_encode([
-            'success' => false,
-            'message' => $message
-        ]);
-        exit;
+
+    private static function expectsJson(): bool {
+        $accept = strtolower($_SERVER['HTTP_ACCEPT'] ?? '');
+        $contentType = strtolower($_SERVER['CONTENT_TYPE'] ?? '');
+        return strpos($accept, 'application/json') !== false || strpos($contentType, 'application/json') !== false;
     }
 }

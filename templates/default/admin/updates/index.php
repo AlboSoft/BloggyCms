@@ -79,7 +79,7 @@
             </div>
             
             <div class="mt-4">
-                <a href="/admin/check-updates" class="btn btn-primary">
+                <a href="<?php echo ADMIN_URL; ?>/check-updates?force=1" class="btn btn-primary">
                     <?php echo bloggy_icon('bs', 'arrow-repeat', '16', '#ffffff', 'me-2'); ?>
                     <?php echo LANG_TEMPLATE_UPDATES_CHECK_AGAIN_BTN; ?>
                 </a>

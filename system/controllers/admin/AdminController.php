@@ -206,9 +206,14 @@ class AdminController extends Controller {
     */
     public function deleteInstallFolderAction() {
         header('Content-Type: application/json');
-        
-        if (!$this->isAjaxRequest()) {
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !$this->isAjaxRequest()) {
             echo json_encode(['success' => false, 'message' => LANG_CONTROLLER_ADMIN_AJAX_ONLY]);
+            exit;
+        }
+        if (!\CsrfToken::verifyRequest()) {
+            http_response_code(403);
+            echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
             exit;
         }
         

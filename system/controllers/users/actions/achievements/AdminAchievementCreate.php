@@ -97,18 +97,7 @@ class AdminAchievementCreate extends AdminAchievementAction {
         }
         
         $uploadDir = UPLOADS_PATH . '/achievements/';
-        if (!is_dir($uploadDir)) {
-            mkdir($uploadDir, 0755, true);
-        }
-        
-        $fileName = uniqid() . '_' . basename($_FILES['image']['name']);
-        $targetPath = $uploadDir . $fileName;
-        
-        if (move_uploaded_file($_FILES['image']['tmp_name'], $targetPath)) {
-            return $fileName;
-        }
-        
-        return null;
+        return \FileUpload::uploadImage($_FILES['image'], $uploadDir, 5120);
     }
     
     /**

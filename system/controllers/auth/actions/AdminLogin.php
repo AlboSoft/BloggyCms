@@ -9,19 +9,11 @@ class AdminLogin extends AuthAction {
 
     private $loginAttemptModel;
 
-    /**
-    * Конструктор действия входа администратора
-    * @param \Database $db Объект подключения к базе данных
-    * @param array $params Дополнительные параметры маршрутизации
-    */
     public function __construct($db, $params = []) {
         parent::__construct($db, $params);
         $this->loginAttemptModel = new \LoginAttemptModel($db);
     }
 
-    /**
-    * Основной метод выполнения действия входа администратора
-    */
     public function execute() {
         if ($this->loginAttemptModel->isBlocked()) {
             $this->showBlockedPage();
@@ -29,15 +21,11 @@ class AdminLogin extends AuthAction {
         }
 
         $authSettings = $this->getAuthSettings();
-        $showQA = $authSettings['show_qa'] ?? false;
+        $showQA = !empty($authSettings['show_qa']) && $authSettings['show_qa'] !== '0';
         $qaParam = $authSettings['qa_param'] ?? 'opt2';
         $wordsArray = $authSettings['words_array'] ?? [];
-        $maxAttempts = $authSettings['count_auth'] ?? 3;
-        $blockTime = $authSettings['count_time'] ?? 20;
-
-        if ($showQA === '1' || $showQA === 1) {
-            $showQA = true;
-        }
+        $maxAttempts = (int)($authSettings['count_auth'] ?? 3);
+        $blockTime = (int)($authSettings['count_time'] ?? 20);
 
         $attemptsInfo = $this->loginAttemptModel->getAttemptsInfo();
 
@@ -49,87 +37,80 @@ class AdminLogin extends AuthAction {
                 return;
             }
 
-            $username = $_POST['username'] ?? '';
-            $password = $_POST['password'] ?? '';
+            $username = trim((string)($_POST['username'] ?? ''));
+            $password = (string)($_POST['password'] ?? '');
             $newAttempts = $this->loginAttemptModel->incrementAttempt(null, $maxAttempts, $blockTime);
-            
+
             if ($newAttempts['is_blocked']) {
                 $this->showBlockedPage();
                 return;
             }
-            
+
             $shouldShowQA = $this->shouldShowQuestions($showQA, $qaParam, $username);
-            
+
             if ($shouldShowQA) {
-                if (empty($_POST['qa_answer'])) {
-                    $randomQA = $this->getRandomQuestion($wordsArray);
+                $expectedAnswer = $_SESSION['admin_login_expected_answer'] ?? null;
+                $userAnswer = trim((string)($_POST['qa_answer'] ?? ''));
+
+                if ($userAnswer === '' || $expectedAnswer === null) {
+                    $questionText = $this->issueSessionQuestion($wordsArray);
                     $this->render('admin/login', [
                         'username' => $username,
-                        'password' => $password,
                         'showQuestion' => true,
-                        'question' => $randomQA['question'],
-                        'expectedAnswer' => $randomQA['answer'],
+                        'question' => $questionText,
                         'authSettings' => $authSettings,
                         'currentAttempts' => $newAttempts['attempts'],
                         'maxAttempts' => $maxAttempts,
-                        'error' => LANG_ACTION_AUTH_ADMINLOGIN_ANSWER_REQUIRED,
-                        'csrf_token' => \CsrfToken::generate('admin_login')
+                        'error' => LANG_ACTION_AUTH_ADMINLOGIN_ANSWER_REQUIRED
                     ]);
                     return;
-                } else {
-                    $userAnswer = $_POST['qa_answer'] ?? '';
-                    $expectedAnswer = $_POST['expected_answer'] ?? '';
-                    
-                    if (strtolower(trim($userAnswer)) !== strtolower(trim($expectedAnswer))) {
-                        $randomQA = $this->getRandomQuestion($wordsArray);
-                        $this->render('admin/login', [
-                            'username' => $username,
-                            'password' => $password,
-                            'showQuestion' => true,
-                            'question' => $randomQA['question'],
-                            'expectedAnswer' => $randomQA['answer'],
-                            'authSettings' => $authSettings,
-                            'currentAttempts' => $newAttempts['attempts'],
-                            'maxAttempts' => $maxAttempts,
-                            'error' => LANG_ACTION_AUTH_ADMINLOGIN_INVALID_ANSWER,
-                            'csrf_token' => \CsrfToken::generate('admin_login')
-                        ]);
-                        return;
-                    }
+                }
+
+                $normalizedExpected = mb_strtolower(trim((string)$expectedAnswer), 'UTF-8');
+                $normalizedUser = mb_strtolower($userAnswer, 'UTF-8');
+                unset($_SESSION['admin_login_expected_answer']);
+
+                if (!hash_equals($normalizedExpected, $normalizedUser)) {
+                    $questionText = $this->issueSessionQuestion($wordsArray);
+                    $this->render('admin/login', [
+                        'username' => $username,
+                        'showQuestion' => true,
+                        'question' => $questionText,
+                        'authSettings' => $authSettings,
+                        'currentAttempts' => $newAttempts['attempts'],
+                        'maxAttempts' => $maxAttempts,
+                        'error' => LANG_ACTION_AUTH_ADMINLOGIN_INVALID_ANSWER
+                    ]);
+                    return;
                 }
             }
-            
+
             $this->processAdminLogin($username, $password, $authSettings, $newAttempts['attempts']);
             return;
         }
 
         $shouldShowQA = $this->shouldShowQuestions($showQA, $qaParam, '');
-        
+
         if ($shouldShowQA) {
-            $randomQA = $this->getRandomQuestion($wordsArray);
+            $questionText = $this->issueSessionQuestion($wordsArray);
             $this->render('admin/login', [
                 'showQuestion' => true,
-                'question' => $randomQA['question'],
-                'expectedAnswer' => $randomQA['answer'],
+                'question' => $questionText,
                 'authSettings' => $authSettings,
                 'currentAttempts' => $attemptsInfo['attempts'],
-                'maxAttempts' => $maxAttempts,
-                'csrf_token' => \CsrfToken::generate('admin_login')
+                'maxAttempts' => $maxAttempts
             ]);
         } else {
+            unset($_SESSION['admin_login_expected_answer']);
             $this->render('admin/login', [
                 'showQuestion' => false,
                 'authSettings' => $authSettings,
                 'currentAttempts' => $attemptsInfo['attempts'],
-                'maxAttempts' => $maxAttempts,
-                'csrf_token' => \CsrfToken::generate('admin_login')
+                'maxAttempts' => $maxAttempts
             ]);
         }
     }
 
-    /**
-    * Получение настроек безопасности авторизации из базы данных
-    */
     private function getAuthSettings() {
         return [
             'show_qa' => \SettingsHelper::get('controller_auth', 'show_qa', false),
@@ -140,61 +121,11 @@ class AdminLogin extends AuthAction {
         ];
     }
 
-    /**
-    * Проверка наличия активной блокировки страницы входа
-    */
-    private function isLoginBlocked() {
-        $blockedUntil = $_SESSION['login_blocked_until'] ?? 0;
-        return time() < $blockedUntil;
-    }
-
-    /**
-    * Получение времени разблокировки страницы входа
-    */
-    private function getUnlockTime() {
-        $blockedUntil = $_SESSION['login_blocked_until'] ?? 0;
-        return $blockedUntil;
-    }
-
-    /**
-    * Установка блокировки страницы входа
-    */
-    private function blockLoginPage($blockTimeMinutes) {
-        $blockTimeSeconds = $blockTimeMinutes * 60;
-        $_SESSION['login_blocked_until'] = time() + $blockTimeSeconds;
-        $_SESSION['login_attempts'] = 0;
-    }
-
-    /**
-    * Увеличение счетчика неудачных попыток входа
-    */
-    private function incrementLoginAttempts() {
-        $_SESSION['login_attempts'] = ($_SESSION['login_attempts'] ?? 0) + 1;
-    }
-
-    /**
-    * Получение текущего количества неудачных попыток
-    */
-    private function getLoginAttemptsCount() {
-        return $_SESSION['login_attempts'] ?? 0;
-    }
-
-    /**
-    * Сброс счетчика неудачных попыток входа 
-    */
-    private function resetLoginAttempts() {
-        unset($_SESSION['login_attempts']);
-    }
-
-    /**
-    * Отображение страницы с информацией о блокировке входа 
-    * @return void
-    */
     private function showBlockedPage() {
         $unlockTime = $this->loginAttemptModel->getUnlockTime();
-        $remainingTime = $unlockTime - time();
-        $remainingMinutes = ceil($remainingTime / 60);
-        
+        $remainingTime = max(0, $unlockTime - time());
+        $remainingMinutes = (int)ceil($remainingTime / 60);
+
         $this->render('admin/auth/login_blocked', [
             'unlockTime' => $unlockTime,
             'remainingMinutes' => $remainingMinutes
@@ -202,66 +133,67 @@ class AdminLogin extends AuthAction {
     }
 
     /**
-    * Безопасное получение случайного вопроса из массива
+    * Генерирует контрольный вопрос и сохраняет правильный ответ ТОЛЬКО в сессии сервера
     */
-    private function getRandomQuestion($wordsArray) {
+    private function issueSessionQuestion($wordsArray): string {
+        $randomQA = $this->getRandomQuestion($wordsArray);
+        if ($randomQA === null) {
+            unset($_SESSION['admin_login_expected_answer']);
+            return LANG_ACTION_AUTH_ADMINLOGIN_NO_QUESTIONS;
+        }
+        $_SESSION['admin_login_expected_answer'] = (string)$randomQA['answer'];
+        return (string)$randomQA['question'];
+    }
+
+    private function getRandomQuestion($wordsArray): ?array {
         if (empty($wordsArray) || !is_array($wordsArray)) {
-            return ['question' => LANG_ACTION_AUTH_ADMINLOGIN_NO_QUESTIONS, 'answer' => 'none'];
+            return null;
         }
-        
-        $validQuestions = array_filter($wordsArray, function($qa) {
-            return !empty($qa['question']) && !empty($qa['answer']);
-        });
-        
+
+        $validQuestions = array_values(array_filter($wordsArray, function($qa) {
+            return is_array($qa) && !empty($qa['question']) && isset($qa['answer']) && trim((string)$qa['answer']) !== '';
+        }));
+
         if (empty($validQuestions)) {
-            return ['question' => LANG_ACTION_AUTH_ADMINLOGIN_NO_QUESTIONS, 'answer' => 'none'];
+            return null;
         }
-        
-        $randomIndex = array_rand($validQuestions);
+
+        $randomIndex = random_int(0, count($validQuestions) - 1);
         return $validQuestions[$randomIndex];
     }
 
-    /**
-    * Определение необходимости показа контрольных вопросов
-*/
-    private function shouldShowQuestions($showQA, $qaParam, $username) {
-        if (!$showQA) return false;
-        
+    private function shouldShowQuestions($showQA, $qaParam, $username): bool {
+        if (!$showQA) {
+            return false;
+        }
+        $words = \SettingsHelper::get('controller_auth', 'words_array', []);
+        if ($this->getRandomQuestion($words) === null) {
+            return false;
+        }
+
         switch ($qaParam) {
             case 'opt1':
-                return isset($_SESSION['admin_login_attempt_failed']) && $_SESSION['admin_login_attempt_failed'];
-                
+                return !empty($_SESSION['admin_login_attempt_failed']);
+
             case 'opt2':
                 $lastIP = $this->getLastAdminIP($username);
-                $currentIP = $_SERVER['REMOTE_ADDR'];
+                $currentIP = $this->loginAttemptModel->getClientIP();
                 return $lastIP && $lastIP !== $currentIP;
-                
+
             case 'opt3':
                 return true;
-                
+
             default:
                 return false;
         }
     }
 
-    /**
-    * Получение последнего известного IP адреса администратора
-    * @param string $username Имя пользователя для поиска
-    * @return string|null IP адрес или null если не найден
-    */
     private function getLastAdminIP($username) {
         if (empty($username)) return null;
-        
         $user = $this->userModel->getByUsername($username);
         return $user['last_admin_ip'] ?? null;
     }
 
-    /**
-    * Обновление последнего IP адреса администратора 
-    * @param int $userId Идентификатор пользователя
-    * @param string $ip IP адрес для сохранения
-    * @return void
-    */
     private function updateLastAdminIP($userId, $ip) {
         $this->db->query(
             "UPDATE users SET last_admin_ip = ? WHERE id = ?",
@@ -269,9 +201,6 @@ class AdminLogin extends AuthAction {
         );
     }
 
-    /**
-    * Обработка основных учетных данных администратора 
-    */
     private function processAdminLogin($username, $password, $authSettings, $currentAttempts) {
         $user = $this->userModel->authenticate($username, $password);
         if ($user && ($user['is_admin'] == 1 || $user['is_admin'] === true)) {
@@ -281,33 +210,34 @@ class AdminLogin extends AuthAction {
             $_SESSION['username'] = $user['username'];
             $_SESSION['is_admin'] = true;
 
-            $this->updateLastAdminIP($user['id'], $_SERVER['REMOTE_ADDR']);
+            $this->updateLastAdminIP($user['id'], $this->loginAttemptModel->getClientIP());
 
-            $activityManager = UserActivityManager::getInstance($this->db);
-            $activityManager->touch($user['id']);
+            $activityManager = \UserActivityManager::getInstance($this->db);
+            if ($activityManager) {
+                $activityManager->touch($user['id']);
+            }
 
-            unset($_SESSION['admin_login_attempt_failed']);
+            unset($_SESSION['admin_login_attempt_failed'], $_SESSION['admin_login_expected_answer']);
             $this->loginAttemptModel->resetAttempts();
             $this->redirect(ADMIN_URL . '/');
         } else {
             $_SESSION['admin_login_attempt_failed'] = true;
 
-            $showQA = $authSettings['show_qa'] ?? false;
+            $showQA = !empty($authSettings['show_qa']) && $authSettings['show_qa'] !== '0';
             $qaParam = $authSettings['qa_param'] ?? 'opt2';
             $wordsArray = $authSettings['words_array'] ?? [];
 
             $shouldShowQA = $this->shouldShowQuestions($showQA, $qaParam, $username);
-            $randomQA = $this->getRandomQuestion($wordsArray);
+            $questionText = $shouldShowQA ? $this->issueSessionQuestion($wordsArray) : '';
 
             $this->render('admin/login', [
+                'username' => $username,
                 'error' => LANG_ACTION_AUTH_ADMINLOGIN_INVALID_CREDENTIALS,
                 'showQuestion' => $shouldShowQA,
-                'question' => $shouldShowQA ? $randomQA['question'] : '',
-                'expectedAnswer' => $shouldShowQA ? $randomQA['answer'] : '',
+                'question' => $questionText,
                 'authSettings' => $authSettings,
                 'currentAttempts' => $currentAttempts,
-                'maxAttempts' => $authSettings['count_auth'] ?? 3,
-                'csrf_token' => \CsrfToken::generate('admin_login')
+                'maxAttempts' => $authSettings['count_auth'] ?? 3
             ]);
         }
     }

@@ -1,5 +1,10 @@
 <?php
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+require_once __DIR__ . '/helpers.php';
+install_require_entrypoint();
+install_enforce_lock();
 
 $lang_data = [
     'ru' => [
@@ -66,7 +71,7 @@ $t = $lang_data[$current_lang];
 $license_accepted = isset($_SESSION['license_accepted']) && $_SESSION['license_accepted'] === true;
 $license_error = false;
 
-if (isset($_POST['accept_license'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['accept_license']) && install_verify_csrf()) {
     $_SESSION['license_accepted'] = true;
     $license_accepted = true;
     header('Location: index.php?step=1');
@@ -126,7 +131,7 @@ if ($license_accepted) {
     }
 }
 
-if (isset($_POST['next']) && $license_accepted && $allPassed) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['next']) && install_verify_csrf() && $license_accepted && $allPassed) {
     $_SESSION['install_step'] = 2;
     header('Location: index.php');
     exit;
@@ -168,6 +173,7 @@ if (isset($_POST['next']) && !$license_accepted) {
                     SOFTWARE.
                 </div>
                 <form method="post" style="margin: 0;" id="license-form">
+                    <?php echo install_csrf_field(); ?>
                     <label style="display: flex; align-items: center; gap: 12px; cursor: pointer; margin-bottom: 15px; justify-content: center;">
                         <input type="checkbox" name="accept_license" id="accept_license_checkbox" value="1" style="display: none;">
                         <div class="toggle-switch">
@@ -230,7 +236,10 @@ if (isset($_POST['next']) && !$license_accepted) {
     <?php if (!$allPassed) { ?>
         <div class="alert alert-error">
             <?php echo icon('bs', 'exclamation-circle', '20'); ?>
-            <div><strong>Problems found</strong><p style="margin-top:4px">Fix the errors below and refresh the page</p></div>
+            <div>
+                <strong><?php echo $current_lang === 'ru' ? 'Обнаружены проблемы' : 'Problems found'; ?></strong>
+                <p style="margin-top:4px"><?php echo $current_lang === 'ru' ? 'Исправьте ошибки ниже и обновите страницу' : 'Fix the errors below and refresh the page'; ?></p>
+            </div>
         </div>
     <?php } else { ?>
         <div class="alert alert-success">
@@ -264,6 +273,7 @@ if (isset($_POST['next']) && !$license_accepted) {
     <div class="mt-4 flex-between">
         <?php if ($allPassed) { ?>
             <form method="post">
+                <?php echo install_csrf_field(); ?>
                 <button type="submit" name="next" class="btn btn-primary"><?php echo $t['continue']; ?> <?php echo icon('bs', 'arrow-right', '16'); ?></button>
             </form>
         <?php } else { ?>

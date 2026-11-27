@@ -9,9 +9,10 @@
     <meta name="copyright" content="© <?php echo date('Y'); ?> Albo Soft. <?php echo LANG_ADMIN_ALL_RIGHTS_RESERVED; ?>">
     <meta name="application-name" content="BloggyCms">
     <meta name="admin-language" content="<?php echo html(substr((string)SettingsHelper::get('general', 'admin_language', 'ru_RU'), 0, 2)); ?>">
+    <meta name="csrf-token" content="<?php echo html(\CsrfToken::getPersistentToken()); ?>">
     <?php echo favicon(); ?>
     <?php echo base_admin_css(['bootstrap', 'icons', 'main', 'actions', 'notifications']); ?>
-    <link rel="stylesheet" href="/templates/default/admin/assets/css/controllers/docs.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>/templates/default/admin/assets/css/controllers/docs.css">
     <?php echo render_admin_css(); ?>
     <?php
         $nOn = static function ($key, $default = true) {
@@ -41,7 +42,75 @@
     <script>
         window.BASE_URL = '<?php echo BASE_URL ?>';
         window.ADMIN_URL = '<?php echo ADMIN_URL ?>';
+        window.CSRF_TOKEN = '<?php echo html(\CsrfToken::getPersistentToken()); ?>';
         window.ADMIN_NOTIFY_CONFIG = <?php echo json_encode($adminNotifyConfig); ?>;
+        (function() {
+            var token = window.CSRF_TOKEN;
+            if (!token) return;
+            var origFetch = window.fetch;
+            if (origFetch) {
+                window.fetch = function(input, init) {
+                    init = init || {};
+                    var method = (init.method || (input && input.method) || 'GET').toUpperCase();
+                    if (['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(method) !== -1) {
+                        var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+                        var sameOrigin = !urlStr || urlStr.indexOf('//') === -1 || urlStr.indexOf(window.location.origin) === 0;
+                        if (sameOrigin) {
+                            if (init.headers instanceof Headers) {
+                                if (!init.headers.has('X-CSRF-Token')) init.headers.set('X-CSRF-Token', token);
+                            } else if (Array.isArray(init.headers)) {
+                                init.headers.push(['X-CSRF-Token', token]);
+                            } else {
+                                init.headers = Object.assign({'X-CSRF-Token': token}, init.headers || {});
+                            }
+                        }
+                    }
+                    return origFetch.call(this, input, init);
+                };
+            }
+            var origOpen = XMLHttpRequest.prototype.open;
+            var origSend = XMLHttpRequest.prototype.send;
+            XMLHttpRequest.prototype.open = function(method, url) {
+                this._csrfMethod = (method || 'GET').toUpperCase();
+                this._csrfUrl = String(url || '');
+                return origOpen.apply(this, arguments);
+            };
+            XMLHttpRequest.prototype.send = function() {
+                if (this._csrfMethod && ['POST', 'PUT', 'PATCH', 'DELETE'].indexOf(this._csrfMethod) !== -1) {
+                    var u = this._csrfUrl || '';
+                    if (!u || u.indexOf('//') === -1 || u.indexOf(window.location.origin) === 0) {
+                        try { this.setRequestHeader('X-CSRF-Token', token); } catch (e) {}
+                    }
+                }
+                return origSend.apply(this, arguments);
+            };
+            document.addEventListener('DOMContentLoaded', function() {
+                function ensureFormTokens(root) {
+                    var forms = (root || document).querySelectorAll('form');
+                    for (var i = 0; i < forms.length; i++) {
+                        var f = forms[i];
+                        if ((f.getAttribute('method') || 'get').toLowerCase() === 'post' && !f.querySelector('input[name="csrf_token"]')) {
+                            var inp = document.createElement('input');
+                            inp.type = 'hidden';
+                            inp.name = 'csrf_token';
+                            inp.value = token;
+                            f.appendChild(inp);
+                        }
+                    }
+                }
+                ensureFormTokens(document);
+                document.addEventListener('submit', function(e) {
+                    var f = e.target;
+                    if (f && f.tagName === 'FORM' && (f.getAttribute('method') || 'get').toLowerCase() === 'post' && !f.querySelector('input[name="csrf_token"]')) {
+                        var inp = document.createElement('input');
+                        inp.type = 'hidden';
+                        inp.name = 'csrf_token';
+                        inp.value = token;
+                        f.appendChild(inp);
+                    }
+                }, true);
+            });
+        })();
     </script>
 </head>
 <body>
@@ -76,7 +145,7 @@
                                         alt="<?php echo LANG_ADMIN_FAVICON_ALT; ?>"
                                         class="brand-image">
                                 <?php } else { ?>
-                                    <img src="/templates/default/admin/assets/img/logo-outline-light.png" 
+                                    <img src="<?php echo BASE_URL; ?>/templates/default/admin/assets/img/logo-outline-light.png" 
                                         alt="<?php echo LANG_ADMIN_FAVICON_ALT; ?>">
                                 <?php } ?>
                                 
@@ -113,6 +182,7 @@
                         ['section' => 'menu', 'url' => ADMIN_URL . '/menu', 'icon' => 'view-list', 'title' => LANG_ADMIN_MENU_BUILDER, 'priority' => 110],
                         ['section' => 'icons', 'url' => ADMIN_URL . '/icons', 'icon' => 'emoji-heart-eyes', 'title' => LANG_ADMIN_ICONS, 'priority' => 120],
                         ['section' => 'seo', 'url' => ADMIN_URL . '/seo', 'icon' => 'rss', 'title' => LANG_ADMIN_SEO, 'priority' => 130],
+                        ['section' => 'templates', 'url' => ADMIN_URL . '/templates', 'icon' => 'file-earmark-code', 'title' => (defined('LANG_ADMIN_TEMPLATES_EDITOR') ? LANG_ADMIN_TEMPLATES_EDITOR : 'Редактор шаблонов'), 'priority' => 135],
                         ['section' => 'debug', 'url' => ADMIN_URL . '/debug', 'icon' => 'bug', 'title' => LANG_ADMIN_DEBUG, 'priority' => 140],
                         ['section' => 'settings', 'url' => ADMIN_URL . '/settings', 'icon' => 'gear', 'title' => LANG_ADMIN_SETTINGS, 'priority' => 150],
                     ];
@@ -351,7 +421,7 @@
     <?php } ?>
 
     <?php echo base_admin_js(['jquery-3.6.0.min', 'bootstrap', 'Sortable.min', 'main', 'jquery-ui.min', 'notifications', 'actions']); ?>
-    <script src="/templates/default/admin/assets/js/controllers/docs-drawer.js"></script>
+    <script src="<?php echo BASE_URL; ?>/templates/default/admin/assets/js/controllers/docs-drawer.js"></script>
     <script src="<?php echo BASE_URL; ?>/templates/default/admin/assets/js/image-fields.js"></script>
     <?php echo render_admin_js(); ?>
     <?php echo render_admin_bottom_js() ?>

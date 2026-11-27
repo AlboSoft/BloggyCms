@@ -2,7 +2,7 @@
     <div class="login-box">
         <div class="login-header">
             <div class="login-logo">
-                <img src="/templates/default/admin/assets/img/logo-outline-light.png" alt="BloggyCms">
+                <img src="<?php echo BASE_URL; ?>/templates/default/admin/assets/img/logo-outline-light.png" alt="BloggyCms">
             </div>
             <h1 class="login-title"><?php echo LANG_LOGIN_TITLE; ?></h1>
             <p class="login-subtitle"><?php echo LANG_LOGIN_SUBTITLE; ?></p>
@@ -18,15 +18,12 @@
         <?php if (isset($currentAttempts) && $currentAttempts > 0) { ?>
             <div class="login-alert login-alert-warning" role="alert">
                 <i class="bi bi-exclamation-triangle"></i>
-                <span><?php echo LANG_LOGIN_ATTEMPT_TEXT; ?> <?php echo $currentAttempts; ?> <?php echo LANG_LOGIN_OF_TEXT; ?> <?php echo $maxAttempts; ?></span>
+                <span><?php echo LANG_LOGIN_ATTEMPT_TEXT; ?> <?php echo (int)$currentAttempts; ?> <?php echo LANG_LOGIN_OF_TEXT; ?> <?php echo (int)$maxAttempts; ?></span>
             </div>
         <?php } ?>
 
         <form method="post" class="login-form" novalidate>
             <?php echo \CsrfToken::field('admin_login'); ?>
-            <input type="hidden" name="username" value="<?php echo html($username ?? ''); ?>">
-            <input type="hidden" name="password" value="<?php echo html($password ?? ''); ?>">
-            <input type="hidden" name="expected_answer" value="<?php echo html($expectedAnswer ?? ''); ?>">
 
             <div class="login-field">
                 <label for="login-username" class="login-label"><?php echo LANG_LOGIN_USERNAME_LABEL; ?></label>
@@ -39,7 +36,7 @@
                            required
                            autocomplete="username"
                            value="<?php echo html($username ?? ''); ?>"
-                           <?php echo (isset($showQuestion) && $showQuestion && !empty($username)) ? 'readonly' : 'autofocus'; ?>>
+                           <?php echo empty($username) ? 'autofocus' : ''; ?>>
                     <span class="login-input-icon"><i class="bi bi-person"></i></span>
                 </div>
             </div>
@@ -53,8 +50,7 @@
                            class="login-input"
                            placeholder="<?php echo LANG_LOGIN_PASSWORD_PLACEHOLDER; ?>"
                            required
-                           autocomplete="current-password"
-                           <?php echo (isset($showQuestion) && $showQuestion && !empty($password)) ? 'readonly' : ''; ?>>
+                           autocomplete="current-password">
                     <span class="login-input-icon"><i class="bi bi-lock"></i></span>
                 </div>
             </div>

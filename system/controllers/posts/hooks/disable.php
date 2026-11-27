@@ -1,5 +1,4 @@
 <?php
-// system/controllers/posts/hooks/disable.php
 
 \Event::listen('controller.render.before', function($data) {
     $isDisabled = \SettingsHelper::get('controller_posts', 'disable', false);
@@ -8,22 +7,27 @@
         return;
     }
     
-    // Проверяем, админка это или фронт
-    $isAdmin = strpos($_SERVER['REQUEST_URI'], '/admin') === 0;
+    $templateName = $data['template'] ?? '';
+    $isAdmin = strpos($templateName, 'admin/') === 0;
     
-    // Если это фронтенд и шаблон относится к постам
-    if (!$isAdmin && isset($data['template']) && 
-        (strpos($data['template'], 'posts/') !== false || 
-         strpos($data['template'], 'front/posts/') !== false)) {
+    if (!$isAdmin && $templateName !== '' &&
+        (strpos($templateName, 'posts/') === 0 || 
+         strpos($templateName, 'front/posts/') === 0)) {
         
         http_response_code(404);
-        
-        $templateFile = TEMPLATES_PATH . '/' . DEFAULT_TEMPLATE . '/front/404.php';
-        if (file_exists($templateFile)) {
-            include $templateFile;
-        } else {
-            echo "404 - Posts module is disabled";
+        $currentTpl = function_exists('get_current_template') ? get_current_template() : DEFAULT_TEMPLATE;
+        $candidates = [
+            TEMPLATES_PATH . '/' . $currentTpl . '/404.php',
+            TEMPLATES_PATH . '/' . DEFAULT_TEMPLATE . '/404.php',
+            TEMPLATES_PATH . '/default/404.php',
+        ];
+        foreach ($candidates as $templateFile) {
+            if (file_exists($templateFile)) {
+                include $templateFile;
+                exit;
+            }
         }
+        echo "404 - Posts module is disabled";
         exit;
     }
 }, 100);

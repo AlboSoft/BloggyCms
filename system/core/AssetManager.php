@@ -105,8 +105,12 @@ class AssetManager {
     * @return string Контекст: 'frontend' или 'admin'
     */
     private function getContext(): string {
-        if (defined('ADMIN_URL') && strpos($_SERVER['REQUEST_URI'], ADMIN_URL) === 0) {
-            return 'admin';
+        $reqPath = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+        if (defined('ADMIN_URL')) {
+            $adminPath = rtrim((string)(parse_url(ADMIN_URL, PHP_URL_PATH) ?? '/admin'), '/');
+            if ($adminPath !== '' && ($reqPath === $adminPath || strpos($reqPath, $adminPath . '/') === 0)) {
+                return 'admin';
+            }
         }
         return 'frontend';
     }
@@ -262,7 +266,12 @@ class AssetManager {
             }
             $html .= '</script>' . "\n";
         }
-        
+
+        $this->baseResources[$context]['js'] = [];
+        $this->resources[$context]['js'] = [];
+        $this->resources[$context]['inline_js'] = [];
+        $this->registry["{$context}_js"] = [];
+
         return $html;
     }
 
@@ -292,7 +301,9 @@ class AssetManager {
                 $html .= '<script>' . "\n" . $js . "\n" . '</script>' . "\n";
             }
         }
-        
+
+        $this->resources[$context]['bottom_js'] = [];
+
         return $html;
     }
     
@@ -329,6 +340,8 @@ class AssetManager {
             $this->baseResources[$context] = [
                 'css' => [], 'js' => []
             ];
+            $this->registry["{$context}_css"] = [];
+            $this->registry["{$context}_js"] = [];
         } else {
             $this->resources = [
                 'frontend' => ['css' => [], 'js' => [], 'inline_css' => [], 'inline_js' => [], 'bottom_js' => []],

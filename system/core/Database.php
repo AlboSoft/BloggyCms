@@ -42,7 +42,7 @@ class Database {
             
         } catch(PDOException $e) {
             error_log("Database connection failed: " . $e->getMessage());
-            die("Connection failed. Please check logs.");
+            throw new RuntimeException("Database connection failed. Please check logs.", 0, $e);
         }
     }
 
@@ -76,7 +76,7 @@ class Database {
         ];
 
         $sql = preg_replace_callback(
-            '/(FROM|JOIN|INTO|UPDATE|TABLE|REFERENCES|DELETE\s+FROM)\s+`?([a-zA-Z_][a-zA-Z0-9_]*)`?/i',
+            '/(FROM|JOIN|INTO|UPDATE|TABLE(?:\s+IF\s+(?:NOT\s+)?EXISTS)?|REFERENCES|DELETE\s+FROM)\s+`?([a-zA-Z_][a-zA-Z0-9_]*)`?/i',
             function($matches) use ($skipTables) {
                 $keyword = $matches[1];
                 $tableName = $matches[2];

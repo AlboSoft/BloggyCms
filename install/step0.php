@@ -1,7 +1,10 @@
 <?php
-session_start();
-
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 require_once __DIR__ . '/helpers.php';
+install_require_entrypoint();
+install_enforce_lock();
 
 $current_lang = $_SESSION['install_lang'] ?? 'ru';
 
@@ -47,7 +50,7 @@ $lang = [
 
 $t = $lang[$current_lang];
 
-if (isset($_POST['start_install'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['start_install']) && install_verify_csrf()) {
     $_SESSION['install_step'] = 1;
     header('Location: index.php');
     exit;
@@ -58,7 +61,7 @@ if (isset($_POST['start_install'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Установка BloggyCMS</title>
+    <title><?php echo $current_lang === 'ru' ? 'Установка BloggyCMS' : 'BloggyCMS Installation'; ?></title>
     <link rel="stylesheet" href="assets/css/welcome.css">
 </head>
 <body>
@@ -120,6 +123,7 @@ if (isset($_POST['start_install'])) {
         </section>
 
         <form method="post" class="action">
+            <?php echo install_csrf_field(); ?>
             <button type="submit" name="start_install" class="btn-primary">
                 <?php echo icon('bs', 'arrow-right', '16', '#fff'); ?>
                 <?php echo $t['start']; ?>

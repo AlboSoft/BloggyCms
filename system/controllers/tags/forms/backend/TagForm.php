@@ -117,9 +117,13 @@ class TagForm extends AdminForm {
                     return $data;
                 }
                 
-                $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
+                $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name']);
+                if ($safeExt === null) {
+                    $this->addError('image', LANG_TAGFORM_IMAGE_UPLOAD_ERROR_TYPE);
+                    return $data;
+                }
                 $slugName = $this->generateSlug(pathinfo($file['name'], PATHINFO_FILENAME));
-                $fileName = uniqid() . '_' . $slugName . '.' . $extension;
+                $fileName = bin2hex(random_bytes(8)) . ($slugName !== '' ? '_' . $slugName : '') . '.' . $safeExt;
                 $targetPath = $uploadDir . $fileName;
                 
                 if (!move_uploaded_file($file['tmp_name'], $targetPath)) {

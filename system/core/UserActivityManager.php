@@ -29,7 +29,9 @@ class UserActivityManager {
         if (!$userId) return false;
         
         try {
-            $tableCheck = $this->db->fetch("SHOW TABLES LIKE 'user_activity'");
+            $this->recordLoginDay((int)$userId);
+            $prefix = method_exists($this->db, 'getPrefix') ? $this->db->getPrefix() : '';
+            $tableCheck = $this->db->fetch("SHOW TABLES LIKE ?", [$prefix . 'user_activity']);
             
             if ($tableCheck) {
                 $sql = "INSERT INTO user_activity 
@@ -66,6 +68,33 @@ class UserActivityManager {
     * @param int $userId ID пользователя
     * @return bool Онлайн ли пользователь
     */
+    /**
+    * Фиксирует уникальный день входа/активности пользователя для достижений login_days
+    */
+    public function recordLoginDay(int $userId): void {
+        static $tableEnsured = false;
+        if ($userId <= 0) {
+            return;
+        }
+        try {
+            if (!$tableEnsured) {
+                $this->db->query(
+                    "CREATE TABLE IF NOT EXISTS user_login_days (
+                        user_id INT NOT NULL,
+                        login_date DATE NOT NULL,
+                        PRIMARY KEY (user_id, login_date),
+                        KEY idx_user_login_days_user (user_id)
+                    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+                );
+                $tableEnsured = true;
+            }
+            $this->db->query(
+                "INSERT IGNORE INTO user_login_days (user_id, login_date) VALUES (?, CURDATE())",
+                [$userId]
+            );
+        } catch (\Throwable $e) {}
+    }
+
     public function isOnline($userId) {
         if (!$userId) return false;
         
@@ -80,7 +109,8 @@ class UserActivityManager {
         }
         
         try {
-            $tableCheck = $this->db->fetch("SHOW TABLES LIKE 'user_activity'");
+            $prefix = method_exists($this->db, 'getPrefix') ? $this->db->getPrefix() : '';
+            $tableCheck = $this->db->fetch("SHOW TABLES LIKE ?", [$prefix . 'user_activity']);
             
             if ($tableCheck) {
                 $sql = "SELECT 
@@ -130,7 +160,8 @@ class UserActivityManager {
     */
     public function getLastActivityInfo($userId) {
         try {
-            $tableCheck = $this->db->fetch("SHOW TABLES LIKE 'user_activity'");
+            $prefix = method_exists($this->db, 'getPrefix') ? $this->db->getPrefix() : '';
+            $tableCheck = $this->db->fetch("SHOW TABLES LIKE ?", [$prefix . 'user_activity']);
             
             if ($tableCheck) {
                 $sql = "SELECT last_activity 

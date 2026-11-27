@@ -18,7 +18,8 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 
 if (!file_exists(ROOT_PATH . '/system/config/config.php') || 
     !file_exists(ROOT_PATH . '/system/config/database.php')) {
-    header('Location: /install/');
+    $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
+    header('Location: ' . ($scriptDir !== '' ? $scriptDir : '') . '/install/');
     exit;
 }
 
@@ -58,16 +59,12 @@ foreach ($requiredDirs as $dir) {
     }
 }
 
-$coreClasses = [
+$earlyCoreClasses = [
     'Event',
-    'Database', 
-    'Controller',
-    'Router',
-    'App',
-    'AdminForm'
+    'Database'
 ];
 
-foreach ($coreClasses as $className) {
+foreach ($earlyCoreClasses as $className) {
     $filePath = SYSTEM_PATH . '/core/' . $className . '.php';
     if (file_exists($filePath)) {
         require_once $filePath;
@@ -78,8 +75,8 @@ foreach ($coreClasses as $className) {
 
 try {
     $db = Database::getInstance();
-} catch (Exception $e) {
-    die("Ошибка подключения к базе данных: " . $e->getMessage());
+} catch (Throwable $e) {
+    die("Ошибка подключения к базе данных: " . htmlspecialchars($e->getMessage(), ENT_QUOTES, 'UTF-8'));
 }
 
 spl_autoload_register(function ($class) {
@@ -288,45 +285,50 @@ if (class_exists('FragmentHelper') && class_exists('ShortcodeRegistry')) {
     FragmentHelper::registerShortcodes();
 }
 
-$currentLocale = 'ru_RU';
-
-if (isset($_SESSION['admin_language'])) {
-    $langDir = SYSTEM_PATH . '/languages/' . $_SESSION['admin_language'];
-    if (is_dir($langDir)) {
-        $currentLocale = $_SESSION['admin_language'];
+function resolveBloggyLocale($candidate): ?string {
+    $clean = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$candidate);
+    if ($clean === '') {
+        return null;
     }
-}
-elseif (isset($_SESSION['user_language'])) {
-    $langDir = SYSTEM_PATH . '/languages/' . $_SESSION['user_language'];
-    if (is_dir($langDir)) {
-        $currentLocale = $_SESSION['user_language'];
+    $languagesRoot = SYSTEM_PATH . '/languages';
+    if (is_dir($languagesRoot . '/' . $clean)) {
+        return $clean;
     }
-}
-else {
-    try {
-        $settingsModel = new SettingsModel($db);
-        $generalSettings = $settingsModel->get('general');
-        
-        if (strpos($_SERVER['REQUEST_URI'], '/admin') === 0) {
-            $adminLang = $generalSettings['admin_language'] ?? '';
-            if (!empty($adminLang)) {
-                $langDir = SYSTEM_PATH . '/languages/' . $adminLang;
-                if (is_dir($langDir)) {
-                    $currentLocale = $adminLang;
-                }
-            }
-        } 
-        else {
-            $siteLang = $generalSettings['site_language'] ?? '';
-            if (!empty($siteLang)) {
-                $langDir = SYSTEM_PATH . '/languages/' . $siteLang;
-                if (is_dir($langDir)) {
-                    $currentLocale = $siteLang;
-                }
-            }
+    foreach (array_diff(@scandir($languagesRoot) ?: [], ['.', '..']) as $dir) {
+        if (strcasecmp($dir, $clean) === 0 && is_dir($languagesRoot . '/' . $dir)) {
+            return $dir;
         }
-    } catch (Throwable $e) {}
+    }
+    return null;
 }
+
+$currentLocale = 'ru_RU';
+$reqPathForLang = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
+$basePathForLang = rtrim((string)(parse_url(defined('BASE_URL') ? BASE_URL : '', PHP_URL_PATH) ?? ''), '/');
+if ($basePathForLang !== '' && ($reqPathForLang === $basePathForLang || strpos($reqPathForLang, $basePathForLang . '/') === 0)) {
+    $reqPathForLang = substr($reqPathForLang, strlen($basePathForLang)) ?: '/';
+}
+$isAdminPathForLang = ($reqPathForLang === '/admin' || strpos($reqPathForLang, '/admin/') === 0);
+
+try {
+    $settingsModel = new SettingsModel($db);
+    $generalSettings = $settingsModel->get('general');
+} catch (Throwable $e) {
+    $generalSettings = [];
+}
+
+if ($isAdminPathForLang) {
+    $resolved = resolveBloggyLocale($_SESSION['admin_language'] ?? ($generalSettings['admin_language'] ?? ''));
+    if ($resolved !== null) {
+        $currentLocale = $resolved;
+    }
+} else {
+    $resolved = resolveBloggyLocale($_SESSION['user_language'] ?? ($generalSettings['site_language'] ?? ''));
+    if ($resolved !== null) {
+        $currentLocale = $resolved;
+    }
+}
+define('ADMIN_LANGUAGE', resolveBloggyLocale($_SESSION['admin_language'] ?? ($generalSettings['admin_language'] ?? 'ru_RU')) ?? 'ru_RU');
 
 $loadedLanguageFiles = [];
 $loadedLanguageConstants = [];
@@ -424,6 +426,28 @@ if (is_dir($templatesLanguageRoot)) {
 }
 
 require_once SYSTEM_PATH . '/helpers/ConstantHelper.php';
+try {
+    ConstantHelper::ensureAllConstants(ROOT_PATH, CACHE_DIR);
+} catch (Throwable $e) {}
+
+$coreClasses = [
+    'Middleware',
+    'AdminAuthMiddleware',
+    'RouteManager',
+    'Controller',
+    'Router',
+    'App',
+    'AdminForm'
+];
+
+foreach ($coreClasses as $className) {
+    $filePath = SYSTEM_PATH . '/core/' . $className . '.php';
+    if (file_exists($filePath)) {
+        require_once $filePath;
+    } else {
+        die("Критическая ошибка: Не найден файл {$filePath}");
+    }
+}
 
 function loadAllHelpers($dir) {
     if (!is_dir($dir)) return;
@@ -462,7 +486,7 @@ if (isset($_SESSION['user_id'])) {
     if (file_exists(SYSTEM_PATH . '/core/UserActivityManager.php')) {
         require_once SYSTEM_PATH . '/core/UserActivityManager.php';
         if (class_exists('UserActivityManager')) {
-            $activityManager = UserActivityManager::getInstance();
+            $activityManager = UserActivityManager::getInstance($db);
             if ($activityManager) {
                 $activityManager->touch($_SESSION['user_id']);
             }
@@ -479,21 +503,12 @@ try {
         DatabaseRegistry::init($db);
     }
     
-    if (class_exists('Event')) {
-        if (method_exists('Event', 'initialize')) {
-            Event::initialize();
-        }
-        Event::trigger('app.init', [
-            'db' => $db,
-            'app' => null
-        ]);
-    }
-    
     $app = new App();
     $app->run();
     
 } catch (Throwable $e) {
-    
+    error_log('[BloggyCMS Fatal] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+
     if (defined('DEBUG') && DEBUG === true) {
         echo '<h1>Error</h1>';
         echo '<p>' . htmlspecialchars($e->getMessage()) . '</p>';

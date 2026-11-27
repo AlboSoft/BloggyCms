@@ -16,11 +16,15 @@ class AdminUploadImage extends PageAction {
         try {
 
             $file = $this->validateUploadedFile();
-            $fileName = $this->generateFileName($file['name']);
+            $safeExt = \FileUpload::verifyImageAndGetExtension($file['tmp_name']);
+            if ($safeExt === null) {
+                $this->validateFileType('invalid/type');
+            }
+            $stem = \FileUpload::sanitizeStem(pathinfo($file['name'] ?? '', PATHINFO_FILENAME));
+            $fileName = bin2hex(random_bytes(8)) . ($stem !== '' ? '_' . $stem : '') . '.' . $safeExt;
             $uploadPath = $this->getUploadPath($fileName);
-            
+
             $this->ensureUploadDirectoryExists(dirname($uploadPath));
-            $this->validateFileType($file['type']);
             $this->saveUploadedFile($file['tmp_name'], $uploadPath);
             $this->returnSuccessResponse($uploadPath);
             
@@ -101,7 +105,7 @@ class AdminUploadImage extends PageAction {
     */
     private function ensureUploadDirectoryExists($dir) {
         if (!is_dir($dir)) {
-            if (!mkdir($dir, 0777, true)) {
+            if (!mkdir($dir, 0755, true)) {
                 throw new \Exception(LANG_ACTION_PAGES_ADMINUPLOADIMAGE_CANT_CREATE_DIR);
             }
         }
