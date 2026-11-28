@@ -81,7 +81,7 @@ class VersionHelper {
             }
         }
 
-        $repo = self::$versionData['updates']['repository'] ?? 'AlboSoft/BloggyOfficial';
+        $repo = self::$versionData['updates']['repository'] ?? 'AlboSoft/BloggyCms';
         $customUrl = self::$versionData['updates']['check_url'] ?? '';
         $apiUrl = $customUrl !== ''
             ? $customUrl
