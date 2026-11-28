@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AlboSoft/BloggyOfficial/releases"><img src="https://img.shields.io/badge/version-1.0.0-2ea44f?style=flat-square" alt="Версия"></a>
+  <a href="https://github.com/AlboSoft/BloggyCms/releases"><img src="https://img.shields.io/badge/version-1.0.0-2ea44f?style=flat-square" alt="Версия"></a>
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.0+"></a>
   <a href="https://www.mysql.com"><img src="https://img.shields.io/badge/MySQL-5.7%2B-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 5.7+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DA639?style=flat-square" alt="Лицензия MIT"></a>
