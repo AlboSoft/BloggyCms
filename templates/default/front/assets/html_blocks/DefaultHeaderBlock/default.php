@@ -26,17 +26,23 @@ $userAvatarUrl = BASE_URL . '/uploads/avatars/default.jpg';
 $userProfileUrl = '/profile';
 if ($isLoggedIn && $currentUserId) {
     try {
-        $db = DatabaseRegistry::getDb();
+        $db = (class_exists('DatabaseRegistry') && DatabaseRegistry::getDb()) ? DatabaseRegistry::getDb() : Database::getInstance();
         $user = (new UserModel($db))->getById($currentUserId);
         if ($user) {
-            $userDisplayName = html($user['display_name'] ?? $user['username'] ?? 'Пользователь');
-            $userProfileUrl = '/profile/' . $user['username'];
+            $userDisplayName = html($user['display_name'] ?: ($user['username'] ?? 'Пользователь'));
+            $userProfileUrl = rtrim(BASE_URL, '/') . '/profile/' . rawurlencode($user['username']);
             if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') {
                 $avatar = $user['avatar'];
                 $userAvatarUrl = strpos($avatar, 'http') === 0 ? $avatar : BASE_URL . '/uploads/avatars/' . $avatar;
             }
+        } else {
+            $isLoggedIn = false;
+            $currentUserId = null;
+            unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['is_admin'], $_SESSION['user_avatar']);
         }
-    } catch (Exception $e) { /* ignore */ }
+    } catch (Throwable $e) {
+        $isLoggedIn = false;
+    }
 }
 
 $mainMenuHtml = !empty($mainMenuId) ? MenuRenderer::renderById($mainMenuId) : '';

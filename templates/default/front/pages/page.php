@@ -75,9 +75,20 @@
             <div class="tg-page-sidebar">
                 <div class="tg-sidebar-card">
                     <div class="tg-sidebar-widget">
-                        <div class="tg-sidebar-placeholder">
-                            <?php echo render_html_block('tags-sidebar'); ?>
-                        </div>
+                        <?php
+                        $hasTagSidebar = (bool)Database::getInstance()->fetch("SELECT id FROM html_blocks WHERE slug = ?", ['tags-sidebar']);
+                        if ($hasTagSidebar) {
+                            render_html_block('tags-sidebar');
+                        } else {
+                            echo get_html_block_type_manager()->renderBlockFront('TagsBlock', [
+                                'title' => 'Теги',
+                                'min_posts' => 0,
+                                'show_post_count' => 1,
+                                'show_icon' => 1,
+                                'limit' => 20,
+                            ], 'tags-sidebar');
+                        }
+                        ?>
                     </div>
                 </div>
             </div>

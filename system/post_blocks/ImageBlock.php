@@ -327,8 +327,14 @@ class ImageBlock extends BasePostBlock {
             return '<!-- ImageBlock: <?php echo LANG_POSTBLOCK_IMAGE_NO_IMAGE_COMMENT; ?> -->';
         }
 
-        if ($imageUrl[0] !== '/') {
-            $imageUrl = '/' . $imageUrl;
+        if (!preg_match('#^(https?:)?//#i', $imageUrl)) {
+            $imageUrl = '/' . ltrim($imageUrl, '/');
+            if (defined('BASE_URL')) {
+                $basePath = rtrim((string)(parse_url(BASE_URL, PHP_URL_PATH) ?? ''), '/');
+                if ($basePath !== '' && strpos($imageUrl, $basePath . '/') !== 0) {
+                    $imageUrl = $basePath . $imageUrl;
+                }
+            }
         }
 
         $widthAttr = '';

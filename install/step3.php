@@ -144,7 +144,34 @@ function importDemoSql(PDO $pdo, string $prefix): void {
         $sql
     );
     
-    $queries = array_filter(array_map('trim', explode(';', $sql)));
+    $queries = [];
+    $buf = '';
+    $inQuote = false;
+    $len = strlen($sql);
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $sql[$i];
+        if ($ch === "'") {
+            $bs = 0;
+            while ($i - 1 - $bs >= 0 && $sql[$i - 1 - $bs] === '\\') {
+                $bs++;
+            }
+            if ($bs % 2 === 0) {
+                $inQuote = !$inQuote;
+            }
+            $buf .= $ch;
+        } elseif ($ch === ';' && !$inQuote) {
+            $trimmed = trim($buf);
+            if ($trimmed !== '') {
+                $queries[] = $trimmed;
+            }
+            $buf = '';
+        } else {
+            $buf .= $ch;
+        }
+    }
+    if (trim($buf) !== '') {
+        $queries[] = trim($buf);
+    }
     
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
     
@@ -308,7 +335,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sql = preg_replace('/^--.*$/m', '', $sql);
             $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);
             $sql = str_replace('{#}', $prefix, $sql);
-            $queries = array_filter(array_map('trim', explode(';', $sql)));
+            $queries = [];
+    $buf = '';
+    $inQuote = false;
+    $len = strlen($sql);
+    for ($i = 0; $i < $len; $i++) {
+        $ch = $sql[$i];
+        if ($ch === "'") {
+            $bs = 0;
+            while ($i - 1 - $bs >= 0 && $sql[$i - 1 - $bs] === '\\') {
+                $bs++;
+            }
+            if ($bs % 2 === 0) {
+                $inQuote = !$inQuote;
+            }
+            $buf .= $ch;
+        } elseif ($ch === ';' && !$inQuote) {
+            $trimmed = trim($buf);
+            if ($trimmed !== '') {
+                $queries[] = $trimmed;
+            }
+            $buf = '';
+        } else {
+            $buf .= $ch;
+        }
+    }
+    if (trim($buf) !== '') {
+        $queries[] = trim($buf);
+    }
             
             $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
             $critical = [];
@@ -385,7 +439,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 . "if (!is_dir(CACHE_DIR)) @mkdir(CACHE_DIR, 0755, true);\n";
             file_put_contents($configDir . '/config.php', $configContent, LOCK_EX);
             file_put_contents($configDir . '/install.lock', date('Y-m-d H:i:s') . "\n", LOCK_EX);
-            unset($_SESSION['install_in_progress']);
+            unset($_SESSION['install_in_progress'], $_SESSION['user_id'], $_SESSION['username'], $_SESSION['is_admin'], $_SESSION['user_avatar']);
 
             $_SESSION['install_step'] = 4;
             $_SESSION['install_complete'] = true;

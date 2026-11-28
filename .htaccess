@@ -6,12 +6,9 @@ RewriteRule ^system(/|$) - [F,L]
 RewriteRule ^cache/(?!.*\.(?:css|js)$) - [F,L,NC]
 
 RewriteRule ^uploads/.*\.(?:php\d*|phtml|phar|phps|cgi|pl|py|sh|shtml|asp|aspx|jsp)$ - [F,L,NC]
-
 RewriteCond %{REQUEST_FILENAME} -f [OR]
 RewriteCond %{REQUEST_FILENAME} -d
 RewriteRule ^ - [L]
-
-
 RewriteRule ^ index.php [QSA,L]
 
 # PHP настройки (при работе через mod_php)
@@ -22,13 +19,10 @@ RewriteRule ^ index.php [QSA,L]
     php_value max_input_time 300
 </IfModule>
 
-# Установка дефолтной кодировки
 AddDefaultCharset UTF-8
 
-# Защита от просмотра листинга директорий
 Options -Indexes
 
-# Защита файлов .htaccess, .htpasswd, .ini, .lock, .log, .sql
 <FilesMatch "(^\.ht|\.(?:ini|lock|log|sql|bak)$)">
     <IfModule mod_authz_core.c>
         Require all denied

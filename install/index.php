@@ -18,6 +18,7 @@ if (isset($_GET['lang']) && in_array($_GET['lang'], ['ru', 'en'], true)) {
 install_enforce_lock(true);
 
 $_SESSION['install_in_progress'] = true;
+unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['is_admin'], $_SESSION['user_avatar']);
 
 if (isset($_GET['restart'])) {
     $_SESSION['install_step'] = 0;

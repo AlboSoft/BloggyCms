@@ -81,7 +81,6 @@ class AdminCheckUpdates extends AddonAction {
             return null;
         }
 
-        // Произвольный HTTPS JSON-эндпоинт обновлений пакета: {"version": "1.2.0", "download_url": "...", "changelog": "..."}
         if (preg_match('#^https://#i', $updateUrl)) {
             $meta = \VersionHelper::fetchJson($updateUrl, 4);
             $latestVersion = ltrim(trim((string)($meta['version'] ?? ($meta['latest_version'] ?? ''))), 'vV');

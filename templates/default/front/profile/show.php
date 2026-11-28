@@ -2,7 +2,9 @@
 /**
  * Template Name: Профиль пользователя
  */
-$fieldModel = new FieldModel($this->db);
+$isAdmin = $isAdmin ?? (!empty($_SESSION['is_admin']));
+$profileUserIsAdmin = $profileUserIsAdmin ?? (!empty($user['is_admin']));
+$fieldModel = $fieldModel ?? new FieldModel($this->db);
 ?>
 
 <div class="tg-profile">

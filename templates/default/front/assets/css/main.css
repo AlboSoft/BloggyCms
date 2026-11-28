@@ -7349,3 +7349,11 @@ a.tg-tags-stat:hover {
         padding: 24px 0 40px;
     }
 }
+
+.post-block-image .image-caption {
+    margin-top: 0.65rem;
+    font-size: 0.875rem;
+    color: #64748b;
+    text-align: center;
+    line-height: 1.45;
+}

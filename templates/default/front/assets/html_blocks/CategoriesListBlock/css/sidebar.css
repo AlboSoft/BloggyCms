@@ -1,0 +1,118 @@
+.tg-sidebar-categories {
+    width: 100%;
+}
+
+.tg-sidebar-categories-header {
+    margin-bottom: 16px;
+}
+
+.tg-sidebar-categories-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--tg-text, #1a202c);
+    margin: 0 0 6px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.tg-sidebar-categories-title-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    background: rgba(37, 99, 235, 0.1);
+    border-radius: 10px;
+    color: var(--tg-primary, #2563eb);
+    flex-shrink: 0;
+}
+
+.tg-sidebar-categories-description {
+    font-size: 13px;
+    color: var(--tg-text-muted, #64748b);
+    margin: 0;
+    line-height: 1.5;
+}
+
+.tg-sidebar-categories-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tg-sidebar-category-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 14px;
+    background: var(--tg-bg, #f8fafc);
+    border: 1px solid var(--tg-border, #e2e8f0);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--tg-text, #1e293b);
+    font-size: 14px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.tg-sidebar-category-item:hover {
+    background: var(--tg-primary, #2563eb);
+    border-color: var(--tg-primary, #2563eb);
+    color: #ffffff;
+    transform: translateX(3px);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.18);
+}
+
+.tg-sidebar-category-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.tg-sidebar-category-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--tg-primary, #2563eb);
+    transition: color 0.2s ease;
+    flex-shrink: 0;
+}
+
+.tg-sidebar-category-item:hover .tg-sidebar-category-icon {
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.tg-sidebar-category-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.tg-sidebar-category-count {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+    background: rgba(15, 23, 42, 0.07);
+    color: var(--tg-text-muted, #64748b);
+    line-height: 1.4;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.tg-sidebar-category-item:hover .tg-sidebar-category-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+.tg-sidebar-categories-empty {
+    text-align: center;
+    padding: 20px 14px;
+    background: var(--tg-bg, #f8fafc);
+    border-radius: 12px;
+    color: var(--tg-text-muted, #64748b);
+    font-size: 13px;
+}

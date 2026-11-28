@@ -3,7 +3,7 @@
 namespace addons\actions;
 
 /**
-* Действие безопасной загрузки и установки пакета с защитой от Zip-Slip
+* Действие безопасной загрузки и установки пакета с защитой от Zip-Slip и авто-откатом (rollback)
 * @package addons\actions
 */
 class AdminUpload extends AddonAction {

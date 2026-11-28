@@ -281,6 +281,7 @@ class MenuRenderer {
             $user = $userModel->getById($_SESSION['user_id']);
             
             if (!$user) {
+                unset($_SESSION['user_id'], $_SESSION['username'], $_SESSION['is_admin'], $_SESSION['user_avatar']);
                 return [];
             }
             
