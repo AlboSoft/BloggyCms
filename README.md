@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/albosoft/BloggyCms/releases"><img src="https://img.shields.io/badge/version-1.0.0--RC-FF6B35?style=flat-square" alt="Version"></a>
+  <a href="https://github.com/AlboSoft/BloggyOfficial/releases"><img src="https://img.shields.io/badge/version-1.0.0-2ea44f?style=flat-square" alt="Version"></a>
   <a href="https://php.net"><img src="https://img.shields.io/badge/PHP-8.0%2B-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP 8.0+"></a>
   <a href="https://www.mysql.com"><img src="https://img.shields.io/badge/MySQL-5.7%2B-4479A1?style=flat-square&logo=mysql&logoColor=white" alt="MySQL 5.7+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-3DA639?style=flat-square" alt="MIT License"></a>
@@ -39,7 +39,7 @@
 ---
 
 > [!NOTE]
-> BloggyCMS is in its **1.0.0 Release Candidate** series (latest published build: **v1.0.0-rc.12**). The system is stable and production-ready, but small API details may still change before the 1.0 stable release.
+> Current stable release: **BloggyCMS v1.0.0** (production-ready).
 
 ## Table of contents
 
