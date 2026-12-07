@@ -225,6 +225,10 @@ class AdminNotificationsController extends Controller {
         $authorName = $data['author_name'] ?? LANG_CONTROLLER_NOTIFICATIONS_ANONYMOUS;
         $contentPreview = $data['content_preview'] ?? '';
         
+        $authorName = htmlspecialchars((string)$authorName, ENT_QUOTES, 'UTF-8');
+        $postTitle = htmlspecialchars((string)$postTitle, ENT_QUOTES, 'UTF-8');
+        $contentPreview = htmlspecialchars((string)$contentPreview, ENT_QUOTES, 'UTF-8');
+
         $message = sprintf(LANG_CONTROLLER_NOTIFICATIONS_COMMENT_MESSAGE, $authorName, $postTitle);
         
         if (!empty($contentPreview)) {
@@ -249,6 +253,9 @@ class AdminNotificationsController extends Controller {
         $userId = $data['user_id'] ?? null;
         $userEmail = $data['email'] ?? '';
         
+        $userName = htmlspecialchars((string)$userName, ENT_QUOTES, 'UTF-8');
+        $userEmail = htmlspecialchars((string)$userEmail, ENT_QUOTES, 'UTF-8');
+
         $message = sprintf(LANG_CONTROLLER_NOTIFICATIONS_NEW_USER_MESSAGE, $userName);
         
         if (!empty($userEmail)) {
