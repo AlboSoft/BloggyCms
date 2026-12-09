@@ -1,7 +1,4 @@
 <?php
-/**
- * Template Name: Страница всех категорий
- */
 
 $layout = $layout ?? 'grid';
 $show_images = $show_images ?? true;

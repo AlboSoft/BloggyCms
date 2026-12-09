@@ -1,34 +1,31 @@
 <?php
 
-/**
-* Выводит SVG иконку из спрайта
-*/
 function install_icon($set, $icon, $size = null, $color = null, $class = null) {
 
     $iconsPath = '../templates/default/admin/icons/' . $set . '.svg';
-    
+
     $attrs = [];
-    
+
     $baseClass = 'icon icon-' . $icon;
     $attrs['class'] = $class ? $baseClass . ' ' . $class : $baseClass;
-    
+
     if ($size) {
         $parts = explode(' ', $size);
         $attrs['width'] = $parts[0];
         $attrs['height'] = isset($parts[1]) ? $parts[1] : $parts[0];
     }
-    
+
     if ($color) {
         $attrs['style'] = 'fill: ' . $color . ';';
     } else {
         $attrs['style'] = 'fill: currentColor;';
     }
-    
+
     $attrsString = '';
     foreach ($attrs as $name => $value) {
         $attrsString .= ' ' . $name . '="' . htmlspecialchars($value) . '"';
     }
-    
+
     return sprintf(
         '<svg%s><use href="%s#%s"/></svg>',
         $attrsString,
@@ -41,9 +38,6 @@ function icon($set, $icon, $size = null, $color = null, $class = null) {
     return install_icon($set, $icon, $size, $color, $class);
 }
 
-/**
-* Проверяет, заблокирован ли установщик (install.lock или готовые конфиги)
-*/
 function install_is_locked(): bool {
     $root = dirname(__DIR__);
     if (file_exists($root . '/system/config/install.lock')) {
@@ -57,9 +51,6 @@ function install_is_locked(): bool {
     return false;
 }
 
-/**
-* Блокирует доступ к установщику после завершения установки
-*/
 function install_enforce_lock(bool $allowFinalStepView = false, bool $jsonResponse = false): void {
     if (!install_is_locked()) {
         return;
@@ -99,9 +90,6 @@ function install_enforce_lock(bool $allowFinalStepView = false, bool $jsonRespon
     exit;
 }
 
-/**
-* Запрещает прямой HTTP-вызов шаговых файлов в обход install/index.php
-*/
 function install_require_entrypoint(): void {
     if (!defined('BLOGGY_INSTALLER')) {
         http_response_code(403);
@@ -109,9 +97,6 @@ function install_require_entrypoint(): void {
     }
 }
 
-/**
-* Возвращает/создаёт CSRF-токен установщика
-*/
 function install_csrf_token(): string {
     if (session_status() === PHP_SESSION_NONE) {
         session_start();

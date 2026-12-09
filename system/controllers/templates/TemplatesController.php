@@ -1,8 +1,5 @@
 <?php
 
-/**
-* Контроллер редактора шаблонов с автоматическими резервными копиями
-*/
 class TemplatesController extends Controller {
 
     protected $controllerInfo = [

@@ -26,7 +26,7 @@
         area.className = 'shared-image-upload border-2 border-dashed rounded-3 text-center position-relative';
         if (group && group.dataset.imageUploadSize === 'large') area.classList.add('shared-image-upload-large');
         area.innerHTML = `<div class="shared-image-default">
-            <div class="mb-2"><i class="bi bi-cloud-arrow-up shared-image-icon" aria-hidden="true"></i></div>
+            <div class="mb-2">${bloggyIcon('cloud-arrow-up', '1em', 'currentColor', 'shared-image-icon')}</div>
             <div class="text-muted mb-1 shared-image-drag"></div>
             <p class="text-muted small mb-2 shared-image-or"></p>
             <button type="button" class="btn btn-primary btn-sm shared-image-select"></button>
@@ -34,10 +34,10 @@
         <div class="shared-image-preview d-none">
             <div class="position-relative d-inline-block">
                 <img class="rounded shadow-sm" alt="">
-                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 shared-image-remove"><i class="bi bi-x" aria-hidden="true"></i></button>
+                <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1 shared-image-remove">${bloggyIcon('x', '1em', 'currentColor')}</button>
             </div>
             <div class="mt-2"><small class="text-muted shared-image-name"></small></div>
-            <div class="mt-2"><button type="button" class="btn btn-outline-primary btn-sm shared-image-replace"><i class="bi bi-arrow-repeat me-1" aria-hidden="true"></i><span></span></button></div>
+            <div class="mt-2"><button type="button" class="btn btn-outline-primary btn-sm shared-image-replace">${bloggyIcon('arrow-repeat', '1em', 'currentColor', 'me-1')}<span></span></button></div>
         </div>`;
         area.querySelector('.shared-image-drag').textContent = text.drag;
         area.querySelector('.shared-image-or').textContent = text.or;

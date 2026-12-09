@@ -25,3 +25,11 @@ define('LANG_TEMPLATE_FIELDS_FORM_SHOW_IN_LIST_LABEL', 'Показывать в 
 define('LANG_TEMPLATE_FIELDS_FORM_SHOW_IN_LIST_HINT', 'Отображать поле в списке постов');
 define('LANG_TEMPLATE_FIELDS_FORM_UPDATE_BTN', 'Обновить поле');
 define('LANG_TEMPLATE_FIELDS_FORM_CREATE_BTN', 'Создать поле');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_ALLOWED_LABEL', 'Разрешить использование поля при создании поста на сайте');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_ALLOWED_HINT', 'Если выключено, поле будет доступно только в административной панели.');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_GROUPS_LABEL', 'Разрешить на сайте только группам');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_GROUPS_HINT', 'Если ни одна группа не выбрана, поле доступно всем пользователям, которым разрешено создание постов.');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_ALLOWED_LABEL_USER', 'Разрешить использование поля в профиле пользователя');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_ALLOWED_HINT_USER', 'Если выключено, поле будет доступно только в административной панели.');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_GROUPS_LABEL_USER', 'Показывать в профиле только группам');
+define('LANG_TEMPLATE_FIELDS_FORM_FRONTEND_GROUPS_HINT_USER', 'Если ни одна группа не выбрана, поле видят все посетители профиля.');

@@ -2,20 +2,12 @@
 
 namespace postblocks\actions;
 
-/**
-* Действие создания нового пресета для постблока
-* @package postblocks\actions
-*/
 class AdminPresetCreate extends PostBlockAction {
-    
-    /**
-    * Метод выполнения создания пресета
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
 
             $systemName = $_POST['system_name'] ?? '';

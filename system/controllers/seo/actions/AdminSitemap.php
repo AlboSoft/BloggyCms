@@ -1,9 +1,6 @@
 <?php
 namespace seo\actions;
 
-/**
-* Действие сохранения настроек sitemap
-*/
 class AdminSitemap extends SeoAction {
     public function execute() {
 

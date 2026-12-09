@@ -1,106 +1,68 @@
 <?php
 
-/**
-* Вспомогательный класс для генерации пагинации
-* @package Helpers
-*/
 class PaginationHelper {
-    
-    /**
-    * Генерирует HTML пагинации на основе количества элементов 
-    * @param int $currentPage Текущая страница
-    * @param int $totalItems Общее количество элементов
-    * @param int $perPage Элементов на странице
-    * @param string $baseUrl Базовый URL для ссылок
-    * @param array $options Дополнительные опции
-    * @return string HTML-код пагинации
-    */
+
     public static function render($currentPage, $totalItems, $perPage, $baseUrl, $options = []) {
         $totalPages = ceil($totalItems / $perPage);
         $baseUrl = self::normalizeBaseUrl($baseUrl);
-        
+
         $paginationData = [
             'current_page' => (int)$currentPage,
             'total_pages' => (int)$totalPages,
             'total_items' => (int)$totalItems,
             'per_page' => (int)$perPage
         ];
-        
+
         return self::renderTemplate($paginationData, $baseUrl, $options);
     }
-    
-    /**
-    * Быстрый метод для стандартных случаев, когда известно только количество страниц
-    * @param int $currentPage Текущая страница
-    * @param int $totalPages Всего страниц
-    * @param string $baseUrl Базовый URL для ссылок
-    * @param array $options Дополнительные опции
-    * @return string HTML-код пагинации
-    */
+
     public static function simple($currentPage, $totalPages, $baseUrl, $options = []) {
         $baseUrl = self::normalizeBaseUrl($baseUrl);
-        
+
         $paginationData = [
             'current_page' => (int)$currentPage,
             'total_pages' => (int)$totalPages
         ];
-        
+
         return self::renderTemplate($paginationData, $baseUrl, $options);
     }
-    
-    /**
-    * Рендерит шаблон пагинации
-    * @param array $paginationData Данные пагинации
-    * @param string $baseUrl Базовый URL
-    * @param array $options Опции
-    * @return string HTML-код пагинации
-    */
+
     private static function renderTemplate($paginationData, $baseUrl, $options = []) {
         $templatePath = self::getTemplatePath();
-        
+
         if (!file_exists($templatePath)) {
             return self::generateFallbackPagination($paginationData, $baseUrl);
         }
-        
+
         ob_start();
         include $templatePath;
         return ob_get_clean();
     }
-    
-    /**
-    * Получает путь к шаблону пагинации 
-    * @return string Путь к файлу шаблона
-    */
+
     private static function getTemplatePath() {
         $template = defined('DEFAULT_TEMPLATE') ? DEFAULT_TEMPLATE : 'default';
-        
+
         $possiblePaths = [
             BASE_PATH . '/templates/' . $template . '/front/assets/ui/pagination.php',
         ];
-        
+
         foreach ($possiblePaths as $path) {
             if (file_exists($path)) {
                 return $path;
             }
         }
-        
+
         return $possiblePaths[0];
     }
-    
-    /**
-    * Базовая пагинация на случай если шаблон не найден 
-    * @param array $paginationData Данные пагинации
-    * @param string $baseUrl Базовый URL
-    * @return string HTML-код пагинации
-    */
+
     private static function generateFallbackPagination($paginationData, $baseUrl) {
         $currentPage = $paginationData['current_page'] ?? 1;
         $totalPages = $paginationData['total_pages'] ?? 1;
-        
+
         if ($totalPages <= 1) {
             return '';
         }
-        
+
         ob_start();
         ?>
         <div class="col-12">
@@ -129,15 +91,10 @@ class PaginationHelper {
         <?php
         return ob_get_clean();
     }
-    
-    /**
-    * Нормализует базовый URL для пагинации
-    * @param string $baseUrl Исходный URL
-    * @return string Нормализованный URL с разделителем
-    */
+
     private static function normalizeBaseUrl($baseUrl) {
         $baseUrl = rtrim($baseUrl, '/');
-        
+
         if (strpos($baseUrl, '?') !== false) {
             return $baseUrl . '&page=';
         } else {

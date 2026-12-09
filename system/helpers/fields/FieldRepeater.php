@@ -1,23 +1,13 @@
 <?php
 
-/**
-* Поле типа "повторитель" (repeater) для системы полей 
-* @package Fields
-* @extends Field
-*/
 class FieldRepeater extends Field {
-    
-    /**
-    * Рендерит HTML-код поля-повторителя
-    * @param mixed $currentValue Текущее значение поля (массив элементов)
-    * @return string HTML-код поля
-    */
+
     public function render($currentValue = null) {
         $values = $currentValue !== null ? $currentValue : [];
         $subFieldsConfig = $this->options['fields'] ?? [];
         $columns = $this->options['repeater_columns'] ?? 1;
         $cardColumnClass = $this->getCardColumnClass($columns);
-        
+
         ob_start();
         ?>
         <div class="repeater-field" data-field-name="<?= $this->name ?>">
@@ -28,7 +18,7 @@ class FieldRepeater extends Field {
                             <div class="card-header d-flex justify-content-between align-items-center py-2">
                                 <span class="text-muted small"><?php echo sprintf(LANG_HELPER_FIELDS_REPEATER_ELEMENT_NUMBER, $index + 1); ?></span>
                                 <button type="button" class="btn btn-sm btn-outline-danger repeater-remove-btn">
-                                    <i class="bi bi-trash"></i>
+                                    <?php echo bloggy_icon('bs', 'trash', null, 'currentColor'); ?>
                                 </button>
                             </div>
                             <div class="card-body">
@@ -46,9 +36,9 @@ class FieldRepeater extends Field {
                                             $hiddenFieldName = "settings[{$this->name}][{$index}][{$fieldName}]";
                                             $fileFieldName = "{$this->name}[{$index}][{$fieldName}_file]";
                                             $removeFieldName = "{$this->name}[{$index}][remove_{$fieldName}]";
-                                            
+
                                             $this->renderFieldByType($fieldConfig, $fieldValue, $hiddenFieldName, $fileFieldName, $removeFieldName, $index, $fieldType);
-                                            
+
                                             if (!empty($fieldConfig['hint'])) {
                                                 echo '<div class="form-text small text-muted mt-1">' . $fieldConfig['hint'] . '</div>';
                                             }
@@ -63,7 +53,7 @@ class FieldRepeater extends Field {
             </div>
             
             <button type="button" class="btn btn-outline-primary btn-sm repeater-add-btn mt-3">
-                <i class="bi bi-plus"></i> <?php echo LANG_HELPER_FIELDS_REPEATER_ADD_BTN; ?>
+                <?php echo bloggy_icon('bs', 'plus', null, 'currentColor'); ?> <?php echo LANG_HELPER_FIELDS_REPEATER_ADD_BTN; ?>
             </button>
             
             <template class="repeater-template">
@@ -72,7 +62,7 @@ class FieldRepeater extends Field {
                         <div class="card-header d-flex justify-content-between align-items-center py-2">
                             <span class="text-muted small"><?php echo LANG_HELPER_FIELDS_REPEATER_NEW_ELEMENT; ?></span>
                             <button type="button" class="btn btn-sm btn-outline-danger repeater-remove-btn">
-                                <i class="bi bi-trash"></i>
+                                <?php echo bloggy_icon('bs', 'trash', null, 'currentColor'); ?>
                             </button>
                         </div>
                         <div class="card-body">
@@ -89,9 +79,9 @@ class FieldRepeater extends Field {
                                         $hiddenFieldName = "settings[{$this->name}][__INDEX__][{$fieldName}]";
                                         $fileFieldName = "{$this->name}[__INDEX__][{$fieldName}_file]";
                                         $removeFieldName = "{$this->name}[__INDEX__][remove_{$fieldName}]";
-                                        
+
                                         $this->renderFieldByType($fieldConfig, '', $hiddenFieldName, $fileFieldName, $removeFieldName, '__INDEX__', $fieldType, true);
-                                        
+
                                         if (!empty($fieldConfig['hint'])) {
                                             echo '<div class="form-text small text-muted mt-1">' . $fieldConfig['hint'] . '</div>';
                                         }
@@ -147,14 +137,11 @@ class FieldRepeater extends Field {
             })();
         </script>
         <?php
-        
+
         $fieldHtml = ob_get_clean();
         return $this->renderFieldGroup($fieldHtml);
     }
 
-    /**
-    * Определяет класс колонки для карточки репитера
-    */
     private function getCardColumnClass($columns) {
         switch ($columns) {
             case 2:
@@ -170,51 +157,31 @@ class FieldRepeater extends Field {
         }
     }
 
-    /**
-    * Определяет класс колонки для поля внутри карточки
-    */
     private function getFieldColumnClass($fieldConfig) {
         if (isset($fieldConfig['field_column'])) {
             return "col-{$fieldConfig['field_column']}";
         }
         return 'col-12';
     }
-    
-    /**
-    * Определяет класс колонки для поля (сетка Bootstrap)
-    * Учитывает параметр column из конфигурации поля 
-    * @param array $fieldConfig Конфигурация поля
-    * @return string CSS класс для колонки
-    */
+
     private function getColumnClass($fieldConfig) {
         if (isset($fieldConfig['column'])) {
             return "col-md-{$fieldConfig['column']}";
         }
-        
+
         $fieldType = $fieldConfig['type'] ?? 'string';
         if ($fieldType === 'image' || $fieldType === 'blockimage' || $fieldType === 'textarea') {
             return 'col-12';
         }
         return 'col-md-6';
     }
-    
-    /**
-    * Рендерит поле в зависимости от его типа 
-    * @param array $config Конфигурация поля
-    * @param mixed $value Текущее значение
-    * @param string $hiddenFieldName Имя скрытого поля
-    * @param string $fileFieldName Имя поля для файла
-    * @param string $removeFieldName Имя поля для удаления
-    * @param string|int $index Индекс элемента
-    * @param string $fieldType Тип поля
-    * @param bool $isTemplate Флаг шаблона
-    */
+
     private function renderFieldByType($config, $value, $hiddenFieldName, $fileFieldName, $removeFieldName, $index, $fieldType, $isTemplate = false) {
         switch ($fieldType) {
             case 'string':
                 echo '<input type="text" name="' . $hiddenFieldName . '" class="form-control form-control-sm w-100" value="' . htmlspecialchars($value) . '" placeholder="' . ($config['placeholder'] ?? '') . '">';
                 break;
-                
+
             case 'select':
                 echo '<select name="' . $hiddenFieldName . '" class="form-select form-select-sm w-100">';
                 foreach ($config['options'] as $optValue => $optLabel) {
@@ -223,36 +190,26 @@ class FieldRepeater extends Field {
                 }
                 echo '</select>';
                 break;
-                
+
             case 'textarea':
                 echo '<textarea name="' . $hiddenFieldName . '" class="form-control form-control-sm w-100" rows="2">' . htmlspecialchars($value) . '</textarea>';
                 break;
-                
+
             case 'number':
                 echo '<input type="number" name="' . $hiddenFieldName . '" class="form-control form-control-sm w-100" value="' . htmlspecialchars($value) . '" min="' . ($config['min'] ?? '') . '" max="' . ($config['max'] ?? '') . '" step="' . ($config['step'] ?? '1') . '">';
                 break;
-                
+
             case 'image':
             case 'blockimage':
                 $this->renderBlockImageField($config, $value, $hiddenFieldName, $fileFieldName, $removeFieldName, $index, $isTemplate);
                 break;
         }
     }
-    
-    /**
-    * Рендерит поле blockimage для repeater 
-    * @param array $config Конфигурация поля
-    * @param string $value Текущее значение (путь к файлу)
-    * @param string $hiddenFieldName Имя скрытого поля
-    * @param string $fileFieldName Имя поля для файла
-    * @param string $removeFieldName Имя поля для удаления
-    * @param string|int $index Индекс элемента
-    * @param bool $isTemplate Флаг шаблона
-    */
+
     private function renderBlockImageField($config, $value, $hiddenFieldName, $fileFieldName, $removeFieldName, $index, $isTemplate = false) {
         $uploadPath = $config['upload_path'] ?? 'uploads/';
         $previewUrl = '';
-        
+
         if (!empty($value) && !$isTemplate) {
             if (filter_var($value, FILTER_VALIDATE_URL)) {
                 $previewUrl = $value;
@@ -265,10 +222,10 @@ class FieldRepeater extends Field {
                 }
             }
         }
-        
+
         $previewSize = $config['preview_size'] ?? '48px';
         $previewClass = $config['preview_class'] ?? 'img-fluid rounded';
-        
+
         if ($previewUrl && !$isTemplate) {
             ?>
             <div class="image-preview mb-2" data-image-upload-legacy>

@@ -1,19 +1,11 @@
 <?php
 
-/**
-* Менеджер регистрации, доступности и рендеринга типов HTML-блоков.
-* Системные типы находятся в system/html_blocks. Темы могут явно регистрировать
-* собственные типы через templates/{theme}/html_blocks/manifest.php.
-*/
 class HtmlBlockTypeManager {
 
-    /** @var array Зарегистрированные типы блоков, индексированные по system_name */
     private $blockTypes = [];
 
-    /** @var mixed Подключение к базе данных */
     private $db;
 
-    /** @var bool Защита от повторной загрузки метаданных из БД */
     private $metadataLoaded = false;
 
     public function __construct($db) {
@@ -21,9 +13,6 @@ class HtmlBlockTypeManager {
         $this->loadBlockTypes();
     }
 
-    /**
-    * Загружает системные типы и явно зарегистрированные типы установленных тем.
-    */
     private function loadBlockTypes(): void {
         $baseBlockFile = __DIR__ . '/../html_blocks/BaseHtmlBlock.php';
         if (is_file($baseBlockFile)) {
@@ -50,10 +39,6 @@ class HtmlBlockTypeManager {
         $this->loadThemeBlockTypes();
     }
 
-    /**
-    * Находит манифесты установленных тем и загружает только перечисленные в них классы.
-    * Произвольные PHP-файлы из директории темы не сканируются.
-    */
     private function loadThemeBlockTypes(): void {
         $templatesDir = defined('TEMPLATES_PATH') ? TEMPLATES_PATH : dirname(__DIR__, 2) . '/templates';
         if (!is_dir($templatesDir)) {
@@ -124,9 +109,6 @@ class HtmlBlockTypeManager {
         }
     }
 
-    /**
-    * Загружает и регистрирует один PHP-класс HTML-блока.
-    */
     private function registerBlockClass(string $className, string $filePath, string $source, ?string $sourceTemplate): void {
         try {
             require_once $filePath;
@@ -221,18 +203,12 @@ class HtmlBlockTypeManager {
         }
     }
 
-    /**
-    * Возвращает типы, включенные администратором и совместимые с выбранной темой.
-    */
     public function getBlockTypes(): array {
         return array_filter($this->getAllBlockTypes(), function($blockType) {
             return !empty($blockType['is_active']) && $this->isTemplateScopeCompatible($blockType['template'] ?? 'all');
         });
     }
 
-    /**
-    * Проверяет глобальный переключатель типа. Совместимость с темой проверяется отдельно.
-    */
     public function isBlockTypeActive(string $systemName): bool {
         if ($systemName === 'DefaultBlock') {
             return true;
@@ -242,16 +218,10 @@ class HtmlBlockTypeManager {
         return isset($allBlockTypes[$systemName]) && !empty($allBlockTypes[$systemName]['is_active']);
     }
 
-    /**
-    * Проверяет, может ли тип использоваться в текущей теме с учетом глобального статуса.
-    */
     public function isBlockTypeAvailable(string $systemName): bool {
         return $this->isBlockTypeActive($systemName) && $this->isBlockTypeCompatibleWithCurrentTemplate($systemName);
     }
 
-    /**
-    * Проверяет совместимость типа с активной темой без учета глобального переключателя.
-    */
     public function isBlockTypeCompatibleWithCurrentTemplate(string $systemName): bool {
         if ($systemName === 'DefaultBlock') {
             return true;
@@ -265,9 +235,6 @@ class HtmlBlockTypeManager {
         return $this->isTemplateScopeCompatible($allBlockTypes[$systemName]['template'] ?? 'all');
     }
 
-    /**
-    * Проверяет совместимость области типа с активной темой.
-    */
     private function isTemplateScopeCompatible($templateScope): bool {
         $templateScope = trim((string)$templateScope);
         if ($templateScope === '' || strcasecmp($templateScope, 'all') === 0) {
@@ -277,9 +244,6 @@ class HtmlBlockTypeManager {
         return strcasecmp($templateScope, get_current_template()) === 0;
     }
 
-    /**
-    * Возвращает все загруженные типы, в том числе выключенные и предназначенные для других тем.
-    */
     public function getAllBlockTypes(): array {
         if ($this->metadataLoaded) {
             return $this->blockTypes;
@@ -314,17 +278,11 @@ class HtmlBlockTypeManager {
         return $this->blockTypes;
     }
 
-    /**
-    * Возвращает конкретный загруженный тип блока.
-    */
     public function getBlockType(string $systemName): ?array {
         $this->getAllBlockTypes();
         return $this->blockTypes[$systemName] ?? null;
     }
 
-    /**
-    * Загружает CSS и JS файлы типа для формы в админ-панели.
-    */
     public function loadBlockAssets(string $systemName): void {
         if (!$this->isBlockTypeAvailable($systemName)) {
             return;
@@ -343,9 +301,6 @@ class HtmlBlockTypeManager {
         }
     }
 
-    /**
-    * Обрабатывает содержимое блока на фронтенде.
-    */
     public function processBlockContent($systemName, $settings = [], $template = null): string {
         if ($systemName === 'DefaultBlock') {
             $html = $settings['html'] ?? '';
@@ -369,9 +324,6 @@ class HtmlBlockTypeManager {
         return is_array($result) ? implode('', $result) : (string)$result;
     }
 
-    /**
-    * Загружает JavaScript-файлы типа для фронтенда. CSS подключается общим кеш-файлом.
-    */
     public function loadBlockFrontendAssets(string $systemName): void {
         if (!$this->isBlockTypeAvailable($systemName) || $systemName === 'DefaultBlock') {
             return;
@@ -394,9 +346,6 @@ class HtmlBlockTypeManager {
         }
     }
 
-    /**
-    * Рендерит блок на фронтенде, предварительно проверив его доступность.
-    */
     public function renderBlockFront($systemName, $settings = [], $template = null): string {
         if (!$this->isBlockTypeAvailable((string)$systemName)) {
             return '';
@@ -406,9 +355,6 @@ class HtmlBlockTypeManager {
         return $this->processBlockContent($systemName, $settings, $template);
     }
 
-    /**
-    * Загружает активы блоков, используемых сущностью.
-    */
     public function loadPageBlocksAssets($entityType, $entityId): void {
         $contentBlockModel = new ContentBlock($this->db);
         $blocks = $contentBlockModel->getForEntity($entityType, $entityId);

@@ -1,7 +1,4 @@
 <?php
-/**
-* Частичный шаблон: пагинация списка
-*/
 
 if (empty($pagination) || (int)($pagination['total_pages'] ?? 0) <= 1) {
     return;

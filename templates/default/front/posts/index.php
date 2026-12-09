@@ -1,7 +1,4 @@
 <?php
-/**
-* Template Name: Список постов
-*/
 
 $templatePath = TEMPLATES_PATH . '/' . (function_exists('get_current_template') ? get_current_template() : DEFAULT_TEMPLATE);
 $dbInstance = Database::getInstance();

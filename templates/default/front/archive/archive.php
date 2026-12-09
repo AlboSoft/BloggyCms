@@ -1,7 +1,4 @@
 <?php
-/**
- * Template Name: Архив блога
- */
 
 $monthNames = [
     1 => LANG_TEMPLATE_ARCHIVE_MONTH_JANUARY, 2 => LANG_TEMPLATE_ARCHIVE_MONTH_FEBRUARY,
@@ -15,7 +12,7 @@ $monthNames = [
 
 <div class="tg-archive-page">
     <div class="tg-container">
-        
+
         <div class="tg-archive-header tg-mb-4">
             <div class="tg-archive-header-left">
                 <div class="tg-archive-icon">
@@ -29,21 +26,21 @@ $monthNames = [
                 </div>
             </div>
         </div>
-        
+
         <?php
         $totalYears = count($postsByMonth ?? []);
         $totalMonths = 0;
         $totalPosts = 0;
         $firstYear = null;
         $lastYear = null;
-        
+
         if (!empty($postsByMonth)) {
             $years = array_keys($postsByMonth);
             if (!empty($years)) {
                 $firstYear = min($years);
                 $lastYear = max($years);
             }
-            
+
             foreach ($postsByMonth as $year => $months) {
                 $totalMonths += count($months);
                 foreach ($months as $month => $posts) {
@@ -52,7 +49,7 @@ $monthNames = [
             }
         }
         ?>
-        
+
         <div class="tg-stats-grid tg-mb-4">
             <div class="tg-stat-card">
                 <div class="tg-stat-icon" style="background: rgba(43, 82, 120, 0.1);">
@@ -69,7 +66,7 @@ $monthNames = [
                     </span>
                 </div>
             </div>
-            
+
             <div class="tg-stat-card">
                 <div class="tg-stat-icon" style="background: rgba(43, 82, 120, 0.1);">
                     <?php echo bloggy_icon('bs', 'calendar-month', '20', 'var(--tg-primary)'); ?>
@@ -79,7 +76,7 @@ $monthNames = [
                     <span class="tg-stat-value"><?php echo $totalYears; ?> <?php echo plural_form($totalYears, [LANG_TEMPLATE_ARCHIVE_YEAR_1, LANG_TEMPLATE_ARCHIVE_YEAR_2, LANG_TEMPLATE_ARCHIVE_YEAR_3]); ?></span>
                 </div>
             </div>
-            
+
             <div class="tg-stat-card">
                 <div class="tg-stat-icon" style="background: rgba(43, 82, 120, 0.1);">
                     <?php echo bloggy_icon('bs', 'calendar-week', '20', 'var(--tg-primary)'); ?>
@@ -89,7 +86,7 @@ $monthNames = [
                     <span class="tg-stat-value"><?php echo $totalMonths; ?> <?php echo plural_form($totalMonths, [LANG_TEMPLATE_ARCHIVE_MONTH_1, LANG_TEMPLATE_ARCHIVE_MONTH_2, LANG_TEMPLATE_ARCHIVE_MONTH_3]); ?></span>
                 </div>
             </div>
-            
+
             <div class="tg-stat-card">
                 <div class="tg-stat-icon" style="background: rgba(43, 82, 120, 0.1);">
                     <?php echo bloggy_icon('bs', 'file-text', '20', 'var(--tg-primary)'); ?>
@@ -100,21 +97,21 @@ $monthNames = [
                 </div>
             </div>
         </div>
-        
+
         <?php if (!empty($postsByMonth)) { ?>
-        
+
             <div class="tg-archive-content">
-                
+
                 <?php 
                 $yearIndex = 0;
-                foreach ($postsByMonth as $year => $months) { 
+                foreach ($postsByMonth as $year => $months) {
                     $yearIndex++;
                     $yearPostsCount = 0;
                     foreach ($months as $month => $posts) {
                         $yearPostsCount += count($posts);
                     }
                 ?>
-                
+
                 <div class="tg-year-section tg-mb-4">
                     <div class="tg-year-header">
                         <h2 class="tg-year-title"><?php echo $year; ?> <?php echo LANG_TEMPLATE_ARCHIVE_YEAR_SUFFIX; ?></h2>
@@ -122,17 +119,17 @@ $monthNames = [
                             <?php echo $yearPostsCount; ?> <?php echo plural_form($yearPostsCount, [LANG_TEMPLATE_ARCHIVE_POST_1, LANG_TEMPLATE_ARCHIVE_POST_2, LANG_TEMPLATE_ARCHIVE_POST_3]); ?>
                         </span>
                     </div>
-                    
+
                     <div class="tg-months-grid">
                         <?php 
                         $monthIndex = 0;
-                        foreach ($months as $month => $posts) { 
+                        foreach ($months as $month => $posts) {
                             if (empty($posts)) continue;
-                            
+
                             $monthName = $monthNames[$month] ?? LANG_TEMPLATE_ARCHIVE_MONTH_DEFAULT;
                             $monthIndex++;
                         ?>
-                        
+
                         <div class="tg-month-card">
                             <div class="tg-month-header">
                                 <div class="tg-month-icon">
@@ -141,7 +138,7 @@ $monthNames = [
                                 <h3 class="tg-month-title"><?php echo $monthName; ?></h3>
                                 <span class="tg-month-count"><?php echo count($posts); ?></span>
                             </div>
-                            
+
                             <div class="tg-month-posts" data-month="<?php echo $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT); ?>">
                                 <?php foreach ($posts as $index => $post) { ?>
                                 <div class="tg-archive-post-item <?php echo $index >= 3 ? 'tg-hidden' : ''; ?>">
@@ -155,37 +152,37 @@ $monthNames = [
                                             ?>
                                         </span>
                                     </div>
-                                    
+
                                     <div class="tg-post-info">
                                         <h4 class="tg-post-title">
                                             <a href="<?php echo BASE_URL; ?>/post/<?php echo html($post['slug']); ?>">
                                                 <?php echo html($post['title']); ?>
                                             </a>
                                         </h4>
-                                        
+
                                         <div class="tg-post-meta">
                                             <?php if (!empty($post['category_name'])) { ?>
-                                                <a href="<?php echo BASE_URL; ?>/category/<?php echo html($post['category_slug']); ?>" 
+                                                <a href="<?php echo BASE_URL; ?>/category/<?php echo html($post['category_slug']); ?>"
                                                 class="tg-post-category-link">
                                                     <?php echo bloggy_icon('bs', 'folder', '10', 'currentColor', 'tg-mr-1'); ?>
                                                     <?php echo html($post['category_name']); ?>
                                                 </a>
                                             <?php } ?>
-                                            
+
                                             <span class="tg-post-views">
                                                 <?php echo bloggy_icon('bs', 'eye', '10', 'currentColor', 'tg-mr-1'); ?>
                                                 <?php echo $post['views'] ?? 0; ?>
                                             </span>
                                         </div>
                                     </div>
-                                    
+
                                     <a href="<?php echo BASE_URL; ?>/post/<?php echo html($post['slug']); ?>" class="tg-post-link">
                                         <?php echo bloggy_icon('bs', 'chevron-right', '14', 'currentColor'); ?>
                                     </a>
                                 </div>
                                 <?php } ?>
                             </div>
-                            
+
                             <?php if (count($posts) > 3) { ?>
                             <button class="tg-show-more-btn" data-month="<?php echo $year . '-' . str_pad($month, 2, '0', STR_PAD_LEFT); ?>">
                                 <span><?php echo sprintf(LANG_TEMPLATE_ARCHIVE_SHOW_ALL, count($posts)); ?></span>
@@ -193,17 +190,17 @@ $monthNames = [
                             </button>
                             <?php } ?>
                         </div>
-                        
+
                         <?php } ?>
                     </div>
                 </div>
-                
+
                 <?php } ?>
-                
+
             </div>
-        
+
         <?php } else { ?>
-        
+
             <div class="tg-empty-state">
                 <div class="tg-empty-state-icon">
                     <?php echo bloggy_icon('bs', 'archive', '48', 'var(--tg-text-secondary)'); ?>
@@ -223,8 +220,8 @@ $monthNames = [
                     </a>
                 </div>
             </div>
-        
+
         <?php } ?>
-        
+
     </div>
 </div>

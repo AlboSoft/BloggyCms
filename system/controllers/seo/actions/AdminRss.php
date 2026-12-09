@@ -1,9 +1,6 @@
 <?php
 namespace seo\actions;
 
-/**
-* Действие сохранения настроек RSS
-*/
 class AdminRss extends SeoAction {
     public function execute() {
 

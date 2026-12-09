@@ -2,15 +2,8 @@
 
 namespace profile\actions;
 
-/**
-* Действие завершения всех сессий пользователя кроме текущей
-*/
 class TerminateAllSessions extends ProfileAction {
 
-    /**
-    * Метод выполнения завершения всех сессий
-    * @return void
-    */
     public function execute() {
         header('Content-Type: application/json; charset=utf-8');
 

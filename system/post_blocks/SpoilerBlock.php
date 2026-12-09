@@ -1,6 +1,6 @@
 <?php
 class SpoilerBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_SPOILER_NAME;
     }
@@ -14,7 +14,7 @@ class SpoilerBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-eye';
+        return 'eye';
     }
 
     public function getCategory(): string {
@@ -161,20 +161,20 @@ class SpoilerBlock extends BasePostBlock {
 
     public function processFrontend($content, $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
-        
+
         $dbSettings = $this->getBlockSettings();
         $mergedSettings = array_merge($dbSettings, $settings);
         $settings = $this->validateAndNormalizeSettings($mergedSettings);
-        
+
         $template = $this->getTemplateForRendering($settings);
-        
+
         return $this->renderWithTemplate($content, $settings, $template);
     }
 
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $title = $content['title'] ?? '';
         $contentText = $content['content'] ?? '';
 
@@ -184,23 +184,23 @@ class SpoilerBlock extends BasePostBlock {
 
         $showDefault = $settings['show_default'] ?? '';
         $isOpen = ($showDefault === 'show');
-        
+
         $iconPosition = $settings['icon_position'] ?? 'left';
         $customClass = $settings['custom_class'] ?? '';
         $animation = $settings['animation'] ?? true;
         $presetId = $settings['preset_id'] ?? null;
         $presetName = $settings['preset_name'] ?? '';
-        
+
         $ariaExpanded = $isOpen ? 'true' : 'false';
         $ariaHidden = $isOpen ? 'false' : 'true';
         $noAnimationClass = !$animation ? 'no-animation' : '';
         $blockId = 'spoiler-' . rand(100000, 999999);
-        
+
         $contentClasses = 'spoiler-content collapse';
         if ($isOpen) {
             $contentClasses .= ' show';
         }
-        
+
         $presetClass = '';
         if ($presetId) {
             $presetClass = 'preset-' . (int)$presetId;
@@ -226,7 +226,7 @@ class SpoilerBlock extends BasePostBlock {
         }
 
         $result = $template;
-        
+
         $result = str_replace('{icon_position}', html($iconPosition), $result);
         $result = str_replace('{block_id}', html($blockId), $result);
         $result = str_replace('{custom_class}', trim($customClass . ' ' . $presetClass), $result);
@@ -241,13 +241,13 @@ class SpoilerBlock extends BasePostBlock {
         $result = str_replace('{aria_expanded}', $ariaExpanded, $result);
         $result = str_replace('{aria_hidden}', $ariaHidden, $result);
         $result = str_replace('{no_animation_class}', $noAnimationClass, $result);
-        
+
         $result = preg_replace(
             '/class="spoiler-content[^"]*"/',
             'class="' . $contentClasses . '"',
             $result
         );
-        
+
         $result = str_replace('{show_default}', '', $result);
 
         return $result;
@@ -291,7 +291,7 @@ class SpoilerBlock extends BasePostBlock {
         if (preg_match('/<div[^>]*class="[^"]*spoiler-header[^"]*"[^>]*>.*?<button[^>]*>.*?<span[^>]*class="[^"]*spoiler-title[^"]*"[^>]*>(.*?)<\/span>.*?<\/button>.*?<\/div>.*?<div[^>]*class="[^"]*spoiler-content[^"]*"[^>]*>.*?<div[^>]*class="[^"]*spoiler-body[^"]*"[^>]*>(.*?)<\/div>.*?<\/div>/is', $html, $matches)) {
             $title = trim(strip_tags($matches[1]));
             $content = trim($matches[2]);
-            
+
             if (!empty($title)) {
                 return [
                     'title' => $title,
@@ -299,12 +299,12 @@ class SpoilerBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         if (preg_match('/<h[1-6][^>]*>(.*?)<\/h[1-6]>/i', $html, $titleMatch)) {
             $title = trim(strip_tags($titleMatch[1]));
             $content = trim(strip_tags($html));
             $content = preg_replace('/^.*?<\/h[1-6]>/is', '', $content);
-            
+
             if (!empty($title) && !empty($content)) {
                 return [
                     'title' => $title,
@@ -312,7 +312,7 @@ class SpoilerBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         return null;
     }
 
@@ -321,11 +321,11 @@ class SpoilerBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['title' => '', 'content' => ''];
         }
-        
+
         if (!is_array($content)) {
             return ['title' => '', 'content' => ''];
         }
-        
+
         return $content;
     }
 
@@ -334,7 +334,7 @@ class SpoilerBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
@@ -342,31 +342,31 @@ class SpoilerBlock extends BasePostBlock {
         if (!isset($settings['icon_position']) || !in_array($settings['icon_position'], ['left', 'right'])) {
             $settings['icon_position'] = 'left';
         }
-        
+
         if (!isset($settings['show_default']) || $settings['show_default'] === false || $settings['show_default'] === 'null') {
             $settings['show_default'] = '';
         }
-        
+
         if (!isset($settings['animation'])) {
             $settings['animation'] = true;
         } else {
             $settings['animation'] = (bool)$settings['animation'];
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = preg_replace('/[^a-zA-Z0-9-_ ]/', '', trim($settings['custom_class']));
         } else {
             $settings['custom_class'] = '';
         }
-        
+
         if (isset($settings['preset_id'])) {
             $settings['preset_id'] = (int)$settings['preset_id'];
         }
-        
+
         if (isset($settings['preset_name'])) {
             $settings['preset_name'] = trim($settings['preset_name']);
         }
-        
+
         return $settings;
     }
 
@@ -374,7 +374,7 @@ class SpoilerBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['title'])) {
                 $content['title'] = trim($_POST['content']['title']);
@@ -383,7 +383,7 @@ class SpoilerBlock extends BasePostBlock {
                 $content['content'] = trim($_POST['content']['content']);
             }
         }
-        
+
         if (!isset($content['title'])) {
             $content['title'] = LANG_POSTBLOCK_SPOILER_DEFAULT_TITLE;
         }
@@ -398,15 +398,15 @@ class SpoilerBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         $currentSettings = $this->getBlockSettings();
-        
+
         if (isset($_POST['settings']['show_default']) && $_POST['settings']['show_default'] === 'show') {
             $settings['show_default'] = 'show';
         } else {
             $settings['show_default'] = '';
         }
-        
+
         if (isset($_POST['settings']['animation']) && ($_POST['settings']['animation'] == '1' || $_POST['settings']['animation'] == 'on')) {
             $settings['animation'] = true;
         } elseif (!isset($_POST['settings']['animation'])) {
@@ -414,14 +414,14 @@ class SpoilerBlock extends BasePostBlock {
         } else {
             $settings['animation'] = $settings['animation'] ?? ($currentSettings['animation'] ?? true);
         }
-        
+
         if (isset($_POST['settings']['icon_position'])) {
             $iconPosition = trim($_POST['settings']['icon_position']);
             $settings['icon_position'] = in_array($iconPosition, ['left', 'right']) ? $iconPosition : 'left';
         } else {
             $settings['icon_position'] = 'left';
         }
-        
+
         if (isset($_POST['settings']['custom_class'])) {
             $customClass = trim($_POST['settings']['custom_class']);
             $settings['custom_class'] = preg_replace('/[^a-zA-Z0-9-_ ]/', '', $customClass);
@@ -447,19 +447,19 @@ class SpoilerBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $title = $content['title'] ?? LANG_POSTBLOCK_SPOILER_DEFAULT_TITLE;
         $contentText = $content['content'] ?? LANG_POSTBLOCK_SPOILER_DEFAULT_CONTENT;
         $showDefault = $settings['show_default'] ?? '';
         $iconPosition = $settings['icon_position'] ?? 'left';
         $customClass = $settings['custom_class'] ?? '';
         $animation = $settings['animation'] ?? true;
-        
+
         $isOpen = $showDefault === 'show';
         $contentLength = strlen($contentText);
-        
+
         $iconPositionText = $iconPosition === 'left' ? LANG_POSTBLOCK_SPOILER_POSITION_LEFT : LANG_POSTBLOCK_SPOILER_POSITION_RIGHT;
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-SpoilerBlock full-content-preview">

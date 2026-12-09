@@ -23,3 +23,7 @@ define('LANG_ACTION_PROFILE_UPDATE_EMAIL_EMPTY', 'Email cannot be empty');
 define('LANG_ACTION_PROFILE_UPDATE_EMAIL_INVALID', 'Invalid email');
 define('LANG_ACTION_PROFILE_UPDATE_EMAIL_EXISTS', 'This email is already used by another user');
 define('LANG_ACTION_PROFILE_UPDATE_WEBSITE_INVALID', 'Invalid website URL');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_ERROR', 'Cover upload error: %s');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_TYPE_ERROR', 'The cover must be a JPEG, PNG or WebP image.');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_SIZE_ERROR', 'The cover size must not exceed 5 MB.');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_UPLOAD_ERROR', 'Failed to save the profile cover.');

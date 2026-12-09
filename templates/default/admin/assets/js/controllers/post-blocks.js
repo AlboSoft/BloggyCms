@@ -98,7 +98,7 @@ class PostBlocksManager {
     filterBlocks(blocks) {
         return blocks.filter(block => {
             const categoryMatch = this.currentCategory === 'all' || block.category === this.currentCategory;
-            const searchMatch = !this.currentSearch || 
+            const searchMatch = !this.currentSearch ||
                 block.name.toLowerCase().includes(this.currentSearch.toLowerCase()) ||
                 (block.description && block.description.toLowerCase().includes(this.currentSearch.toLowerCase()));
             return categoryMatch && searchMatch;
@@ -127,7 +127,7 @@ class PostBlocksManager {
 
     async addBlock(blockType) {
         const blockId = `block_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-        
+
         const [defaultContent, defaultSettings] = await Promise.all([
             this.getDefaultContent(blockType),
             this.getDefaultSettings(blockType)
@@ -142,7 +142,7 @@ class PostBlocksManager {
         };
 
         this.blocksData.push(newBlock);
-        
+
         const blockInfo = window.availablePostBlocks[blockType];
         if (blockInfo) {
             const html = await this.renderBlockWithPreview(newBlock, blockInfo, this.blocksData.length - 1);
@@ -165,7 +165,7 @@ class PostBlocksManager {
             if (blockElement) {
                 blockElement.remove();
             }
-            
+
             if (this.blocksData.length === 0) {
                 this.renderBlocksStructureOnly();
             } else {
@@ -212,7 +212,7 @@ class PostBlocksManager {
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${lang === 'ru' ? 'Отмена' : 'Cancel'}</button>
                         <button type="button" class="btn btn-primary" id="save-post-block-settings">
-                            <i class="bi bi-check-lg me-1"></i>${lang === 'ru' ? 'Сохранить' : 'Save'}
+                            ${bloggyIcon('check-lg', '1em', 'currentColor', 'me-1')}${lang === 'ru' ? 'Сохранить' : 'Save'}
                         </button>
                     </div>
                 </div>
@@ -220,12 +220,12 @@ class PostBlocksManager {
 
         document.body.appendChild(modal);
         this.currentModal = modal;
-        
+
         const bsModal = new bootstrap.Modal(modal, { backdrop: 'static' });
         bsModal.show();
 
         modal.addEventListener('hidden.bs.modal', () => this.closeCurrentModal(), { once: true });
-        
+
         this.loadBlockSettingsForm(block, blockInfo, modal);
     }
 
@@ -246,14 +246,14 @@ class PostBlocksManager {
                     })
                 })
             ]);
-            
+
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            
+
             let html = await response.text();
             if (presets.length > 0) {
                 html = this.insertPresetSelectorIntoForm(html, this.createPresetSelector(presets, block));
             }
-            
+
             content.innerHTML = html;
             this.applySavedBlockData(block);
             this.initPresetHandlers(block, presets);
@@ -271,7 +271,7 @@ class PostBlocksManager {
                 }
                 this.reinitializeAllBlocks();
             }, 150);
-            
+
             this.bindSaveHandler(block.id, modal);
         } catch (error) {
             console.error('Form load error:', error);
@@ -283,7 +283,7 @@ class PostBlocksManager {
         const setContent = (name, value) => {
             const input = document.querySelector(`[name="${name}"]`);
             if (!input) return;
-            
+
             if (input.type === 'checkbox') input.checked = Boolean(value);
             else if (input.type === 'radio') {
                 const radio = document.querySelector(`[name="${name}"][value="${value}"]`);
@@ -364,7 +364,7 @@ class PostBlocksManager {
                         block.content = data.block_data.content || block.content;
                         block.settings = data.block_data.settings || block.settings;
                     }
-                    
+
                     this.closeCurrentModal();
                     this.invalidateBlockCache(block);
                     await this.updateBlockPreview(blockId);
@@ -416,7 +416,7 @@ class PostBlocksManager {
         while (this.previewQueue.length > 0) {
             const block = this.previewQueue.shift();
             await this.loadBlockPreview(block.id, block.type, block.content, block.settings);
-            await new Promise(resolve => setTimeout(resolve, 50)); 
+            await new Promise(resolve => setTimeout(resolve, 50));
         }
 
         this.isProcessingQueue = false;
@@ -461,7 +461,7 @@ class PostBlocksManager {
                 previewContainer.innerHTML = data.html;
                 previewContainer.classList.add('preview-loaded');
                 this.initPreviewActions(blockId);
-                
+
                 this.previewCache.set(cacheKey, data.html);
             } else {
                 throw new Error(data.message || (lang === 'ru' ? 'Ошибка данных' : 'Data error'));
@@ -489,7 +489,7 @@ class PostBlocksManager {
     renderErrorPreview(blockType, error) {
         return `
             <div class="alert alert-warning small mb-0 py-2">
-                <i class="bi bi-exclamation-circle me-1"></i>
+                ${bloggyIcon('exclamation-circle', '1em', 'currentColor', 'me-1')}
                 ${lang === 'ru' ? 'Ошибка превью: ' : 'Preview error: '}${this.escapeHtml(error)}
             </div>`;
     }
@@ -500,7 +500,7 @@ class PostBlocksManager {
         if (this.blocksData.length === 0) {
             this.blocksContainer.innerHTML = `
                 <div class="text-center text-muted py-5 empty-state">
-                    <i class="bi bi-inbox display-4 d-block mb-3 opacity-50"></i>
+                    ${bloggyIcon('inbox', '1em', 'currentColor', 'display-4 d-block mb-3 opacity-50')}
                     <p class="mb-1">${lang === 'ru' ? 'Нет добавленных блоков' : 'No blocks added'}</p>
                     <small class="text-muted">${lang === 'ru' ? 'Добавьте блоки из панели выше' : 'Add blocks from the panel above'}</small>
                 </div>`;
@@ -526,8 +526,8 @@ class PostBlocksManager {
 
     renderBlockStructure(block, blockInfo, index) {
         const hasPreset = block.settings?.preset_id;
-        const presetBadge = hasPreset ? 
-            `<span class="badge bg-success text-dark"><i class="bi bi-gear me-1"></i>${this.escapeHtml(block.settings.preset_name || (lang === 'ru' ? 'Пресет' : 'Preset'))}</span>` : '';
+        const presetBadge = hasPreset ?
+            `<span class="badge bg-success text-dark">${bloggyIcon('gear', '1em', 'currentColor', 'me-1')}${this.escapeHtml(block.settings.preset_name || (lang === 'ru' ? 'Пресет' : 'Preset'))}</span>` : '';
 
         return `
             <div class="post-block-item ${hasPreset ? 'has-preset' : ''}" data-block-id="${block.id}" data-block-type="${block.type}">
@@ -563,7 +563,7 @@ class PostBlocksManager {
         elements.forEach((el, idx) => {
             const orderEl = el.querySelector('.block-order');
             if (orderEl) orderEl.textContent = idx + 1;
-            
+
             const blockId = el.getAttribute('data-block-id');
             const block = this.blocksData.find(b => b.id === blockId);
             if (block) block.order = idx;
@@ -611,7 +611,7 @@ class PostBlocksManager {
     normalizeContentData(blockType, content) {
         if (!content) return {};
         const normalized = { ...content };
-        
+
         if (blockType === 'TextBlock' && content.content && !content.text) {
             normalized.text = content.content;
         }
@@ -645,7 +645,7 @@ class PostBlocksManager {
     createPresetSelector(presets, currentBlock) {
         const currentPresetId = currentBlock.settings?.preset_id || '';
         let options = `<option value="">${lang === 'ru' ? '-- Без пресета --' : '-- No preset --'}</option>`;
-        
+
         presets.forEach(preset => {
             const selected = currentPresetId == preset.id ? 'selected' : '';
             options += `<option value="${preset.id}" ${selected} data-template="${this.escapeHtml(preset.preset_template || '')}" data-name="${this.escapeHtml(preset.preset_name)}">${this.escapeHtml(preset.preset_name)}</option>`;
@@ -671,7 +671,7 @@ class PostBlocksManager {
         presetSelect.addEventListener('change', (e) => {
             const selectedOption = e.target.options[e.target.selectedIndex];
             const template = selectedOption.getAttribute('data-template');
-            
+
             if (e.target.value && template) {
                 if (!block.settings) block.settings = {};
                 block.settings.preset_id = e.target.value;
@@ -737,7 +737,7 @@ class PostBlocksManager {
             if (bsModal) bsModal.hide();
             this.currentModal.remove();
             this.currentModal = null;
-            
+
             setTimeout(() => {
                 document.querySelector('.modal-backdrop')?.remove();
                 document.body.classList.remove('modal-open');
@@ -810,7 +810,7 @@ class PostBlocksManager {
 document.addEventListener('DOMContentLoaded', function() {
     const blocksContainer = document.getElementById('post-blocks-container');
     const blockButtons = document.getElementById('post-block-buttons');
-    
+
     if (!blocksContainer || !blockButtons) return;
     if (!window.availablePostBlocks || Object.keys(window.availablePostBlocks).length === 0) return;
 

@@ -3,11 +3,11 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
     public function getName(): string {
         return LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_NAME;
     }
-    
+
     public function getSystemName(): string {
         return "DefaultLatestPostsBlock";
     }
-    
+
     public function getDescription(): string {
         return LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_DESCRIPTION;
     }
@@ -15,21 +15,21 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
     public function getAuthor(): string {
         return 'BloggyCMS Team';
     }
-    
+
     public function getVersion(): string {
         return '1.0.0';
     }
-    
+
     public function getTemplate(): string {
         return 'all';
     }
 
     public function getIcon(): string {
-        return 'bi-newspaper';
+        return 'newspaper';
     }
 
     public $posts = [];
-    
+
     private function getCategoriesOptions(): array {
         $options = ['' => LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_CATEGORY_ALL];
         try {
@@ -42,7 +42,7 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
         } catch (Exception $e) {}
         return $options;
     }
-    
+
     private function getCurrentPostId(): ?int {
         if (isset($_GET['id']) && is_numeric($_GET['id'])) {
             return (int)$_GET['id'];
@@ -53,31 +53,31 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
         }
         return null;
     }
-    
+
     private function getPosts($settings, $currentPostId = null) {
         try {
             if (!API::hasModel('posts')) {
                 return [];
             }
-            
+
             $limit = (int)($settings['posts_count'] ?? 3);
             $posts = API::posts()->getPublished($limit);
-            
+
             if (empty($posts)) {
                 return [];
             }
-            
+
             $posts = array_filter($posts, function($post) {
                 return ($post['status'] ?? '') === 'published';
             });
-            
+
             if (!empty($settings['filter_by_category']) && !empty($settings['category_id'])) {
                 $categoryId = (int)$settings['category_id'];
                 $posts = array_filter($posts, function($post) use ($categoryId) {
                     return ($post['category_id'] ?? 0) == $categoryId;
                 });
             }
-            
+
             if (!empty($settings['exclude_current_post']) && $currentPostId) {
                 $posts = array_filter($posts, function($post) use ($currentPostId) {
                     return ($post['id'] ?? 0) != $currentPostId;
@@ -97,12 +97,12 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                     return $direction === 'DESC' ? -$result : $result;
                 });
             }
-            
+
             $posts = array_slice($posts, 0, $limit);
-            
+
             foreach ($posts as &$post) {
                 $excerptLength = (int)($settings['excerpt_length'] ?? 120);
-                
+
                 if (!empty($post['short_description'])) {
                     $post['excerpt'] = truncate_text(strip_tags($post['short_description']), $excerptLength, '...');
                 } elseif (!empty($post['content'])) {
@@ -112,7 +112,7 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 } else {
                     $post['excerpt'] = '';
                 }
-                
+
                 if (empty($post['author_name']) && !empty($post['user_id']) && API::hasModel('users')) {
                     try {
                         $author = API::users()->getById($post['user_id']);
@@ -121,7 +121,7 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                         $post['author_name'] = '';
                     }
                 }
-                
+
                 if (empty($post['category_name']) && !empty($post['category_id']) && API::hasModel('categories')) {
                     try {
                         $category = API::categories()->getById($post['category_id']);
@@ -130,11 +130,11 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                         $post['category_name'] = '';
                     }
                 }
-                
+
                 if (!empty($post['content'])) {
                     $post['read_time'] = $this->calculateReadTime($post['content']);
                 }
-                
+
                 if (!empty($post['created_at'])) {
                     $dateFormat = $settings['date_format'] ?? 'full';
                     if ($dateFormat === 'relative') {
@@ -143,47 +143,47 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                         $post['formatted_date'] = format_date($post['created_at']);
                     }
                 }
-                
+
                 $post['views'] = $post['views'] ?? 0;
             }
-            
+
             return $posts;
         } catch (Exception $e) {
             return [];
         }
     }
-    
+
     private function getRelativeDate($dateString) {
         $timestamp = strtotime($dateString);
         $diff = time() - $timestamp;
-        
+
         if ($diff < 60) return LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_JUST_NOW;
-        
+
         $minutes = round($diff / 60);
         if ($minutes < 60) return $minutes . ' ' . LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_MINUTES_AGO;
-        
+
         $hours = round($diff / 3600);
         if ($hours < 24) return $hours . ' ' . LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_HOURS_AGO;
-        
+
         $days = round($diff / 86400);
         if ($days < 7) return $days . ' ' . $this->declension($days, explode('|', LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_DAYS_DECLENSION)) . ' ' . LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_AGO;
-        
+
         $weeks = round($diff / 604800);
         if ($weeks < 5) return $weeks . ' ' . $this->declension($weeks, explode('|', LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_WEEKS_DECLENSION)) . ' ' . LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_AGO;
-        
+
         $months = round($diff / 2592000);
         if ($months < 12) return $months . ' ' . $this->declension($months, explode('|', LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_MONTHS_DECLENSION)) . ' ' . LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_AGO;
-        
+
         $years = round($diff / 31536000);
         return $years . ' ' . $this->declension($years, explode('|', LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_YEARS_DECLENSION)) . ' ' . LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_AGO;
     }
-    
+
     private function declension($number, $titles) {
         $cases = [2, 0, 1, 1, 1, 2];
         $titles = is_array($titles) ? $titles : explode('|', $titles);
         return $titles[($number % 100 > 4 && $number % 100 < 20) ? 2 : $cases[min($number % 10, 5)]];
     }
-    
+
     public function calculateReadTime($content) {
         if (empty($content)) {
             return 1;
@@ -192,12 +192,12 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
         $minutes = ceil($wordCount / 200);
         return max(1, $minutes);
     }
-    
+
     public function formatReadTime($minutes) {
         $minutes = (int)$minutes;
         return $minutes . ' ' . $this->declension($minutes, explode('|', LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_READ_TIME_DECLENSION));
     }
-    
+
     public function getPostImageUrl($post) {
         if (!empty($post['featured_image'])) {
             if (strpos($post['featured_image'], 'http') === 0 || strpos($post['featured_image'], '/') === 0) {
@@ -207,26 +207,26 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
         }
         return '/templates/' . DEFAULT_TEMPLATE . '/front/assets/img/default-post.jpg';
     }
-    
+
     public function getPostUrl($post) {
         if (!empty($post['slug'])) {
             return '/post/' . $post['slug'];
         }
         return '/post/' . ($post['id'] ?? '');
     }
-    
+
     public function processFrontend($settings = [], $templateName = null): string {
         $currentPostId = $this->getCurrentPostId();
         $posts = $this->getPosts($settings, $currentPostId);
         $this->posts = $posts;
         return parent::processFrontend($settings, $templateName);
     }
-    
+
     public function getSettingsForm($currentSettings = []): string {
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_HEADER, [
-            'icon' => 'bi bi-pencil',
+            'icon' => 'pencil',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('badge', [
@@ -254,9 +254,9 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_POSTS, [
-            'icon' => 'bi bi-card-list',
+            'icon' => 'card-list',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::number('posts_count', [
@@ -327,9 +327,9 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_FILTER, [
-            'icon' => 'bi bi-funnel',
+            'icon' => 'funnel',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::checkbox('filter_by_category', [
@@ -350,9 +350,9 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_SORTING, [
-            'icon' => 'bi bi-arrow-up-short',
+            'icon' => 'arrow-up-short',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('order_by', [
@@ -367,9 +367,9 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_COLORS, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('theme', [
@@ -404,9 +404,9 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_PADDING, [
-            'icon' => 'bi bi-arrows-expand',
+            'icon' => 'arrows-expand',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::number('padding_top', [
@@ -425,9 +425,9 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTLATESTPOSTS_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('custom_css_class', [
@@ -440,7 +440,7 @@ class DefaultLatestPostsBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         ob_start();
         ?>
         <div class="row g-4">

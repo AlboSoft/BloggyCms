@@ -23,3 +23,7 @@ define('LANG_ACTION_PROFILE_UPDATE_EMAIL_EMPTY', 'Email не может быть
 define('LANG_ACTION_PROFILE_UPDATE_EMAIL_INVALID', 'Некорректный email');
 define('LANG_ACTION_PROFILE_UPDATE_EMAIL_EXISTS', 'Этот email уже используется другим пользователем');
 define('LANG_ACTION_PROFILE_UPDATE_WEBSITE_INVALID', 'Некорректный URL сайта');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_ERROR', 'Ошибка загрузки обложки: %s');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_TYPE_ERROR', 'Обложка должна быть изображением в формате JPEG, PNG или WebP.');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_SIZE_ERROR', 'Размер обложки не должен превышать 5 МБ.');
+define('LANG_ACTION_PROFILE_UPDATE_COVER_UPLOAD_ERROR', 'Не удалось сохранить обложку профиля.');

@@ -23,7 +23,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
         <input type="hidden" name="uploaded_image_path" id="uploaded-image-path" value="">
         <input type="hidden" name="uploaded_image_url" id="uploaded-image-url" value="">
         <input type="hidden" name="post_blocks" id="post_blocks_data" value="<?php echo html(json_encode($preparedBlocks ?? array()), ENT_QUOTES); ?>">
-        
+
         <div class="row">
             <div class="col-lg-9">
                 <div class="card border-0 shadow-sm mb-4">
@@ -39,7 +39,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                     placeholder="<?php echo LANG_TEMPLATE_POSTS_EDIT_SHORT_DESC_PLACEHOLDER; ?>"><?php echo html($post['short_description'] ?? ''); ?></textarea>
                             <div class="form-text"><?php echo LANG_TEMPLATE_POSTS_EDIT_SHORT_DESC_HINT; ?></div>
                         </div>
-                        
+
                         <div class="mb-0">
                             <div class="d-flex align-items-end justify-content-between mb-2">
                                 <label class="form-label mb-0"><?php echo LANG_TEMPLATE_POSTS_EDIT_CONTENT_TITLE; ?></label>
@@ -49,7 +49,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white border-0">
                         <h5 class="card-title mb-0"><?php echo LANG_TEMPLATE_POSTS_EDIT_FEATURED_IMAGE_TITLE; ?></h5>
@@ -58,18 +58,18 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                         <div class="image-upload-area border-2 border-dashed rounded-3 p-5 text-center position-relative"
                             id="imageUploadArea"
                             style="border-color: #dee2e6; border-style: dashed; background: #f8f9fa; transition: all 0.3s ease;">
-                            
+
                             <?php if ($post['featured_image']) { ?>
                                 <div class="upload-preview" id="uploadPreview">
                                     <div class="position-relative d-inline-block">
-                                        <img src="<?php echo BASE_URL; ?>/uploads/images/<?php echo $post['featured_image']; ?>" 
-                                             alt="<?php echo LANG_TEMPLATE_POSTS_EDIT_CURRENT_IMAGE_ALT; ?>" 
-                                             class="rounded shadow-sm" 
-                                             style="max-height: 200px; max-width: 100%;" 
+                                        <img src="<?php echo BASE_URL; ?>/uploads/images/<?php echo $post['featured_image']; ?>"
+                                             alt="<?php echo LANG_TEMPLATE_POSTS_EDIT_CURRENT_IMAGE_ALT; ?>"
+                                             class="rounded shadow-sm"
+                                             style="max-height: 200px; max-width: 100%;"
                                              id="imagePreview">
-                                        <button type="button" 
-                                                class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" 
-                                                onclick="removeImage()" 
+                                        <button type="button"
+                                                class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
+                                                onclick="removeImage()"
                                                 style="border-radius: 50%; width: 30px; height: 30px;"
                                                 title="<?php echo LANG_TEMPLATE_POSTS_EDIT_REMOVE_IMAGE_TITLE; ?>">
                                             <?php echo bloggy_icon('bs', 'x', '16', '#fff'); ?>
@@ -79,15 +79,15 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                         <small class="text-muted" id="fileName"><?php echo LANG_TEMPLATE_POSTS_EDIT_CURRENT_IMAGE_LABEL; ?></small>
                                     </div>
                                     <div class="mt-2">
-                                        <button type="button" 
-                                                class="btn btn-outline-primary btn-sm" 
+                                        <button type="button"
+                                                class="btn btn-outline-primary btn-sm"
                                                 onclick="document.getElementById('featured-image-input').click()">
                                             <?php echo bloggy_icon('bs', 'arrow-repeat', '14', '#0d6efd', 'me-1'); ?>
                                             <?php echo LANG_TEMPLATE_POSTS_EDIT_REPLACE_IMAGE_BTN; ?>
                                         </button>
                                     </div>
                                 </div>
-                                
+
                                 <div class="upload-default d-none" id="uploadDefault">
                                     <div class="mb-3">
                                         <?php echo bloggy_icon('bs', 'cloud-arrow-up', '48', '#6C6C6C'); ?>
@@ -118,9 +118,9 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
 
                                 <div class="upload-preview d-none" id="uploadPreview">
                                     <div class="position-relative d-inline-block">
-                                        <img src="" alt="Preview" class="rounded shadow-sm" 
+                                        <img src="" alt="Preview" class="rounded shadow-sm"
                                             style="max-height: 200px; max-width: 100%;" id="imagePreview">
-                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1" 
+                                        <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-1"
                                                 onclick="removeImage()" style="border-radius: 50%; width: 30px; height: 30px;">
                                             <?php echo bloggy_icon('bs', 'x', '16', '#fff'); ?>
                                         </button>
@@ -133,14 +133,14 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
 
                             <div class="upload-progress mt-3 d-none" id="uploadProgress">
                                 <div class="progress" style="height: 6px;">
-                                    <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated"
                                         role="progressbar" style="width: 0%" id="progressBar"></div>
                                 </div>
                                 <small class="text-muted mt-1" id="progressText"><?php echo LANG_TEMPLATE_POSTS_EDIT_UPLOADING_TEXT; ?></small>
                             </div>
 
                             <input type="file" class="d-none" id="featured-image-input" name="featured_image" accept="image/*">
-                            
+
                             <input type="hidden" name="remove_featured_image" id="removeFeaturedImage" value="0">
                         </div>
 
@@ -185,14 +185,14 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                             <span class="text-danger">*</span>
                                         <?php } ?>
                                     </label>
-                                    
+
                                     <?php 
                                     $config = json_decode($field['config'] ?? '{}', true);
                                     $value = $fieldModel->getFieldValue('post', $post['id'], $field['system_name']) ?? $config['default_value'] ?? '';
                                     ?>
-                                    
+
                                     <?php echo $fieldModel->renderFieldInput($field, $value, 'post', $post['id']); ?>
-                                    
+
                                     <?php if (!empty($field['description'])) { ?>
                                         <div class="form-text small"><?php echo html($field['description']); ?></div>
                                     <?php } ?>
@@ -201,9 +201,9 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                         </div>
                     </div>
                 <?php } ?>
-                
+
             </div>
-            
+
             <div class="col-lg-3">
 
                 <div class="card border-0 shadow-sm mb-4">
@@ -218,12 +218,12 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                 <option value="published" <?php echo $post['status'] == 'published' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_POSTS_EDIT_STATUS_PUBLISHED; ?></option>
                             </select>
                         </div>
-                        
+
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" 
-                                       type="checkbox" 
-                                       id="password_protected" 
+                                <input class="form-check-input"
+                                       type="checkbox"
+                                       id="password_protected"
                                        name="password_protected"
                                        <?php echo $post['password_protected'] ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="password_protected">
@@ -231,22 +231,22 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                 </label>
                             </div>
                         </div>
-                        
+
                         <div class="mb-4 password-field" style="display: <?php echo $post['password_protected'] ? 'block' : 'none'; ?>;">
                             <label class="form-label"><?php echo LANG_TEMPLATE_POSTS_EDIT_PASSWORD_LABEL; ?></label>
-                            <input type="text" 
-                                   class="form-control" 
-                                   name="password" 
+                            <input type="text"
+                                   class="form-control"
+                                   name="password"
                                    value="<?php echo html($post['password'] ?? ''); ?>">
                         </div>
 
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" 
-                                    name="is_adult" id="is_adult" value="1" 
+                                <input class="form-check-input" type="checkbox"
+                                    name="is_adult" id="is_adult" value="1"
                                     <?php echo isset($post['is_adult']) && $post['is_adult'] ? 'checked' : ''; ?>>
                                 <label class="form-check-label" for="is_adult">
-                                    <i class="bi bi-18-plus me-1"></i>
+                                    <?php echo bloggy_icon('bs', 'exclamation-circle', null, 'currentColor', 'me-1'); ?>
                                     <?php echo LANG_TEMPLATE_POSTS_EDIT_ADULT_CONTENT; ?>
                                 </label>
                                 <div class="form-text"><?php echo LANG_TEMPLATE_POSTS_EDIT_ADULT_HINT; ?></div>
@@ -261,20 +261,20 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                 </label>
                             </div>
                         </div>
-                        
+
                         <div class="publish-date-field" style="display: none;">
                             <label class="form-label"><?php echo LANG_TEMPLATE_POSTS_EDIT_DATETIME_LABEL; ?></label>
-                            <input type="datetime-local" class="form-control" name="publish_date" 
-                                max="<?php echo date('Y-m-d\TH:i'); ?>" 
+                            <input type="datetime-local" class="form-control" name="publish_date"
+                                max="<?php echo date('Y-m-d\TH:i'); ?>"
                                 value="<?php echo isset($post['created_at']) ? date('Y-m-d\TH:i', strtotime($post['created_at'])) : date('Y-m-d\TH:i'); ?>">
                             <div class="form-text">
                                 <?php echo sprintf(LANG_TEMPLATE_POSTS_EDIT_DATE_HINT, date('d.m.Y H:i')); ?>
                             </div>
                         </div>
-                        
+
                         <div class="current-publish-date">
                             <small class="text-muted">
-                                <?php echo LANG_TEMPLATE_POSTS_EDIT_CURRENT_DATE_LABEL; ?> 
+                                <?php echo LANG_TEMPLATE_POSTS_EDIT_CURRENT_DATE_LABEL; ?>
                                 <strong>
                                     <?php echo isset($post['created_at']) ? date('d.m.Y H:i', strtotime($post['created_at'])) : date('d.m.Y H:i'); ?>
                                 </strong>
@@ -283,7 +283,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
 
                     </div>
                 </div>
-                
+
                 <?php if ($hasCategories) { ?>
                     <div class="card border-0 shadow-sm mb-4">
                         <div class="card-header bg-white border-0">
@@ -301,7 +301,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                         </div>
                     </div>
                 <?php } ?>
-                
+
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white border-0">
                         <h5 class="card-title mb-0"><?php echo LANG_TEMPLATE_POSTS_EDIT_TAGS_TITLE; ?></h5>
@@ -315,23 +315,23 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                 </span>
                             <?php } ?>
                         </div>
-                        
-                        <input type="text" 
-                            class="form-control" 
-                            id="tag-search" 
+
+                        <input type="text"
+                            class="form-control"
+                            id="tag-search"
                             placeholder="<?php echo LANG_TEMPLATE_POSTS_EDIT_TAGS_PLACEHOLDER; ?>"
                             autocomplete="off">
-                        
+
                         <div class="form-text d-flex justify-content-between align-items-center mt-2">
                             <span><?php echo LANG_TEMPLATE_POSTS_EDIT_TAGS_HINT; ?></span>
                             <span class="badge bg-light text-dark" id="tags-counter">
-                                <span id="current-tags-count"><?php echo count($postTags); ?></span> / 
+                                <span id="current-tags-count"><?php echo count($postTags); ?></span> /
                                 <span id="max-tags-count"><?php echo \SettingsHelper::get('controller_tags', 'max_tags_per_post', 10); ?></span>
                             </span>
                         </div>
-                        
+
                         <input type="hidden" name="tags_json" id="tags-json" value='<?php echo json_encode(array_column($postTags, 'id')); ?>'>
-                        
+
                         <div class="dropdown">
                             <div class="dropdown-menu w-100" id="tags-suggestions" style="display: none; max-height: 200px; overflow-y: auto;"></div>
                         </div>
@@ -354,11 +354,11 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                             'name' => LANG_TEMPLATE_POSTS_EDIT_VISIBILITY_GUEST,
                             'description' => LANG_TEMPLATE_POSTS_EDIT_VISIBILITY_GUEST_DESC
                         );
-                        
+
                         $showToGroups = $post['show_to_groups'] ? json_decode($post['show_to_groups'], true) : array();
                         $hideFromGroups = $post['hide_from_groups'] ? json_decode($post['hide_from_groups'], true) : array();
                         ?>
-                        
+
                         <div class="row">
                             <div class="col-md-12 mb-3">
                                 <label class="form-label small">
@@ -375,7 +375,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                 </select>
                                 <div class="form-text small"><?php echo LANG_TEMPLATE_POSTS_EDIT_VISIBILITY_SHOW_HINT; ?></div>
                             </div>
-                            
+
                             <div class="col-md-12">
                                 <label class="form-label small">
                                     <?php echo bloggy_icon('bs', 'eye-slash', '14', '#000', 'me-1'); ?>
@@ -397,7 +397,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
 
                 <div class="mb-3">
                     <div class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" id="disable_comments" name="disable_comments" 
+                        <input class="form-check-input" type="checkbox" id="disable_comments" name="disable_comments"
                             value="1" <?php echo (!empty($post['disable_comments'])) || (isset($post['allow_comments']) && (int)$post['allow_comments'] === 0) ? 'checked' : ''; ?>>
                         <label class="form-check-label" for="disable_comments">
                             <?php echo LANG_TEMPLATE_POSTS_EDIT_DISABLE_COMMENTS_LABEL; ?>
@@ -412,7 +412,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                     <div class="card-body">
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_POSTS_EDIT_SEO_TITLE_LABEL; ?></label>
-                            <input type="text" class="form-control" name="seo_title" 
+                            <input type="text" class="form-control" name="seo_title"
                                 value="<?php echo html($post['seo_title'] ?? ''); ?>"
                                 placeholder="<?php echo LANG_TEMPLATE_POSTS_EDIT_SEO_TITLE_PLACEHOLDER; ?>">
                             <div class="form-text"><?php echo LANG_TEMPLATE_POSTS_EDIT_SEO_TITLE_HINT; ?></div>
@@ -423,7 +423,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary">
                         <?php echo bloggy_icon('bs', 'check-lg', '16', '#fff', 'me-1'); ?>

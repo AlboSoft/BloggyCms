@@ -160,8 +160,8 @@
     color: #111827;
 }
 
-.post-block-preview-TextBlock .text-content h1 { 
-    font-size: 20px; 
+.post-block-preview-TextBlock .text-content h1 {
+    font-size: 20px;
     border-bottom: 1px solid #e5e7eb;
     padding-bottom: 8px;
 }
@@ -244,8 +244,8 @@
     line-height: 1.3;
 }
 
-.post-block-preview-HeaderBlock h1 { 
-    font-size: 24px; 
+.post-block-preview-HeaderBlock h1 {
+    font-size: 24px;
     border-bottom: 1px solid #e5e7eb;
     padding-bottom: 12px;
 }
@@ -467,44 +467,44 @@
     #post-blocks-container {
         padding: 8px !important;
     }
-    
+
     .post-block-item {
         margin-bottom: 6px;
     }
-    
+
     .block-header {
         padding: 10px 12px;
         min-height: 40px;
     }
-    
+
     .block-order {
         width: 22px;
         height: 22px;
         font-size: 11px;
         margin-right: 10px;
     }
-    
+
     .block-type-info i {
         font-size: 13px;
     }
-    
+
     .block-type-name {
         font-size: 12px;
     }
-    
+
     .post-block-preview-TextBlock .text-content {
         font-size: 14px;
         line-height: 1.5;
     }
-    
+
     .post-block-preview-TextBlock .text-content h1 { font-size: 18px; }
     .post-block-preview-TextBlock .text-content h2 { font-size: 16px; }
     .post-block-preview-TextBlock .text-content h3 { font-size: 15px; }
-    
+
     .post-block-preview-HeaderBlock h1 { font-size: 20px; }
     .post-block-preview-HeaderBlock h2 { font-size: 18px; }
     .post-block-preview-HeaderBlock h3 { font-size: 16px; }
-    
+
     .gallery-preview {
         grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
         gap: 6px;

@@ -33,7 +33,7 @@ class MenuIconManager {
     openIconSelector() {
         const modal = document.getElementById('iconSelectorModal');
         if (!modal) return;
-        
+
         modal.style.display = 'flex';
 
         const contentContainer = document.getElementById('iconSelectorTabsContent');
@@ -47,7 +47,7 @@ class MenuIconManager {
         }
         const tabsContainer = document.getElementById('iconSelectorTabs');
         if (tabsContainer) tabsContainer.innerHTML = '';
-        
+
         let overlay = document.getElementById('iconSelectorOverlay');
         if (!overlay) {
             overlay = document.createElement('div');
@@ -58,15 +58,15 @@ class MenuIconManager {
         } else {
             overlay.style.display = 'block';
         }
-        
+
         document.body.style.overflow = 'hidden';
-        
+
         if (!this.iconsCache) {
             this.loadIcons().then(() => this.populateIconSelector());
         } else {
             this.populateIconSelector();
         }
-        
+
         setTimeout(() => {
             const input = document.getElementById('iconSearchModal');
             if (input) input.focus();
@@ -77,14 +77,14 @@ class MenuIconManager {
     closeIconSelector() {
         const modal = document.getElementById('iconSelectorModal');
         const overlay = document.getElementById('iconSelectorOverlay');
-        
+
         if (modal) modal.style.display = 'none';
         if (overlay) overlay.style.display = 'none';
         document.body.style.overflow = '';
-        
+
         const searchInput = document.getElementById('iconSearchModal');
         if (searchInput) searchInput.value = '';
-        
+
         const noResultsMsg = document.getElementById('noResultsMsg');
         if (noResultsMsg) noResultsMsg.remove();
     }
@@ -108,7 +108,7 @@ class MenuIconManager {
                 const tab = document.createElement('li');
                 tab.className = 'nav-item';
                 tab.role = 'presentation';
-                
+
                 const tabBtn = document.createElement('button');
                 tabBtn.className = `nav-link ${isFirst ? 'active' : ''}`;
                 tabBtn.setAttribute('data-bs-toggle', 'tab');
@@ -123,10 +123,10 @@ class MenuIconManager {
                 pane.className = `tab-pane fade ${isFirst ? 'show active' : ''}`;
                 pane.id = contentId;
                 pane.role = 'tabpanel';
-                
+
                 const grid = document.createElement('div');
                 grid.className = 'row g-2';
-                
+
                 setData.icons.forEach(icon => {
                     const cleanId = icon.id.split('/').pop();
                     const card = document.createElement('div');
@@ -147,13 +147,13 @@ class MenuIconManager {
                     `;
                     grid.appendChild(card);
                 });
-                
+
                 pane.appendChild(grid);
                 contentContainer.appendChild(pane);
                 isFirst = false;
             }
         }
-        
+
         const searchInput = document.getElementById('iconSearchModal');
         if (searchInput) {
             const newHandler = (e) => this.filterIconsInModal(e.target.value);
@@ -169,11 +169,11 @@ class MenuIconManager {
             const cardBody = c.querySelector('.card');
             if (cardBody) cardBody.classList.remove('border-primary', 'shadow');
         });
-        
+
         card.classList.add('selected');
         const cardBody = card.querySelector('.card');
         if (cardBody) cardBody.classList.add('border-primary', 'shadow');
-        
+
         this.selectedIcon = {
             set: card.getAttribute('data-set-name'),
             id: card.getAttribute('data-clean-icon-id'),
@@ -190,7 +190,7 @@ class MenuIconManager {
     filterIconsInModal(query) {
         const searchTerm = query.toLowerCase().trim();
         let visible = 0;
-        
+
         document.querySelectorAll('.icon-selector-card').forEach(card => {
             const id = (card.getAttribute('data-clean-icon-id') || '').toLowerCase();
             const set = (card.getAttribute('data-set-name') || '').toLowerCase();
@@ -198,14 +198,14 @@ class MenuIconManager {
             card.style.display = matches ? '' : 'none';
             if (matches) visible++;
         });
-        
+
         let msg = document.getElementById('noResultsMsg');
         if (visible === 0 && searchTerm !== '') {
             if (!msg) {
                 msg = document.createElement('div');
                 msg.id = 'noResultsMsg';
                 msg.className = 'alert alert-warning text-center mt-3';
-                msg.innerHTML = `<i class="bi bi-search me-2"></i>${window.lang === 'ru' ? 'Ничего не найдено' : 'No results found'}`;
+                msg.innerHTML = `${bloggyIcon('search', '1em', 'currentColor', 'me-2')}${window.lang === 'ru' ? 'Ничего не найдено' : 'No results found'}`;
                 const activePane = document.querySelector('.tab-pane.active');
                 if (activePane) activePane.appendChild(msg);
             }
@@ -228,22 +228,22 @@ class MenuIconManager {
         const setInput = document.getElementById('item-icon-set');
         if (idInput) idInput.value = iconData.id;
         if (setInput) setInput.value = iconData.set;
-        
+
         this.selectedIcon = iconData;
         this.updateIconPreview();
-        
+
         const previewContainer = document.getElementById('icon-preview');
         if (previewContainer) previewContainer.style.display = 'block';
     }
 
     updateIconPreview() {
         if (!this.selectedIcon) return;
-        
+
         const size = document.getElementById('item-icon-size')?.value || 48;
         const color = document.getElementById('item-icon-color')?.value || '#000000';
         const preview = document.getElementById('selected-icon-preview');
         const nameSpan = document.getElementById('icon-name');
-        
+
         if (preview) {
             preview.innerHTML = window.bloggyIcon(this.selectedIcon.set, this.selectedIcon.id, `${size} ${size}`, color);
         }
@@ -252,28 +252,28 @@ class MenuIconManager {
 
     clearSelectedIcon() {
         this.selectedIcon = null;
-        
+
         const idInput = document.getElementById('item-icon-id');
         const setInput = document.getElementById('item-icon-set');
         if (idInput) idInput.value = '';
         if (setInput) setInput.value = 'bs';
-        
+
         const preview = document.getElementById('icon-preview');
         if (preview) preview.style.display = 'none';
-        
+
         const previewInner = document.getElementById('selected-icon-preview');
         if (previewInner) previewInner.innerHTML = '';
-        
+
         const nameSpan = document.getElementById('icon-name');
         if (nameSpan) nameSpan.textContent = '';
-        
+
         const sizeInput = document.getElementById('item-icon-size');
         if (sizeInput) sizeInput.value = 20;
     }
 
     setIconData(iconData) {
         if (!iconData?.id) return;
-        
+
         const cleanId = iconData.id.split('/').pop();
         this.setSelectedIcon({
             set: iconData.set || 'bs',
@@ -309,7 +309,7 @@ let menuIconManagerInstance = null;
 
 document.addEventListener('DOMContentLoaded', () => {
     menuIconManagerInstance = new MenuIconManager();
-    
+
     window.menuIconManager = {
         openIconSelector: () => menuIconManagerInstance?.openIconSelector(),
         closeIconSelector: () => menuIconManagerInstance?.closeIconSelector(),

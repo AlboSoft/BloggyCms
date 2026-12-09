@@ -86,7 +86,7 @@
     max-width: 420px;
 }
 
-.pbm-search > .bi-search {
+.pbm-search > .icon-search {
     position: absolute;
     left: 12px;
     color: var(--pbm-muted);
@@ -369,6 +369,7 @@
 .pbm-card-foot {
     margin-top: auto;
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
@@ -378,7 +379,8 @@
 
 .pbm-switches {
     display: flex;
-    gap: 12px;
+    flex-wrap: wrap;
+    gap: 8px 12px;
 }
 
 .pbm-switch {

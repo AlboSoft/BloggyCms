@@ -2,22 +2,14 @@
 
 namespace postblocks\actions;
 
-/**
-* Действие загрузки файлов для постблока
-* @package postblocks\actions
-*/
 class AdminUploadBlockFiles extends PostBlockAction {
-    
-    /**
-    * Метод выполнения загрузки файлов для блока
-    * @return void
-    */
+
     public function execute() {
-        
+
         try {
             $blockId = $_POST['block_id'] ?? '';
             $blockType = $_POST['block_type'] ?? '';
-            
+
             if (empty($blockType)) {
                 throw new \Exception(LANG_ACTION_POSTBLOCKS_ADMINUPLOADBLOCKFILES_TYPE_NOT_SPECIFIED);
             }
@@ -26,26 +18,26 @@ class AdminUploadBlockFiles extends PostBlockAction {
             $settingsJson = $_POST['settings_json'] ?? '{}';
             $content = json_decode($contentJson, true) ?: [];
             $settings = json_decode($settingsJson, true) ?: [];
-            
+
             if (isset($_POST['preset_id']) && !isset($settings['preset_id'])) {
                 $settings['preset_id'] = $_POST['preset_id'];
             }
             if (isset($_POST['preset_name']) && !isset($settings['preset_name'])) {
                 $settings['preset_name'] = $_POST['preset_name'];
             }
-            
+
             $postBlock = $this->postBlockManager->getPostBlock($blockType);
-            
+
             if (!$postBlock || !$postBlock['class']) {
                 throw new \Exception(LANG_ACTION_POSTBLOCKS_ADMINUPLOADBLOCKFILES_BLOCK_NOT_FOUND . $blockType);
             }
 
             $blockInstance = $postBlock['class'];
-            
+
             if (method_exists($blockInstance, 'prepareContent')) {
                 $content = $blockInstance->prepareContent($content);
             }
-            
+
             if (method_exists($blockInstance, 'prepareSettings')) {
                 $settings = $blockInstance->prepareSettings($settings);
             }
@@ -75,14 +67,6 @@ class AdminUploadBlockFiles extends PostBlockAction {
         }
     }
 
-    /**
-    * Обрабатывает поля формы из POST-запроса
-    * Извлекает данные в формате content[ключ] и settings[ключ]
-    * Поддерживает массивы (например, content[items][])
-    * @param array &$content Ссылка на массив контента для заполнения
-    * @param array &$settings Ссылка на массив настроек для заполнения
-    * @return void
-    */
     private function processPostFields(&$content, &$settings) {
         foreach ($_POST as $key => $value) {
             if (strpos($key, 'content[') === 0) {
@@ -95,17 +79,11 @@ class AdminUploadBlockFiles extends PostBlockAction {
         }
     }
 
-    /**
-    * Объединяет данные пресета с настройками блока
-    * @param array $settings Текущие настройки
-    * @param array $content Текущий контент
-    * @return array Обновленные настройки
-    */
     private function mergePresetData($settings, $content) {
         if (!empty($settings['preset_id'])) {
             $presetModel = new \PostBlockModel($this->db);
             $preset = $presetModel->getPreset($settings['preset_id']);
-            
+
             if ($preset && !empty($preset['preset_template'])) {
                 $settings['applied_preset'] = [
                     'id' => $preset['id'],
@@ -114,17 +92,10 @@ class AdminUploadBlockFiles extends PostBlockAction {
                 ];
             }
         }
-        
+
         return $settings;
     }
 
-    /**
-    * Обрабатывает одно поле контента
-    * @param string $key Ключ поля (например, "content[text]" или "content[items][]")
-    * @param mixed $value Значение поля
-    * @param array &$content Ссылка на массив контента
-    * @return void
-    */
     private function processContentField($key, $value, &$content) {
         $contentKey = str_replace(['content[', ']'], '', $key);
 
@@ -143,28 +114,16 @@ class AdminUploadBlockFiles extends PostBlockAction {
         }
     }
 
-    /**
-    * Обрабатывает одно поле настроек
-    * @param string $key Ключ поля (например, "settings[align]")
-    * @param mixed $value Значение поля
-    * @param array &$settings Ссылка на массив настроек
-    * @return void
-    */
     private function processSettingsField($key, $value, &$settings) {
         $settingsKey = str_replace(['settings[', ']'], '', $key);
         $settings[$settingsKey] = $value;
     }
 
-    /**
-    * Отправляет JSON-ответ и завершает выполнение
-    * @param array $data Данные для JSON-ответа
-    * @return void
-    */
-    protected function jsonResponse($data) { 
+    protected function jsonResponse($data) {
         if (ob_get_level()) {
             ob_clean();
         }
-        
+
         header('Content-Type: application/json');
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
         exit;

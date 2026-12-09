@@ -1,6 +1,6 @@
 <?php
 class DefaultFooterBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_DEFAULTFOOTER_NAME;
     }
@@ -26,7 +26,7 @@ class DefaultFooterBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-layout-split';
+        return 'layout-split';
     }
 
     public $categories = [];
@@ -36,10 +36,10 @@ class DefaultFooterBlock extends BaseHtmlBlock {
     public function getSettingsForm($currentSettings = []): string {
         $allMenus = MenuRenderer::getAllMenusForSelect();
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets = [
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_BRANDING, [
-                'icon' => 'bi bi-brush',
+                'icon' => 'brush',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::blockImage('logo_path', [
@@ -69,9 +69,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_NAVIGATION, [
-                'icon' => 'bi bi-menu-button-wide',
+                'icon' => 'menu-button-wide',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::select('footer_menu_1', [
@@ -100,9 +100,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_WIDGETS, [
-                'icon' => 'bi bi-grid-3x3-gap',
+                'icon' => 'grid-3x3-gap',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::checkbox('show_recent_posts', [
@@ -147,9 +147,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_CATEGORIES, [
-                'icon' => 'bi bi-folder',
+                'icon' => 'folder',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::checkbox('show_categories', [
@@ -192,9 +192,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ])
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_CONTACTS, [
-                'icon' => 'bi bi-telephone',
+                'icon' => 'telephone',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::checkbox('show_contacts', [
@@ -232,9 +232,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_SOCIAL, [
-                'icon' => 'bi bi-share',
+                'icon' => 'share',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::repeater('social_links', [
@@ -274,9 +274,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_BOTTOM, [
-                'icon' => 'bi bi-file-text',
+                'icon' => 'file-text',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::string('copyright_text', [
@@ -320,9 +320,9 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTFOOTER_FIELDSET_APPEARANCE, [
-                'icon' => 'bi bi-palette',
+                'icon' => 'palette',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::color('background_color', [
@@ -368,7 +368,7 @@ class DefaultFooterBlock extends BaseHtmlBlock {
                 ]
             ]),
         ];
-        
+
         ob_start();
         ?>
         <div class="row g-4">
@@ -391,7 +391,6 @@ class DefaultFooterBlock extends BaseHtmlBlock {
         if (!is_array($settings)) {
             return [];
         }
-        
 
         $uploadResult = BlockImageHelper::handleUpload('logo_path', $this->getSystemName(), $settings['logo_path'] ?? '');
         if ($uploadResult['success']) {
@@ -399,7 +398,7 @@ class DefaultFooterBlock extends BaseHtmlBlock {
         }
         $settings['logo_path'] = BlockImageHelper::handleDelete('logo_path', $settings['logo_path'] ?? '');
         unset($settings['logo_path_file'], $settings['remove_logo_path']);
-        
+
         $settings['logo_alt'] = trim($settings['logo_alt'] ?? LANG_HTMLBLOCK_DEFAULTFOOTER_DEFAULT_LOGO_ALT);
         $settings['site_name'] = trim($settings['site_name'] ?? SettingsHelper::get('general', 'site_name', 'BloggyCMS'));
         $settings['site_description'] = trim($settings['site_description'] ?? '');
@@ -427,20 +426,20 @@ class DefaultFooterBlock extends BaseHtmlBlock {
         if (!is_array($settings['social_links'])) {
             $settings['social_links'] = [];
         }
-        
+
         $settings['copyright_text'] = $settings['copyright_text'] ?? '© ' . date('Y') . ' ' . SettingsHelper::get('general', 'site_name', 'BloggyCMS');
         $settings['footer_links'] = $settings['footer_links'] ?? [];
         if (!is_array($settings['footer_links'])) {
             $settings['footer_links'] = [];
         }
-        
+
         $settings['background_color'] = $settings['background_color'] ?? '#111827';
         $settings['text_color'] = $settings['text_color'] ?? '#9ca3af';
         $settings['accent_color'] = $settings['accent_color'] ?? '#2563eb';
         $settings['heading_color'] = $settings['heading_color'] ?? '#f9fafb';
         $settings['padding_top'] = (int)($settings['padding_top'] ?? 80);
         $settings['padding_bottom'] = (int)($settings['padding_bottom'] ?? 40);
-        
+
         return $settings;
     }
 

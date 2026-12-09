@@ -4,7 +4,7 @@
             <?php echo bloggy_icon('bs', 'search', '24', '#000', 'me-2'); ?>
             <?php echo LANG_TEMPLATE_SEARCH_ADMININDEX_TITLE; ?>
         </h4>
-        <a href="<?php echo ADMIN_URL; ?>/search-history/clear" 
+        <a href="<?php echo ADMIN_URL; ?>/search-history/clear"
            class="btn btn-danger"
            onclick="return confirm('<?php echo LANG_TEMPLATE_SEARCH_ADMININDEX_CLEAR_CONFIRM; ?>')">
             <?php echo bloggy_icon('bs', 'trash', '16', '#fff', 'me-2'); ?>
@@ -38,7 +38,7 @@
                             <?php foreach ($queries as $query) { ?>
                                 <tr>
                                     <td>
-                                        <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query['query']); ?>" 
+                                        <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query['query']); ?>"
                                            class="text-decoration-none"
                                            target="_blank">
                                             <?php echo bloggy_icon('bs', 'search', '14', '#6C6C6C', 'me-2'); ?>
@@ -81,14 +81,14 @@
                                     </a>
                                 </li>
                             <?php } ?>
-                            
+
                             <?php
                             $start = max(1, $current_page - 2);
                             $end = min($pages, $start + 4);
                             if ($end - $start < 4) {
                                 $start = max(1, $end - 4);
                             }
-                            
+
                             for ($i = $start; $i <= $end; $i++) {
                                 $isActive = $i == $current_page;
                             ?>
@@ -98,7 +98,7 @@
                                     </a>
                                 </li>
                             <?php } ?>
-                            
+
                             <?php if ($current_page < $pages) { ?>
                                 <li class="page-item">
                                     <a class="page-link" href="<?php echo ADMIN_URL; ?>/search-history?page=<?php echo $current_page + 1; ?>">

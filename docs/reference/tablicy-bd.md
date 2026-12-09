@@ -1,6 +1,6 @@
 # 🗃️ Таблицы базы данных
 
-Схема базы BloggyCMS: **39 таблиц**. Префикс по умолчанию — `bloggy_` (задаётся при установке, в этом документе опущен).
+Схема базы BloggyCMS: **42 таблицы**. Префикс по умолчанию — `bloggy_` (задаётся при установке, в этом документе опущен).
 
 Все таблицы — `InnoDB`, `utf8mb4_unicode_ci`.
 
@@ -10,6 +10,50 @@
 
 | # | Таблица | Назначение |
 |---|---|---|
+| 1 | `posts` | Посты |
+| 2 | `pages` | Страницы |
+| 3 | `categories` | Категории |
+| 4 | `tags` | Теги |
+| 5 | `post_tags` | Связь постов и тегов |
+| 6 | `comments` | Комментарии |
+| 7 | `users` | Пользователи |
+| 8 | `user_groups` | Группы пользователей |
+| 9 | `users_groups` | Пользователи в группах |
+| 10 | `group_permissions` | Права групп |
+| 11 | `user_activity` | Активность пользователей |
+| 12 | `user_sessions_online` | Онлайн-сессии |
+| 13 | `user_login_days` | Уникальные дни входов (для достижений) |
+| 14 | `login_attempts` | Попытки входа и блокировки |
+| 15 | `password_resets` | Токены восстановления пароля |
+| 16 | `user_bans` | Блокировки пользователей: причина, срок, кто и когда снял |
+| 17 | `bookmarks` | Закладки |
+| 18 | `post_likes` | Лайки постов |
+| 19 | `post_reactions` | Реакции на посты (по одной на посетителя и пост) |
+| 20 | `post_blocks` | Блоки постов |
+| 21 | `page_blocks` | Блоки страниц |
+| 22 | `block_types` | Типы блоков |
+| 23 | `post_block_settings` | Настройки пост-блоков |
+| 24 | `post_block_presets` | Пресеты пост-блоков |
+| 25 | `html_blocks` | HTML-блоки |
+| 26 | `html_block_types` | Типы HTML-блоков |
+| 27 | `menus` | Меню |
+| 28 | `fields` | Пользовательские поля |
+| 29 | `field_values` | Значения пользовательских полей |
+| 30 | `fragments` | Фрагменты |
+| 31 | `fragments_fields` | Поля фрагментов |
+| 32 | `fragment_entries` | Записи фрагментов |
+| 33 | `user_achievements` | Достижения |
+| 34 | `user_achievements_data` | Прогресс и выдача достижений |
+| 35 | `achievement_conditions` | Условия автоматических достижений |
+| 36 | `achievement_assignment_history` | История ручной выдачи |
+| 37 | `notifications` | Уведомления |
+| 38 | `settings` | Настройки (JSON по группам) |
+| 39 | `search_queries` | Поисковые запросы |
+| 40 | `debug_logs` | Журнал отладки |
+| 41 | `queue_tasks` | Очередь задач (IndexNow и др.) |
+| 42 | `installed_addons` | Установленные пакеты |
+
+---|---|---|
 | 1 | `posts` | Посты |
 | 2 | `pages` | Страницы |
 | 3 | `categories` | Категории |
@@ -64,7 +108,9 @@
 | `slug` | varchar | Адрес |
 | `category_id` | int | Категория |
 | `user_id` | int | Автор |
-| `status` | enum | `draft` / `published` |
+| `status` | enum | `draft` / `pending` / `published` / `rejected` |
+| `moderation_reason` | text | Причина отклонения (видит автор) |
+| `moderated_by`, `moderated_at` | int / timestamp | Кто и когда принял решение по посту |
 | `allow_comments` | tinyint | Разрешить комментарии |
 | `featured_image` | varchar(255) | Обложка |
 | `show_cover_in_list`, `show_cover_in_post` | tinyint | Где показывать обложку |
@@ -81,7 +127,7 @@
 
 ### `categories`
 
-`id`, `name`, `slug`, `description`, `meta_title`, `meta_description`, `canonical_url`, `noindex`, `image`, `password_protected`, `password`, `sort_order`, `created_at`, `updated_at`.
+`id`, `name`, `slug`, `description`, `meta_title`, `meta_description`, `canonical_url`, `noindex`, `image`, `password_protected`, `password`, `sort_order`, `user_posts_mode` (`all` / `groups` / `none` — кому разрешено публиковать посты с сайта), `allowed_groups` (JSON-список ID групп при `groups`), `created_at`, `updated_at`.
 
 ### `tags`
 
@@ -100,6 +146,8 @@
 | `is_admin` | Доступ в админку |
 | `status` | `active` / `banned` |
 | `last_login`, `last_activity`, `last_admin_ip` | Активность |
+| `profile_hide_members`, `profile_hide_guests` | Приватность профиля: скрыть от участников / от гостей |
+| `cover_image`, `cover_x`, `cover_y`, `cover_zoom` | Обложка профиля и её кадрирование |
 | `created_at` | Регистрация |
 
 ### `settings`
@@ -126,7 +174,7 @@ $general = SettingsHelper::get('general');   // уже декодированн�
 |---|---|
 | `post_blocks` | `post_id`, `type`, `content`, `settings`, `order` |
 | `page_blocks` | `page_id`, `type`, `content`, `settings`, `order` |
-| `block_types` | `system_name`, `name`, `category`, `icon`, `is_active`, `config` |
+| `block_types` | `system_name`, `name`, `category`, `icon` (имя иконки без префикса `bi-`), `is_active`, `config` |
 | `post_block_settings` | `system_name`, `enable_in_posts`, `enable_in_pages`, `template` |
 | `post_block_presets` | `block_system_name`, `preset_name`, `preset_template` |
 | `html_blocks` | `name`, `slug`, `content`, `type_id`, `settings`, `css_files`, `js_files`, `inline_css`, `inline_js`, `template` |
@@ -151,6 +199,38 @@ $general = SettingsHelper::get('general');   // уже декодированн�
 | `user_sessions_online` | `session_id`, `user_id`, `last_activity` |
 | `login_attempts` | `ip_address`, `attempts`, `last_attempt`, `blocked_until` |
 | `password_resets` | Токены сброса пароля |
+| `user_login_days` | `user_id`, `login_date` — уникальные дни входов, нужны достижению `login_days` |
+| `user_bans` | `user_id`, `reason`, `banned_by`, `created_at`, `expires_at`, `lifted_at`, `lifted_by`, `allow_login` |
+
+Правила по банам:
+
+- активный бан — тот, у которого `lifted_at IS NULL` и (`expires_at IS NULL` или `expires_at > NOW()`);
+- `allow_login = 1` — «мягкий» бан: вход разрешён, но комментарии, лайки, реакции, закладки, правка профиля и создание постов закрыты;
+- при новой блокировке прошлые активные записи закрываются (`lifted_at`), поэтому активный бан у пользователя всегда один;
+- быстрый признак «забанен» дублируется в `users.status = 'banned'`.
+
+### `post_reactions`
+
+| Колонка | Что это |
+|---|---|
+| `post_id` | Пост |
+| `user_id` | Пользователь (`NULL` для гостя) |
+| `actor_key` | Кто поставил: `u:<id>` для участника, `g:<sha1(сессия\|IP)>` для гостя |
+| `reaction` | Ключ реакции из настроек (`like`, `fire`, `heart`, …) |
+| `created_at` | Когда |
+
+Уникальный ключ `(post_id, actor_key)` — один посетитель оставляет ровно одну реакцию на пост; повторное нажатие её снимает или меняет. Набор реакций и разрешение гостям задаются в настройках `controller_posts` (`enable_reactions`, `reactions_allow_guests`, `reactions_custom_set`, `reactions_list`).
+
+```sql
+-- Сводка реакций по посту
+SELECT reaction, COUNT(*) AS cnt FROM bloggy_post_reactions
+WHERE post_id = 12 GROUP BY reaction ORDER BY cnt DESC;
+
+-- Кто чем реагировал (только участники)
+SELECT u.username, r.reaction, r.created_at
+FROM bloggy_post_reactions r JOIN bloggy_users u ON u.id = r.user_id
+WHERE r.post_id = 12;
+```
 
 ### Достижения
 

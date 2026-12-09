@@ -1,7 +1,7 @@
 <div class="container-fluid p-0">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">
-            <?php echo bloggy_icon('bs', 'ui-sortable', '24', '#000', 'me-2'); ?>
+            <?php echo bloggy_icon('bs', 'grip-vertical', '24', '#000', 'me-2'); ?>
             <?php echo sprintf(LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_TITLE, html($fragment['name'])); ?>
         </h4>
         <div class="d-flex gap-2">
@@ -15,12 +15,12 @@
             </a>
         </div>
     </div>
-    
+
     <?php if (empty($fields)) { ?>
         <div class="card border-0 shadow-sm">
             <div class="card-body text-center py-5">
                 <div class="mb-3">
-                    <?php echo bloggy_icon('bs', 'ui-sortable', '48', '#6C6C6C'); ?>
+                    <?php echo bloggy_icon('bs', 'grip-vertical', '48', '#6C6C6C'); ?>
                 </div>
                 <h5 class="text-muted mb-2"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_NO_FIELDS_TITLE; ?></h5>
                 <p class="text-muted mb-3"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_NO_FIELDS_TEXT; ?></p>
@@ -37,7 +37,7 @@
                     <?php echo bloggy_icon('bs', 'info-circle', '16', '#5AAFC9', 'me-2'); ?>
                     <strong><?php echo LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_HINT_TITLE; ?></strong> <?php echo LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_HINT_TEXT; ?> <?php echo bloggy_icon('bs', 'grip-vertical', '16', '#2c2c2c'); ?> <?php echo LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_HINT_SUFFIX; ?>
                 </div>
-                
+
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
@@ -96,7 +96,7 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <?php if (!empty($fieldsForDisplay)) { ?>
                     <div class="mt-4">
                         <h6 class="mb-3"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELDS_LIST_DISPLAY_FIELDS_TITLE; ?></h6>
@@ -110,7 +110,7 @@
                         </div>
                     </div>
                 <?php } ?>
-                
+
                 <?php if ($total > $perPage) { ?>
                 <div class="mt-4">
                     <?php echo \PaginationHelper::simple($current_page, $pages, ADMIN_URL . '/fragments/fields/' . $fragment['id'] . '?page='); ?>
@@ -137,7 +137,7 @@
                                 order: index
                             });
                         });
-                        
+
                         fetch('<?php echo ADMIN_URL; ?>/fragments/field/reorder', {
                             method: 'POST',
                             headers: {

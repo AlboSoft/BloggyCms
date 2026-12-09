@@ -227,11 +227,11 @@
     .latest-posts .posts-grid.cols-3 {
         grid-template-columns: 1fr;
     }
-    
+
     .latest-posts .header {
         text-align: center;
     }
-    
+
     .latest-posts .header-description {
         margin-left: auto;
         margin-right: auto;

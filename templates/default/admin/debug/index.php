@@ -12,7 +12,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/debug.css');
         <div class="d-flex gap-2">
             <div class="debug-toggle-switch">
                 <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="debugModeToggle" 
+                    <input class="form-check-input" type="checkbox" id="debugModeToggle"
                            <?php echo $debug_enabled ? 'checked' : ''; ?>>
                     <label class="form-check-label" for="debugModeToggle">
                         <?php echo bloggy_icon('bs', $debug_enabled ? 'eye' : 'eye-slash', '16', '#000', 'me-1'); ?>

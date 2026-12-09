@@ -5,7 +5,7 @@ class ConditionalFields {
         this.dependentGroups = new Map();
         this.init();
     }
-    
+
     init() {
         if (!this.form) return;
         this.findConditionalFields();
@@ -14,13 +14,13 @@ class ConditionalFields {
         this.evaluateAllConditions();
         this.addStyles();
     }
-    
+
     findConditionalFields() {
         this.conditionalFields = Array.from(
             document.querySelectorAll('[data-conditional="true"]')
         );
     }
-    
+
     findDependentGroups() {
         const groups = document.querySelectorAll('.dependent-group-container');
         groups.forEach(group => {
@@ -30,41 +30,54 @@ class ConditionalFields {
             }
         });
     }
-    
+
     bindEvents() {
         this.form.addEventListener('change', () => {
             this.evaluateAllConditions();
         });
-        
+
         this.form.addEventListener('input', (e) => {
             if (e.target.type === 'text' || e.target.type === 'textarea' || e.target.type === 'number') {
                 this.evaluateAllConditions();
             }
         });
     }
-    
+
     evaluateAllConditions() {
-        const formData = this.getFormData();
-        
-        this.conditionalFields.forEach(field => {
-            const condition = field.dataset.condition;
-            const isVisible = this.evaluateCondition(condition, formData);
-            this.toggleField(field, isVisible);
-        });
-        
-        this.checkGroupsVisibility();
+
+        let previousState = null;
+
+        for (let pass = 0; pass < 5; pass++) {
+            const formData = this.getFormData();
+
+            this.conditionalFields.forEach(field => {
+                const condition = field.dataset.condition;
+                const isVisible = this.evaluateCondition(condition, formData);
+                this.toggleField(field, isVisible);
+            });
+
+            this.checkGroupsVisibility();
+
+            const currentState = this.conditionalFields
+                .map(field => (field.classList.contains('d-none') ? '0' : '1'))
+                .join('');
+
+            if (currentState === previousState) break;
+
+            previousState = currentState;
+        }
     }
-    
+
     checkGroupsVisibility() {
         this.dependentGroups.forEach((fields, group) => {
             let hasVisibleFields = false;
-            
+
             fields.forEach(field => {
                 if (!field.classList.contains('d-none') && !field.classList.contains('field-hidden')) {
                     hasVisibleFields = true;
                 }
             });
-            
+
             if (hasVisibleFields) {
                 group.classList.remove('d-none');
                 group.classList.remove('group-hidden');
@@ -74,11 +87,11 @@ class ConditionalFields {
             }
         });
     }
-    
+
     getFormData() {
         const formData = new FormData(this.form);
         const data = {};
-        
+
         for (let [key, value] of formData.entries()) {
             if (key.startsWith('settings[')) {
                 const match = key.match(/settings\[([^\]]+)\]/);
@@ -89,7 +102,7 @@ class ConditionalFields {
                 data[key] = this.normalizeValue(value);
             }
         }
-        
+
         const checkboxes = this.form.querySelectorAll('input[type="checkbox"]');
         checkboxes.forEach(checkbox => {
             const name = this.getFieldName(checkbox);
@@ -97,10 +110,10 @@ class ConditionalFields {
                 data[name] = false;
             }
         });
-        
+
         return data;
     }
-    
+
     getFieldName(input) {
         let name = input.name;
         if (name.startsWith('settings[')) {
@@ -109,7 +122,7 @@ class ConditionalFields {
         }
         return name;
     }
-    
+
     normalizeValue(value) {
         if (value === 'true') return true;
         if (value === 'false') return false;
@@ -117,7 +130,7 @@ class ConditionalFields {
         if (!isNaN(value) && value !== '') return parseFloat(value);
         return value;
     }
-    
+
     evaluateCondition(condition, formData) {
         const equalityMatch = condition.match(/^field:(\w+)\s*([!=<>]+)\s*(.+)$/);
         if (equalityMatch) {
@@ -125,14 +138,14 @@ class ConditionalFields {
             const actualValue = formData[fieldName];
             return this.compareValues(actualValue, operator, expectedValue);
         }
-        
+
         const truthyMatch = condition.match(/^field:(\w+)$/);
         if (truthyMatch) {
             const [, fieldName] = truthyMatch;
             const actualValue = formData[fieldName];
             return !!actualValue;
         }
-        
+
         const inMatch = condition.match(/^field:(\w+)\s+in\s+(.+)$/);
         if (inMatch) {
             const [, fieldName, valuesString] = inMatch;
@@ -140,14 +153,14 @@ class ConditionalFields {
             const actualValue = formData[fieldName];
             return expectedValues.includes(actualValue);
         }
-        
+
         return true;
     }
-    
+
     compareValues(actual, operator, expected) {
         const normalizedExpected = this.normalizeValue(expected);
         const normalizedActual = this.normalizeValue(actual);
-        
+
         switch (operator) {
             case '=':
             case '==':
@@ -166,13 +179,13 @@ class ConditionalFields {
                 return false;
         }
     }
-    
+
     toggleField(field, isVisible) {
         if (isVisible) {
             field.classList.remove('d-none');
             field.classList.remove('field-hidden');
             field.classList.add('field-conditional-visible');
-            
+
             const inputs = field.querySelectorAll('input, select, textarea');
             inputs.forEach(input => {
                 input.disabled = false;
@@ -182,7 +195,7 @@ class ConditionalFields {
             field.classList.add('d-none');
             field.classList.add('field-hidden');
             field.classList.remove('field-conditional-visible');
-            
+
             const inputs = field.querySelectorAll('input, select, textarea');
             inputs.forEach(input => {
                 input.disabled = true;
@@ -190,10 +203,10 @@ class ConditionalFields {
             });
         }
     }
-    
+
     addStyles() {
         if (document.getElementById('conditional-fields-styles')) return;
-        
+
         const style = document.createElement('style');
         style.id = 'conditional-fields-styles';
         style.textContent = `
@@ -226,7 +239,7 @@ class ConditionalFields {
                 animation: fadeIn 0.2s ease-out;
             }
         `;
-        
+
         document.head.appendChild(style);
     }
 }

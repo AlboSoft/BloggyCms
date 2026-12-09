@@ -1,11 +1,8 @@
 <?php
 namespace seo\actions;
 
-/**
-* Действие сохранения настроек Schema.org
-*/
 class AdminSchema extends SeoAction {
-    
+
     public function execute() {
 
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -34,13 +31,13 @@ class AdminSchema extends SeoAction {
                 }
 
                 $this->seoModel->saveSchemaSettings($schemaSettings);
-                
+
                 if (class_exists('\SettingsHelper')) {
                     \SettingsHelper::clearCache('seo_schema');
                 }
-                
+
                 \Notification::success(LANG_ACTION_SEO_ADMINSCHEMA_SUCCESS);
-                
+
             } catch (\Exception $e) {
                 \Notification::error(sprintf(LANG_ACTION_SEO_ADMINSCHEMA_ERROR, $e->getMessage()));
             }

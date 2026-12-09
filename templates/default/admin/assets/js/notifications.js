@@ -313,7 +313,7 @@ class AdminNotificationsSystem {
         if (!this.notificationBell || this.isInitialized) return;
 
         this.isInitialized = true;
-        
+
         this.loadUnreadCount();
         this.loadDropdownNotifications();
         this.updateInterval = setInterval(() => {
@@ -326,7 +326,7 @@ class AdminNotificationsSystem {
         try {
             const response = await fetch(`${this.baseUrl}/notifications/get-unread-count`);
             const data = await response.json();
-            
+
             if (data.success) {
                 this.updateBadge(data.count);
             } else {}
@@ -339,7 +339,7 @@ class AdminNotificationsSystem {
         try {
             const response = await fetch(`${this.baseUrl}/notifications/get-list?limit=5&unread_only=true`);
             const data = await response.json();
-            
+
             if (data.success) {
                 this.renderDropdownNotifications(data.notifications);
             } else {
@@ -352,10 +352,10 @@ class AdminNotificationsSystem {
 
     showDropdownError() {
         if (!this.dropdownContent) return;
-        
+
         this.dropdownContent.innerHTML = `
             <div class="text-center py-3">
-                <i class="bi bi-exclamation-triangle text-warning" style="font-size: 32px;"></i>
+                ${bloggyIcon('exclamation-triangle', '32', 'currentColor', 'text-warning')}
                 <p class="text-muted mt-2 mb-0">${lang === 'ru' ? 'Ошибка загрузки уведомлений' : 'Error loading notifications'}</p>
                 <button class="btn btn-sm btn-primary mt-2" onclick="window.notificationSystem.adminNotifications.loadDropdownNotifications()">
                     ${lang === 'ru' ? 'Повторить' : 'Retry'}
@@ -387,11 +387,11 @@ class AdminNotificationsSystem {
                     sizeClass = 'large';
                     displayCount = '99+';
                 }
-                
+
                 badge.textContent = displayCount;
                 badge.style.display = 'flex';
                 badge.className = 'notification-badge ' + sizeClass + ' inside';
-                
+
                 if (numCount > prevCount) {
                     badge.classList.add('pulse');
                     setTimeout(() => badge.classList.remove('pulse'), 2000);
@@ -420,7 +420,7 @@ class AdminNotificationsSystem {
     updatePageTitle(count) {
         const title = document.title;
         const cleanTitle = title.replace(/^\(\d+\)\s*/, '');
-        
+
         if (count > 0) {
             document.title = `(${count}) ${cleanTitle}`;
         } else {
@@ -434,7 +434,7 @@ class AdminNotificationsSystem {
         if (notifications.length === 0) {
             this.dropdownContent.innerHTML = `
                 <div class="text-center py-3">
-                    <i class="bi bi-bell-slash text-muted" style="font-size: 32px;"></i>
+                    ${bloggyIcon('bell-slash', '32', 'currentColor', 'text-muted')}
                     <p class="text-muted mt-2 mb-0">${lang === 'ru' ? 'Нет непрочитанных уведомлений' : 'No unread notifications'}</p>
                 </div>
             `;
@@ -447,7 +447,7 @@ class AdminNotificationsSystem {
             const isComment = notification.type === 'new_comment';
             const commentClass = isComment ? 'notification-comment' : '';
             const icon = isComment ? 'chat-left-text' : (notification.icon || 'bell');
-            
+
             html += `
             <div class="notification-item-dropdown border-bottom pb-2 mb-2 ${isNew} ${commentClass}" 
                 data-id="${notification.id}"
@@ -459,7 +459,7 @@ class AdminNotificationsSystem {
                     <div class="flex-shrink-0">
                         <div class="rounded-circle bg-${notification.color || 'primary'} text-white d-flex align-items-center justify-content-center" 
                             style="width: 32px; height: 32px; font-size: 14px;">
-                            <i class="bi bi-${icon}"></i>
+                            ${bloggyIcon(icon, '1em', 'currentColor')}
                         </div>
                     </div>
                     <div class="flex-grow-1 ms-2" style="font-size: 13px;">
@@ -474,7 +474,7 @@ class AdminNotificationsSystem {
                         </div>
                         ${notification.created_by ? `
                         <small class="text-muted d-block mt-1">
-                            <i class="bi bi-person"></i> ${this.escapeHtml(notification.created_by)}
+                            ${bloggyIcon('person', '1em', 'currentColor')} ${this.escapeHtml(notification.created_by)}
                         </small>
                         ` : ''}
                         
@@ -484,7 +484,7 @@ class AdminNotificationsSystem {
                             class="text-decoration-none text-primary small d-block"
                             onclick="event.stopPropagation();"
                             target="_blank">
-                                <i class="bi bi-file-text"></i> 
+                                ${bloggyIcon('file-text', '1em', 'currentColor')} 
                                 ${this.truncateText(this.escapeHtml(notification.data.post_title), 30)}
                             </a>
                         </div>
@@ -512,15 +512,15 @@ class AdminNotificationsSystem {
     handleNotificationClick(event, id, type) {
         event.preventDefault();
         event.stopPropagation();
-        
+
         this.markAsRead(id);
-        
+
         const dropdown = this.notificationBell.closest('.dropdown');
         const bsDropdown = bootstrap.Dropdown.getInstance(dropdown);
         if (bsDropdown) {
             bsDropdown.hide();
         }
-        
+
         if (type === 'new_comment') {
             window.location.href = `${this.baseUrl}/comments`;
         } else {
@@ -537,9 +537,9 @@ class AdminNotificationsSystem {
                     'X-Requested-With': 'XMLHttpRequest'
                 },
             });
-            
+
             const data = await response.json();
-            
+
             if (data.success && reload) {
                 this.loadDropdownNotifications();
                 this.loadUnreadCount();
@@ -562,9 +562,9 @@ class AdminNotificationsSystem {
                         'X-Requested-With': 'XMLHttpRequest'
                     },
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     this.loadDropdownNotifications();
                     this.loadUnreadCount();
@@ -584,9 +584,9 @@ class AdminNotificationsSystem {
                         'X-Requested-With': 'XMLHttpRequest'
                     },
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.success) {
                     if (window.location.pathname.includes('/notifications')) {
                         window.location.reload();
@@ -620,7 +620,7 @@ class AdminNotificationsSystem {
                 e.preventDefault();
                 this.markAllAsRead();
             }
-            
+
             if (e.target && e.target.id === 'clear-read-btn') {
                 e.preventDefault();
                 this.clearReadNotifications();
@@ -638,7 +638,7 @@ class AdminNotificationsSystem {
 
 document.addEventListener('DOMContentLoaded', () => {
     window.notificationSystem = new NotificationSystem();
-    
+
     if (document.getElementById('notifications-list')) {
         initNotificationsPage();
     }
@@ -659,7 +659,7 @@ function initNotificationsPage() {
             const id = btn.dataset.id;
             await markAsReadPage(id);
         }
-        
+
         if (e.target.classList.contains('delete-btn') || e.target.closest('.delete-btn')) {
             const btn = e.target.classList.contains('delete-btn') ? e.target : e.target.closest('.delete-btn');
             const id = btn.dataset.id;
@@ -671,7 +671,7 @@ function initNotificationsPage() {
 async function loadNotificationsPage() {
     const container = document.getElementById('notifications-list');
     if (!container) return;
-    
+
     container.innerHTML = `
         <div class="text-center py-5">
             <div class="spinner-border text-primary" role="status">
@@ -680,18 +680,18 @@ async function loadNotificationsPage() {
             <p class="text-muted mt-2">${lang === 'ru' ? 'Загрузка уведомлений...' : 'Loading notifications...'}</p>
         </div>
     `;
-    
+
     try {
         const response = await fetch('/admin/notifications/get-list?limit=50');
         const data = await response.json();
-        
+
         if (data.success) {
             renderNotificationsPage(data.notifications);
         }
     } catch (error) {
         container.innerHTML = `
             <div class="text-center py-5">
-                <i class="bi bi-exclamation-triangle text-danger" style="font-size: 48px;"></i>
+                ${bloggyIcon('exclamation-triangle', '48', 'currentColor', 'text-danger')}
                 <p class="text-muted mt-3">${lang === 'ru' ? 'Ошибка загрузки уведомлений' : 'Error loading notifications'}</p>
                 <button class="btn btn-primary" onclick="loadNotificationsPage()">${lang === 'ru' ? 'Повторить' : 'Retry'}</button>
             </div>
@@ -702,30 +702,30 @@ async function loadNotificationsPage() {
 function renderNotificationsPage(notifications) {
     const container = document.getElementById('notifications-list');
     if (!container) return;
-    
+
     if (notifications.length === 0) {
         container.innerHTML = `
             <div class="text-center py-5">
-                <i class="bi bi-bell-slash text-muted" style="font-size: 48px;"></i>
+                ${bloggyIcon('bell-slash', '48', 'currentColor', 'text-muted')}
                 <p class="text-muted mt-3">${lang === 'ru' ? 'У вас пока нет уведомлений' : 'You have no notifications yet'}</p>
             </div>
         `;
         return;
     }
-    
+
     let html = '';
     notifications.forEach(notification => {
         const isReadClass = notification.is_read ? 'opacity-75' : 'notification-unread';
         const badgeColor = notification.is_read ? 'secondary' : 'primary';
         const isComment = notification.type === 'new_comment';
-        
+
         html += `
         <div class="notification-item ${isReadClass} border-bottom pb-3 mb-3" id="notification-${notification.id}">
             <div class="d-flex">
                 <div class="flex-shrink-0">
                     <div class="rounded-circle bg-${notification.color || 'primary'} text-white d-flex align-items-center justify-content-center" 
                         style="width: 40px; height: 40px;">
-                        <i class="bi bi-${notification.icon || 'bell'}"></i>
+                        ${bloggyIcon(notification.icon || 'bell', '1.1em', 'currentColor')}
                     </div>
                 </div>
                 <div class="flex-grow-1 ms-3">
@@ -745,7 +745,7 @@ function renderNotificationsPage(notifications) {
                     
                     ${notification.created_by ? `
                     <small class="text-muted d-block mb-2">
-                        <i class="bi bi-person"></i> ${lang === 'ru' ? 'От:' : 'From:'} ${escapeHtml(notification.created_by)}
+                        ${bloggyIcon('person', '1em', 'currentColor')} ${lang === 'ru' ? 'От:' : 'From:'} ${escapeHtml(notification.created_by)}
                     </small>
                     ` : ''}
                     
@@ -753,7 +753,7 @@ function renderNotificationsPage(notifications) {
                     <div class="card bg-light border mb-2">
                         <div class="card-body py-2">
                             <div class="d-flex align-items-center">
-                                <i class="bi bi-file-text text-primary me-2"></i>
+                                ${bloggyIcon('file-text', '1em', 'currentColor', 'text-primary me-2')}
                                 <div>
                                     <a href="${BASE_URL || ''}/post/${notification.data?.post_slug || ''}" 
                                     class="text-decoration-none text-primary fw-bold"
@@ -792,7 +792,7 @@ function renderNotificationsPage(notifications) {
         </div>
         `;
     });
-    
+
     container.innerHTML = html;
 }
 
@@ -804,9 +804,9 @@ async function markAsReadPage(id) {
                 'X-Requested-With': 'XMLHttpRequest'
             }
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             const notificationEl = document.getElementById(`notification-${id}`);
             if (notificationEl) {
@@ -817,13 +817,13 @@ async function markAsReadPage(id) {
                     badge.className = 'badge bg-secondary me-2';
                     badge.textContent = lang === 'ru' ? 'Прочитано' : 'Read';
                 }
-                
+
                 const markReadBtn = notificationEl.querySelector('.mark-read-btn');
                 if (markReadBtn) {
                     markReadBtn.remove();
                 }
             }
-            
+
             if (window.notificationSystem && window.notificationSystem.adminNotifications) {
                 window.notificationSystem.adminNotifications.loadUnreadCount();
             }
@@ -835,7 +835,7 @@ async function markAsReadPage(id) {
 
 async function deleteNotificationPage(id) {
     if (!confirm(lang === 'ru' ? 'Удалить это уведомление?' : 'Delete this notification?')) return;
-    
+
     try {
         const response = await fetch(`/admin/notifications/delete/${id}`, {
             method: 'POST',
@@ -843,24 +843,24 @@ async function deleteNotificationPage(id) {
                 'X-Requested-With': 'XMLHttpRequest'
             }
         });
-        
+
         const data = await response.json();
-        
+
         if (data.success) {
             const notificationEl = document.getElementById(`notification-${id}`);
             if (notificationEl) {
                 notificationEl.remove();
             }
-            
+
             if (window.notificationSystem && window.notificationSystem.adminNotifications) {
                 window.notificationSystem.adminNotifications.loadUnreadCount();
             }
-            
+
             const container = document.getElementById('notifications-list');
             if (container && container.children.length === 0) {
                 container.innerHTML = `
                     <div class="text-center py-5">
-                        <i class="bi bi-bell-slash text-muted" style="font-size: 48px;"></i>
+                        ${bloggyIcon('bell-slash', '48', 'currentColor', 'text-muted')}
                         <p class="text-muted mt-3">${lang === 'ru' ? 'У вас пока нет уведомлений' : 'You have no notifications yet'}</p>
                     </div>
                 `;
@@ -889,13 +889,13 @@ window.AdminNotifications = {
             window.notificationSystem.showNotification(message, type);
         }
     },
-    
+
     updateCount: () => {
         if (window.notificationSystem && window.notificationSystem.adminNotifications) {
             window.notificationSystem.adminNotifications.loadUnreadCount();
         }
     },
-    
+
     reloadDropdown: () => {
         if (window.notificationSystem && window.notificationSystem.adminNotifications) {
             window.notificationSystem.adminNotifications.loadDropdownNotifications();

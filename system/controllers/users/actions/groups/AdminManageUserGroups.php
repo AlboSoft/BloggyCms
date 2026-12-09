@@ -2,16 +2,8 @@
 
 namespace users\actions\groups;
 
-/**
-* Действие управления членством пользователя в группах в административной панели
-* @package users\actions\groups
-*/
 class AdminManageUserGroups extends AdminGroupAction {
-    
-    /**
-    * Метод выполнения управления группами пользователя
-    * @return void
-    */
+
     public function execute() {
         try {
 
@@ -42,31 +34,21 @@ class AdminManageUserGroups extends AdminGroupAction {
             $this->redirect(ADMIN_URL . '/users');
         }
     }
-    
-    /**
-    * Обрабатывает POST-запрос на обновление групп пользователя 
-    * @param int $userId ID пользователя
-    * @return void
-    */
+
     private function handlePostRequest($userId) {
 
         $groupIds = $_POST['groups'] ?? [];
-        
+
         $this->userModel->updateUserGroups($userId, $groupIds);
-        
+
         \Notification::success(LANG_ACTION_USERS_ADMINMANAGEUSERGROUPS_SUCCESS);
         $this->redirect(ADMIN_URL . '/users');
     }
-    
-    /**
-    * Отображает форму управления группами пользователя
-    * @param array $user Данные пользователя
-    * @return void
-    */
+
     private function renderGroupsForm($user) {
         $allGroups = $this->userModel->getAllGroups();
         $userGroups = $this->userModel->getUserGroups($user['id']);
-        
+
         $this->render('admin/users/manage-groups', [
             'user' => $user,
             'allGroups' => $allGroups,

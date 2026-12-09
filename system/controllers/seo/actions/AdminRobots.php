@@ -1,12 +1,9 @@
 <?php
 namespace seo\actions;
 
-/**
-* Действие сохранения настроек robots.txt
-*/
 class AdminRobots extends SeoAction {
     public function execute() {
-        
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $settings = [

@@ -58,15 +58,15 @@
         if ($installDate) {
             $days = floor((time() - $installDate) / 86400);
         }
-        
+
         $messages = [LANG_DASHBOARD_INSTALL_WARNING_1, LANG_DASHBOARD_INSTALL_WARNING_2,
             LANG_DASHBOARD_INSTALL_WARNING_3, LANG_DASHBOARD_INSTALL_WARNING_4,
             LANG_DASHBOARD_INSTALL_WARNING_5, LANG_DASHBOARD_INSTALL_WARNING_6,
         ];
-        
+
         $randomMessage = $messages[array_rand($messages)];
         ?>
-        
+
         <div class="alert alert-danger alert-dismissible fade show install-alert" role="alert">
             <div class="d-flex align-items-center justify-content-between">
                 <div class="d-flex align-items-center">
@@ -87,7 +87,7 @@
                 </div>
             </div>
         </div>
-        
+
     <?php } ?>
 
     <div class="stats-grid">
@@ -427,11 +427,11 @@
     (function() {
         const debugBtn = document.getElementById('debugToggleBtn');
         if (!debugBtn) return;
-        
+
         const bugIcon = debugBtn.querySelector('.bug-icon svg');
         const statusDot = debugBtn.querySelector('.debug-status');
         const currentState = <?php echo SettingsHelper::get('general', 'debug_mode', false) ? 'true' : 'false'; ?>;
-        
+
         function showNotification(message, isError = false) {
             if (window.notificationSystem) {
                 window.notificationSystem.showNotification(message, isError ? 'danger' : 'success');
@@ -441,7 +441,7 @@
                 window.notify(message, isError ? 'danger' : 'success');
             }
         }
-        
+
         function updateIconState(enabled) {
             const svg = bugIcon;
             if (svg) {
@@ -454,7 +454,7 @@
                     }
                 });
             }
-            
+
             if (statusDot) {
                 if (enabled) {
                     statusDot.classList.add('active');
@@ -465,10 +465,10 @@
                 }
             }
         }
-        
+
         function toggleDebugMode() {
             const wasEnabled = <?php echo SettingsHelper::get('general', 'debug_mode', false) ? 'true' : 'false'; ?>;
-            
+
             fetch(`${ADMIN_URL}/debug/toggle`, {
                 method: 'POST',
                 headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -478,13 +478,13 @@
                 if (data.success) {
                     const isEnabled = data.debug_enabled;
                     updateIconState(isEnabled);
-                    
+
                     if (isEnabled) {
                         showNotification('<?php echo LANG_DASHBOARD_DEBUG_ENABLED_NOTIFY; ?>');
                     } else {
                         showNotification('<?php echo LANG_DASHBOARD_DEBUG_DISABLED_NOTIFY; ?>');
                     }
-                    
+
                     const headerToggle = document.getElementById('headerDebugToggle');
                     const pageToggle = document.getElementById('debugModeToggle');
                     if (headerToggle) headerToggle.checked = isEnabled;
@@ -498,12 +498,12 @@
                 showNotification('<?php echo LANG_DASHBOARD_NETWORK_ERROR; ?>', true);
             });
         }
-        
+
         debugBtn.addEventListener('click', function(e) {
             e.preventDefault();
             toggleDebugMode();
         });
-        
+
         debugBtn.addEventListener('mouseenter', function() {
             const isEnabled = statusDot && statusDot.classList.contains('active');
             debugBtn.title = isEnabled ? '<?php echo LANG_DASHBOARD_DEBUG_ON_TITLE; ?>' : '<?php echo LANG_DASHBOARD_DEBUG_OFF_TITLE; ?>';
@@ -519,7 +519,7 @@
                     const originalHtml = btn.innerHTML;
                     btn.disabled = true;
                     btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1" role="status"></span> <?php echo LANG_DASHBOARD_DELETING; ?>...';
-                    
+
                     fetch(ADMIN_URL + '/delete-install-folder', {
                         method: 'POST',
                         headers: {

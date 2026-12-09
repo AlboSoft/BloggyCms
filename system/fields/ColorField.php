@@ -1,74 +1,51 @@
 <?php
 
-/**
-* Поле типа "цвет" для системы пользовательских полей
-* Использует библиотеку Pickr (https://github.com/simonwep/pickr)
-* @package Fields
-*/
 class ColorField extends BaseField {
-    
+
     private static $assetsLoaded = false;
-    
-    /**
-    * Возвращает тип поля 
-    * @return string 'color'
-    */
+
     public function getType(): string {
         return 'color';
     }
-    
-    /**
-    * Возвращает отображаемое название типа поля 
-    * @return string
-    */
+
     public function getName(): string {
         return LANG_FIELD_COLOR_TITLE;
     }
-    
-    /**
-    * Загружает ресурсы Pickr
-    */
+
     private function loadPickrAssets(): void {
         if (self::$assetsLoaded) {
             return;
         }
-        
+
         if (function_exists('admin_css')) {
             admin_css('templates/default/admin/assets/css/pickr/monolith.min.css');
             admin_js('templates/default/admin/assets/js/pickr/pickr.min.js');
             admin_js('templates/default/admin/assets/js/pickr/pickr-init.js');
-            
+
             $config = [
                 'iconsPath' => BASE_URL . '/templates/default/admin/icons/'
             ];
-            
+
             if (function_exists('admin_bottom_js')) {
                 admin_bottom_js('<script>window.pickrConfig = ' . json_encode($config) . ';</script>');
             }
         }
-        
+
         self::$assetsLoaded = true;
     }
-    
-    /**
-    * Генерирует HTML для редактирования поля в форме
-    * @param mixed $value Текущее значение поля
-    * @param string $entityType Тип сущности (post, user, category и т.д.)
-    * @param int $entityId ID сущности
-    * @return string HTML-код для редактирования
-    */
+
     public function renderInput($value, $entityType, $entityId): string {
         $value = $value ?? '#000000';
         $required = isset($this->config['required']) && $this->config['required'] ? 'required' : '';
-        
+
         $this->loadPickrAssets();
-        
+
         $fieldId = 'color-picker-' . $this->systemName . '-' . uniqid();
         $pickrOptions = $this->getPickrOptions();
         $pickrOptionsJson = json_encode($pickrOptions);
-        
+
         $fieldName = 'field_' . $this->systemName;
-        
+
         return '
             <div class="color-field-wrapper">
                 <div class="input-group input-group-sm" style="width: auto;">
@@ -85,11 +62,7 @@ class ColorField extends BaseField {
             </div>
         ';
     }
-    
-    /**
-    * Получает настройки для Pickr
-    * @return array
-    */
+
     protected function getPickrOptions(): array {
         $defaultOptions = [
             'showInput' => true,
@@ -103,7 +76,7 @@ class ColorField extends BaseField {
                 '#ffc107', '#198754', '#20c997', '#0dcaf0', '#6c757d', '#343a40'
             ]
         ];
-        
+
         if (isset($this->config['preset'])) {
             switch ($this->config['preset']) {
                 case 'basic':
@@ -139,24 +112,17 @@ class ColorField extends BaseField {
                     return $defaultOptions;
             }
         }
-        
+
         return $defaultOptions;
     }
-    
-    /**
-    * Генерирует HTML для отображения значения поля в детальном просмотре 
-    * @param mixed $value Значение поля
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string HTML-код для отображения
-    */
+
     public function renderDisplay($value, $entityType, $entityId): string {
         if (empty($value) && $value !== '0') {
             return '<span class="text-muted">' . LANG_FIELD_COLOR_NOT_SPECIFIED . '</span>';
         }
-        
+
         $escapedValue = html($value, ENT_QUOTES, 'UTF-8');
-        
+
         return "
             <div class='d-flex align-items-center gap-2'>
                 <div style='width: 20px; height: 20px; background-color: {$escapedValue}; border: 1px solid #ddd; border-radius: 3px;'></div>
@@ -164,32 +130,21 @@ class ColorField extends BaseField {
             </div>
         ";
     }
-    
-    /**
-    * Генерирует HTML для отображения значения поля в списке 
-    * @param mixed $value Значение поля
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string HTML-код для отображения в списке
-    */
+
     public function renderList($value, $entityType, $entityId): string {
         if (empty($value) && $value !== '0') {
             return '<span class="text-muted">-</span>';
         }
-        
+
         $escapedValue = html($value, ENT_QUOTES, 'UTF-8');
-        
+
         return "<div style='width: 16px; height: 16px; background-color: {$escapedValue}; border: 1px solid #ddd; border-radius: 2px;' title='{$escapedValue}'></div>";
     }
-    
-    /**
-    * Возвращает HTML-форму для настройки поля в административной панели 
-    * @return string HTML-код формы настроек
-    */
+
     public function getSettingsForm(): string {
         $defaultValue = html($this->config['default_value'] ?? '#000000', ENT_QUOTES, 'UTF-8');
         $preset = $this->config['preset'] ?? 'default';
-        
+
         $presetOptions = [
             'default' => LANG_FIELD_COLOR_PRESET_DEFAULT,
             'basic' => LANG_FIELD_COLOR_PRESET_BASIC,
@@ -197,13 +152,13 @@ class ColorField extends BaseField {
             'minimal' => LANG_FIELD_COLOR_PRESET_MINIMAL,
             'full' => LANG_FIELD_COLOR_PRESET_FULL
         ];
-        
+
         $presetHtml = '';
         foreach ($presetOptions as $value => $label) {
             $selected = $preset === $value ? 'selected' : '';
             $presetHtml .= "<option value='{$value}' {$selected}>" . html($label) . "</option>";
         }
-        
+
         return "
             <div class='row'>
                 <div class='col-md-6'>
@@ -225,21 +180,16 @@ class ColorField extends BaseField {
             </div>
         ";
     }
-    
-    /**
-    * Валидирует значение поля
-    * @param mixed $value Значение для проверки
-    * @return bool true если значение корректно
-    */
+
     public function validate($value): bool {
         if (isset($this->config['required']) && $this->config['required'] && empty($value)) {
             return false;
         }
-        
+
         if (!empty($value) && !preg_match('/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $value)) {
             return false;
         }
-        
+
         return true;
     }
 }

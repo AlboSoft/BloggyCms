@@ -1,16 +1,7 @@
 <?php
 
-/**
-* Класс для управления уведомлениями (тостами) через сессию
-* @package Core
-*/
 class Notification {
-    
-    /**
-    * Устанавливает уведомление об успешной операции 
-    * @param string $message Текст уведомления
-    * @return void
-    */
+
     public static function success($message) {
         $_SESSION['toast'] = [
             'type' => 'success',
@@ -18,11 +9,6 @@ class Notification {
         ];
     }
 
-    /**
-    * Устанавливает уведомление об ошибке
-    * @param string $message Текст уведомления
-    * @return void
-    */
     public static function error($message) {
         $_SESSION['toast'] = [
             'type' => 'danger',
@@ -30,11 +16,6 @@ class Notification {
         ];
     }
 
-    /**
-    * Устанавливает предупреждающее уведомление
-    * @param string $message Текст уведомления
-    * @return void
-    */
     public static function warning($message) {
         $_SESSION['toast'] = [
             'type' => 'warning',
@@ -42,11 +23,6 @@ class Notification {
         ];
     }
 
-    /**
-    * Устанавливает информационное уведомление
-    * @param string $message Текст уведомления
-    * @return void
-    */
     public static function info($message) {
         $_SESSION['toast'] = [
             'type' => 'info',

@@ -1,6 +1,6 @@
 <?php
 class ImageWithTextBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_IMAGETEXT_NAME;
     }
@@ -14,7 +14,7 @@ class ImageWithTextBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-file-earmark-richtext';
+        return 'file-earmark-richtext';
     }
 
     public function getCategory(): string {
@@ -68,7 +68,7 @@ class ImageWithTextBlock extends BasePostBlock {
 
     public function getContentForm($currentContent = []): string {
         $currentContent = $this->validateAndNormalizeContent($currentContent);
-        
+
         $imageUrl = $currentContent['image_url'] ?? '';
         $altText = $currentContent['alt_text'] ?? '';
         $title = $currentContent['title'] ?? '';
@@ -168,7 +168,7 @@ class ImageWithTextBlock extends BasePostBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $currentSettings = $this->validateAndNormalizeSettings($currentSettings);
-        
+
         $layout = $currentSettings['layout'] ?? 'image-left';
         $width = $currentSettings['width'] ?? '';
         $height = $currentSettings['height'] ?? '';
@@ -329,12 +329,12 @@ class ImageWithTextBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $imageUrl = $content['image_url'] ?? '';
         $altText = $content['alt_text'] ?? '';
         $title = $content['title'] ?? '';
         $textContent = $content['text_content'] ?? '';
-        
+
         $layout = $settings['layout'] ?? 'image-left';
         $width = $settings['width'] ?? '';
         $height = $settings['height'] ?? '';
@@ -385,7 +385,7 @@ class ImageWithTextBlock extends BasePostBlock {
                 $sizeClass = 'image-size-custom';
                 break;
         }
-        
+
         $presetClass = '';
         if ($presetId) {
             $presetClass = 'preset-' . (int)$presetId;
@@ -409,9 +409,9 @@ class ImageWithTextBlock extends BasePostBlock {
                 htmlspecialchars($title)
             );
         }
-        
+
         $result = $template;
-        
+
         $replacements = [
             '{layout}' => htmlspecialchars($layout),
             '{custom_class}' => trim($customClass . ' ' . $presetClass),
@@ -432,13 +432,13 @@ class ImageWithTextBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $placeholder => $value) {
             $result = str_replace($placeholder, $value, $result);
         }
-        
+
         $result = preg_replace('/\s+(width|height)=""/', '', $result);
-        
+
         return $result;
     }
 
@@ -472,7 +472,7 @@ class ImageWithTextBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] === UPLOAD_ERR_OK) {
             try {
                 $uploadResult = $this->handleImageUpload($_FILES['image_file']);
@@ -492,7 +492,7 @@ class ImageWithTextBlock extends BasePostBlock {
                 $content['image_url'] = $existingUrl;
             }
         }
-        
+
         if (isset($_POST['remove_image']) && $_POST['remove_image'] == '1') {
             if (!empty($content['image_url'])) {
                 $filePath = ltrim($content['image_url'], '/');
@@ -506,11 +506,11 @@ class ImageWithTextBlock extends BasePostBlock {
         if (isset($_POST['content']['alt_text'])) {
             $content['alt_text'] = $_POST['content']['alt_text'];
         }
-        
+
         if (isset($_POST['content']['title'])) {
             $content['title'] = $_POST['content']['title'];
         }
-        
+
         if (isset($_POST['content']['text_content'])) {
             $content['text_content'] = $_POST['content']['text_content'];
         }
@@ -518,11 +518,11 @@ class ImageWithTextBlock extends BasePostBlock {
         if (empty($content['alt_text'])) {
             $content['alt_text'] = LANG_POSTBLOCK_IMAGETEXT_DEFAULT_ALT;
         }
-        
+
         if (!isset($content['title'])) {
             $content['title'] = '';
         }
-        
+
         if (!isset($content['text_content'])) {
             $content['text_content'] = LANG_POSTBLOCK_IMAGETEXT_DEFAULT_TEXT;
         }
@@ -534,47 +534,47 @@ class ImageWithTextBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']['layout'])) {
             $settings['layout'] = trim($_POST['settings']['layout']);
         }
-        
+
         if (isset($_POST['settings']['image_size'])) {
             $settings['image_size'] = trim($_POST['settings']['image_size']);
         }
-        
+
         if (isset($_POST['settings']['text_align'])) {
             $settings['text_align'] = trim($_POST['settings']['text_align']);
         }
-        
+
         if (isset($_POST['settings']['title_align'])) {
             $settings['title_align'] = trim($_POST['settings']['title_align']);
         }
-        
+
         if (isset($_POST['settings']['title_tag'])) {
             $settings['title_tag'] = trim($_POST['settings']['title_tag']);
         }
-        
+
         if (isset($_POST['settings']['vertical_align'])) {
             $settings['vertical_align'] = trim($_POST['settings']['vertical_align']);
         }
-        
+
         if (isset($_POST['settings']['width'])) {
             $settings['width'] = trim($_POST['settings']['width']);
         }
-        
+
         if (isset($_POST['settings']['height'])) {
             $settings['height'] = trim($_POST['settings']['height']);
         }
-        
+
         if (isset($_POST['settings']['gap'])) {
             $settings['gap'] = trim($_POST['settings']['gap']);
         }
-        
+
         if (isset($_POST['settings']['image_class'])) {
             $settings['image_class'] = trim($_POST['settings']['image_class']);
         }
-        
+
         if (isset($_POST['settings']['custom_class'])) {
             $settings['custom_class'] = trim($_POST['settings']['custom_class']);
         }
@@ -587,43 +587,43 @@ class ImageWithTextBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         $defaults = $this->getDefaultSettings();
-        
+
         $allowedLayouts = ['image-left', 'image-right', 'image-top', 'image-bottom'];
         if (!isset($settings['layout']) || !in_array($settings['layout'], $allowedLayouts)) {
             $settings['layout'] = $defaults['layout'] ?? 'image-left';
         }
-        
+
         $allowedSizes = ['small', 'medium', 'large', 'custom'];
         if (!isset($settings['image_size']) || !in_array($settings['image_size'], $allowedSizes)) {
             $settings['image_size'] = $defaults['image_size'] ?? 'medium';
         }
-        
+
         $allowedAlign = ['left', 'center', 'right', 'justify'];
         if (!isset($settings['text_align']) || !in_array($settings['text_align'], $allowedAlign)) {
             $settings['text_align'] = $defaults['text_align'] ?? 'left';
         }
-        
+
         $allowedTitleAlign = ['left', 'center', 'right'];
         if (!isset($settings['title_align']) || !in_array($settings['title_align'], $allowedTitleAlign)) {
             $settings['title_align'] = $defaults['title_align'] ?? 'left';
         }
-        
+
         $allowedTitleTags = ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div'];
         if (!isset($settings['title_tag']) || !in_array($settings['title_tag'], $allowedTitleTags)) {
             $settings['title_tag'] = $defaults['title_tag'] ?? 'h2';
         }
-        
+
         $allowedVerticalAlign = ['top', 'middle', 'bottom'];
         if (!isset($settings['vertical_align']) || !in_array($settings['vertical_align'], $allowedVerticalAlign)) {
             $settings['vertical_align'] = $defaults['vertical_align'] ?? 'top';
         }
-        
+
         if (!isset($settings['width'])) {
             $settings['width'] = $defaults['width'] ?? '';
         }
@@ -639,7 +639,7 @@ class ImageWithTextBlock extends BasePostBlock {
         if (!isset($settings['custom_class'])) {
             $settings['custom_class'] = $defaults['custom_class'] ?? '';
         }
-        
+
         return $settings;
     }
 
@@ -648,11 +648,11 @@ class ImageWithTextBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['image_url' => '', 'alt_text' => '', 'title' => '', 'text_content' => ''];
         }
-        
+
         if (!is_array($content)) {
             return ['image_url' => '', 'alt_text' => '', 'title' => '', 'text_content' => ''];
         }
-        
+
         if (!isset($content['image_url'])) {
             $content['image_url'] = '';
         }
@@ -665,7 +665,7 @@ class ImageWithTextBlock extends BasePostBlock {
         if (!isset($content['text_content'])) {
             $content['text_content'] = '';
         }
-        
+
         return $content;
     }
 
@@ -677,7 +677,7 @@ class ImageWithTextBlock extends BasePostBlock {
 
             $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
             $fileType = mime_content_type($file['tmp_name']);
-            
+
             if (!in_array($fileType, $allowedTypes)) {
                 return ['success' => false, 'error' => LANG_POSTBLOCK_IMAGETEXT_VALIDATION_TYPE];
             }
@@ -712,7 +712,7 @@ class ImageWithTextBlock extends BasePostBlock {
             }
 
             return [
-                'success' => true, 
+                'success' => true,
                 'file_path' => '/' . $filePath,
                 'file_name' => $fileName,
                 'file_size' => $file['size'],
@@ -734,7 +734,7 @@ class ImageWithTextBlock extends BasePostBlock {
             UPLOAD_ERR_CANT_WRITE => LANG_POSTBLOCK_IMAGETEXT_ERROR_CANT_WRITE,
             UPLOAD_ERR_EXTENSION => LANG_POSTBLOCK_IMAGETEXT_ERROR_EXTENSION
         ];
-        
+
         return $errors[$errorCode] ?? LANG_POSTBLOCK_IMAGETEXT_ERROR_UNKNOWN;
     }
 
@@ -790,7 +790,7 @@ class ImageWithTextBlock extends BasePostBlock {
             ];
 
             $textHtml = preg_replace('/<img[^>]*>/i', '', $html);
-            
+
             if (preg_match('/<(h[1-6])[^>]*>(.*?)<\/\1>/i', $textHtml, $titleMatches)) {
                 $content['title'] = trim(strip_tags($titleMatches[2]));
                 $textHtml = preg_replace('/<(h[1-6])[^>]*>.*?<\/\1>/i', '', $textHtml, 1);
@@ -800,43 +800,43 @@ class ImageWithTextBlock extends BasePostBlock {
             } else {
                 $content['title'] = '';
             }
-            
+
             $text = trim(strip_tags($textHtml, '<p><br><strong><em><a><ul><ol><li>'));
-            
+
             if (!empty($text)) {
                 $content['text_content'] = $text;
             }
-            
+
             return $content;
         }
-        
+
         return null;
     }
 
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $imageUrl = $content['image_url'] ?? '';
         $altText = $content['alt_text'] ?? '';
         $title = $content['title'] ?? '';
         $textContent = $content['text_content'] ?? '';
-        
+
         $layout = $settings['layout'] ?? 'image-left';
         $imageSize = $settings['image_size'] ?? 'medium';
         $textAlign = $settings['text_align'] ?? 'left';
         $titleAlign = $settings['title_align'] ?? 'left';
         $titleTag = $settings['title_tag'] ?? 'h2';
         $verticalAlign = $settings['vertical_align'] ?? 'top';
-        
+
         $layoutIcon = match($layout) {
-            'image-left' => 'bi bi-image-fill',
-            'image-right' => 'bi bi-image-fill',
-            'image-top' => 'bi bi-image',
-            'image-bottom' => 'bi bi-image',
-            default => 'bi bi-image'
+            'image-left' => 'image-fill',
+            'image-right' => 'image-fill',
+            'image-top' => 'image',
+            'image-bottom' => 'image',
+            default => 'image'
         };
-        
+
         $layoutText = match($layout) {
             'image-left' => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_LAYOUT_LEFT,
             'image-right' => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_LAYOUT_RIGHT,
@@ -844,7 +844,7 @@ class ImageWithTextBlock extends BasePostBlock {
             'image-bottom' => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_LAYOUT_BOTTOM,
             default => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_LAYOUT_LEFT
         };
-        
+
         $sizeText = match($imageSize) {
             'small' => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_SIZE_SMALL,
             'medium' => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_SIZE_MEDIUM,
@@ -852,7 +852,7 @@ class ImageWithTextBlock extends BasePostBlock {
             'custom' => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_SIZE_CUSTOM,
             default => LANG_POSTBLOCK_IMAGETEXT_PREVIEW_SIZE_MEDIUM
         };
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-ImageWithTextBlock full-content-preview">
@@ -860,7 +860,7 @@ class ImageWithTextBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-file-earmark-richtext"></i>
+                            <?php echo bloggy_icon('bs', 'file-earmark-richtext', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -882,7 +882,7 @@ class ImageWithTextBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -901,7 +901,7 @@ class ImageWithTextBlock extends BasePostBlock {
                                                     style="max-height: 80px; object-fit: contain;">
                                             <?php } ?>
                                             <div class="text-center <?= $imageUrl ? 'd-none' : '' ?>">
-                                                <i class="bi bi-image text-muted display-6"></i>
+                                                <?php echo bloggy_icon('bs', 'image', null, 'currentColor', 'text-muted display-6'); ?>
                                                 <div class="small text-muted mt-1"><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_IMAGE_PLACEHOLDER; ?></div>
                                             </div>
                                         </div>
@@ -924,7 +924,7 @@ class ImageWithTextBlock extends BasePostBlock {
                                                 </div>
                                             <?php } else { ?>
                                                 <div class="content-placeholder text-center py-3">
-                                                    <i class="bi bi-text-left text-muted"></i>
+                                                    <?php echo bloggy_icon('bs', 'text-left', null, 'currentColor', 'text-muted'); ?>
                                                     <div class="small text-muted mt-1"><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_NO_TEXT; ?></div>
                                                 </div>
                                             <?php } ?>
@@ -936,26 +936,26 @@ class ImageWithTextBlock extends BasePostBlock {
                             <div class="image-text-preview-info mt-3">
                                 <div class="row small text-muted">
                                     <div class="col-6">
-                                        <div><i class="bi bi-layout-split <?= $layoutIcon ?> me-1"></i><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_LAYOUT; ?> <strong><?= html($layoutText) ?></strong></div>
-                                        <div><i class="bi bi-arrows-angle-expand me-1"></i><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_SIZE; ?> <strong><?= html($sizeText) ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'layout-split', null, 'currentColor', '<?= $layoutIcon ?> me-1'); ?><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_LAYOUT; ?> <strong><?= html($layoutText) ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'arrows-angle-expand', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_SIZE; ?> <strong><?= html($sizeText) ?></strong></div>
                                     </div>
                                     <div class="col-6">
-                                        <div><i class="bi bi-text-left me-1"></i><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_ALIGN; ?> <strong><?= html($textAlign) ?></strong></div>
-                                        <div><i class="bi bi-arrows-vertical me-1"></i><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_VERTICAL; ?> <strong><?= html($verticalAlign) ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'text-left', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_ALIGN; ?> <strong><?= html($textAlign) ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'arrows-vertical', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_VERTICAL; ?> <strong><?= html($verticalAlign) ?></strong></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-file-earmark-richtext"></i>
+                            <?php echo bloggy_icon('bs', 'file-earmark-richtext', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_EMPTY_TEXT; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_IMAGETEXT_PREVIEW_INFO_TEXT; ?>
                             </div>
                         </div>

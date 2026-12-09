@@ -2,15 +2,8 @@
 
 namespace profile\actions;
 
-/**
-* Действие получения списка активных сессий пользователя
-*/
 class Sessions extends ProfileAction {
 
-    /**
-    * Метод выполнения получения сессий
-    * @return void
-    */
     public function execute() {
         header('Content-Type: application/json; charset=utf-8');
 
@@ -55,11 +48,6 @@ class Sessions extends ProfileAction {
         echo json_encode(['success' => true, 'sessions' => $sessions]);
     }
 
-    /**
-    * Парсит User Agent для определения устройства
-    * @param string $userAgent Строка User Agent
-    * @return string Название устройства
-    */
     private function parseUserAgent($userAgent) {
         if (empty($userAgent)) {
             return LANG_ACTION_PROFILE_SESSIONS_DEVICE_UNKNOWN;

@@ -10,7 +10,7 @@ function loadErrorLogs() {
             <p class="mt-2 text-muted">${lang === 'ru' ? 'Загрузка логов...' : 'Loading logs...'}</p>
         </td></tr>
     `;
-    
+
     fetch(ADMIN_URL + '/debug/get-error-logs', {
         headers: { 'X-Requested-With': 'XMLHttpRequest' }
     })
@@ -35,28 +35,28 @@ function applyFiltersAndRender() {
     const typeFilter = document.getElementById('log-type-filter').value;
     const searchQuery = document.getElementById('log-search').value.toLowerCase();
     const sortOrder = document.getElementById('log-sort').value;
-    
+
     let filteredLogs = [...allLogs];
-    
+
     if (typeFilter !== 'all') {
         filteredLogs = filteredLogs.filter(log => log.type === typeFilter);
     }
-    
+
     if (searchQuery) {
-        filteredLogs = filteredLogs.filter(log => 
+        filteredLogs = filteredLogs.filter(log =>
             log.message.toLowerCase().includes(searchQuery)
         );
     }
-    
+
     if (sortOrder === 'asc') {
         filteredLogs.reverse();
     }
-    
+
     const perPage = 50;
     totalPages = Math.ceil(filteredLogs.length / perPage);
     const start = (currentPage - 1) * perPage;
     const paginatedLogs = filteredLogs.slice(start, start + perPage);
-    
+
     renderLogsTable(paginatedLogs);
     renderPagination();
     document.getElementById('logs-count').textContent = filteredLogs.length;
@@ -64,17 +64,17 @@ function applyFiltersAndRender() {
 
 function renderLogsTable(logs) {
     const tbody = document.getElementById('logs-tbody');
-    
+
     if (!logs || logs.length === 0) {
         tbody.innerHTML = '<tr><td colspan="3" class="text-center py-5 text-muted">' + (lang === 'ru' ? 'Нет записей' : 'No items') + '</td></tr>';
         return;
     }
-    
+
     let html = '';
     logs.forEach(log => {
         const typeClass = getTypeClass(log.type);
         const typeLabel = log.type.toUpperCase();
-        
+
         html += `
             <tr>
                 <td><small class="text-muted">${escapeHtml(log.date)}</small></td>
@@ -83,7 +83,7 @@ function renderLogsTable(logs) {
             </tr>
         `;
     });
-    
+
     tbody.innerHTML = html;
 }
 
@@ -93,33 +93,33 @@ function renderPagination() {
         container.innerHTML = '';
         return;
     }
-    
+
     let html = '<ul class="pagination justify-content-center mb-0">';
-    
+
     if (currentPage > 1) {
         html += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}">«</a></li>`;
     } else {
         html += '<li class="page-item disabled"><span class="page-link">«</span></li>';
     }
-    
+
     let start = Math.max(1, currentPage - 2);
     let end = Math.min(totalPages, start + 4);
     if (end - start < 4) start = Math.max(1, end - 4);
-    
+
     for (let i = start; i <= end; i++) {
         const activeClass = i === currentPage ? 'active' : '';
         html += `<li class="page-item ${activeClass}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
     }
-    
+
     if (currentPage < totalPages) {
         html += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">»</a></li>`;
     } else {
         html += '<li class="page-item disabled"><span class="page-link">»</span></li>';
     }
-    
+
     html += '</ul>';
     container.innerHTML = html;
-    
+
     container.querySelectorAll('.page-link[data-page]').forEach(link => {
         link.addEventListener('click', (e) => {
             e.preventDefault();
@@ -181,7 +181,7 @@ function escapeHtml(text) {
 
 document.addEventListener('DOMContentLoaded', function() {
     loadErrorLogs();
-    
+
     const applyBtn = document.getElementById('apply-log-filters');
     if (applyBtn) {
         applyBtn.addEventListener('click', () => {
@@ -189,19 +189,19 @@ document.addEventListener('DOMContentLoaded', function() {
             applyFiltersAndRender();
         });
     }
-    
+
     const refreshBtn = document.getElementById('refresh-logs');
     if (refreshBtn) {
         refreshBtn.addEventListener('click', () => {
             loadErrorLogs();
         });
     }
-    
+
     const clearBtn = document.getElementById('clear-error-logs');
     if (clearBtn) {
         clearBtn.addEventListener('click', clearErrorLogs);
     }
-    
+
     const searchInput = document.getElementById('log-search');
     if (searchInput) {
         searchInput.addEventListener('keypress', (e) => {

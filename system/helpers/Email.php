@@ -1,27 +1,16 @@
 <?php
 
-/**
-* Класс для отправки email-уведомлений пользователям
-* @package Core
-*/
 class Email {
-    
-    /**
-    * Отправляет email для восстановления пароля 
-    * @param string $email Email получателя
-    * @param string $token Токен для сброса пароля
-    * @param string $username Имя пользователя
-    * @return bool Результат отправки (true/false)
-    */
+
     public static function sendPasswordReset($email, $token, $username) {
         $siteName = \SettingsHelper::get('general', 'site_name', 'BloggyCMS');
         $siteEmail = \SettingsHelper::get('general', 'contact_email', 'noreply@bloggycms.com');
         $baseUrl = defined('BASE_URL') ? BASE_URL : 'http://localhost';
-        
+
         $resetLink = $baseUrl . '/reset-password?token=' . $token;
-        
+
         $subject = sprintf(LANG_HELPER_EMAIL_RESET_SUBJECT, $siteName);
-        
+
         $message = "
             <!DOCTYPE html>
             <html>
@@ -65,22 +54,16 @@ class Email {
         $headers .= "X-Priority: 1 (Highest)" . "\r\n";
         $headers .= "X-MSMail-Priority: High" . "\r\n";
         $headers .= "Importance: High" . "\r\n";
-        
+
         return mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $message, $headers);
     }
-    
-    /**
-    * Отправляет email с уведомлением об успешном изменении пароля 
-    * @param string $email Email получателя
-    * @param string $username Имя пользователя
-    * @return bool Результат отправки
-    */
+
     public static function sendPasswordChanged($email, $username) {
         $siteName = \SettingsHelper::get('general', 'site_name', 'BloggyCMS');
         $siteEmail = \SettingsHelper::get('general', 'contact_email', 'noreply@bloggycms.com');
-        
+
         $subject = sprintf(LANG_HELPER_EMAIL_CHANGED_SUBJECT, $siteName);
-        
+
         $message = "
             <!DOCTYPE html>
             <html>
@@ -113,22 +96,16 @@ class Email {
         $headers = "MIME-Version: 1.0" . "\r\n";
         $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
         $headers .= "From: " . $siteEmail . "\r\n";
-        
+
         return mail($email, $subject, $message, $headers);
     }
-    
-    /**
-    * Отправляет приветственное письмо после регистрации
-    * @param string $email Email получателя
-    * @param string $username Имя пользователя
-    * @return bool Результат отправки
-    */
+
     public static function sendWelcomeEmail($email, $username) {
         $siteName = \SettingsHelper::get('general', 'site_name', 'BloggyCMS');
         $siteEmail = \SettingsHelper::get('general', 'contact_email', 'noreply@bloggycms.com');
-        
+
         $subject = sprintf(LANG_HELPER_EMAIL_WELCOME_SUBJECT, $siteName);
-        
+
         $message = "
             <!DOCTYPE html>
             <html>
@@ -158,7 +135,7 @@ class Email {
         $headers = "MIME-Version: 1.0" . "\r\n";
         $headers .= "Content-type: text/html; charset=UTF-8" . "\r\n";
         $headers .= "From: " . $siteEmail . "\r\n";
-        
+
         return mail($email, $subject, $message, $headers);
     }
 }

@@ -1,8 +1,4 @@
 <?php
-/**
-* Частичный шаблон: карточка поста в списке
-* Ожидает: $post (array)
-*/
 
 if (empty($post) || !is_array($post)) {
     return;

@@ -25,9 +25,11 @@ $lang = [
         'password' => 'Пароль',
         'password_confirm' => 'Подтверждение',
         'password_confirm_hint' => 'Введите пароль еще раз',
-        'password_weak' => 'Слабый пароль',
-        'password_medium' => 'Средний пароль',
-        'password_strong' => 'Надёжный пароль',
+        'password_very_weak' => 'Очень слабый',
+        'password_weak' => 'Слабый',
+        'password_good' => 'Хороший',
+        'password_strong' => 'Надёжный',
+        'password_strength_hint' => 'Используйте 12+ символов, цифры и спецсимволы',
         'generate_password' => 'Создать случайный пароль',
         'important' => 'Важно',
         'save_credentials' => 'Сохраните данные администратора в надёжном месте',
@@ -56,9 +58,11 @@ $lang = [
         'password' => 'Password',
         'password_confirm' => 'Confirm Password',
         'password_confirm_hint' => 'Enter the password again',
-        'password_weak' => 'Weak password',
-        'password_medium' => 'Medium password',
-        'password_strong' => 'Strong password',
+        'password_very_weak' => 'Very weak',
+        'password_weak' => 'Weak',
+        'password_good' => 'Good',
+        'password_strong' => 'Strong',
+        'password_strength_hint' => 'Use 12+ characters, digits and special symbols',
         'generate_password' => 'Generate a random password',
         'important' => 'Important',
         'save_credentials' => 'Save your administrator credentials in a safe place',
@@ -83,10 +87,10 @@ if (is_dir($languagesPath)) {
     foreach ($dirs as $dir) {
         if ($dir === '.' || $dir === '..') continue;
         if (!is_dir($languagesPath . '/' . $dir)) continue;
-        
+
         $langFile = $languagesPath . '/' . $dir . '/core/Language.php';
         $langName = $dir;
-        
+
         if (file_exists($langFile)) {
             $langData = include $langFile;
             if (is_array($langData)) {
@@ -97,7 +101,7 @@ if (is_dir($languagesPath)) {
                 }
             }
         }
-        
+
         $availableLocales[$dir] = $langName;
     }
 }
@@ -119,12 +123,12 @@ function importDemoSql(PDO $pdo, string $prefix): void {
         $isRu = ($_SESSION['install_lang'] ?? 'ru') === 'ru';
         throw new Exception($isRu ? "Файл demo.sql не найден" : "File demo.sql not found");
     }
-    
+
     $sql = file_get_contents($demoFile);
     $sql = str_replace('{#}', $prefix, $sql);
     $sql = preg_replace('/^--.*$/m', '', $sql);
     $sql = preg_replace('/\/\*.*?\*\//s', '', $sql);
-    
+
     $currentDateTime = date('Y-m-d H:i:s');
     $currentDate = date('Y-m-d');
 
@@ -135,7 +139,7 @@ function importDemoSql(PDO $pdo, string $prefix): void {
         },
         $sql
     );
-    
+
     $sql = preg_replace_callback(
         "/(\d{4}-\d{2}-\d{2})(?![:\d])/",
         function($matches) use ($currentDate) {
@@ -143,7 +147,7 @@ function importDemoSql(PDO $pdo, string $prefix): void {
         },
         $sql
     );
-    
+
     $queries = [];
     $buf = '';
     $inQuote = false;
@@ -172,16 +176,16 @@ function importDemoSql(PDO $pdo, string $prefix): void {
     if (trim($buf) !== '') {
         $queries[] = trim($buf);
     }
-    
+
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
-    
+
     foreach ($queries as $query) {
         if (!empty($query)) {
             try {
                 $pdo->exec($query);
             } catch (PDOException $e) {
                 $msg = $e->getMessage();
-                if (strpos($msg, 'Duplicate') === false && 
+                if (strpos($msg, 'Duplicate') === false &&
                     strpos($msg, 'already exists') === false &&
                     strpos($msg, 'constraint fails') === false) {
                     throw new Exception("Demo SQL Error: " . $msg);
@@ -189,7 +193,7 @@ function importDemoSql(PDO $pdo, string $prefix): void {
             }
         }
     }
-    
+
     $pdo->exec("SET FOREIGN_KEY_CHECKS = 1");
 }
 
@@ -211,7 +215,7 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
         'allow_user_language_switch' => 1
     ];
     $generalJson = json_encode($generalSettings, JSON_UNESCAPED_UNICODE);
-    
+
     $stmt = $pdo->prepare("SELECT id FROM `{$prefix}settings` WHERE group_key = 'general'");
     $stmt->execute();
     if ($stmt->fetch()) {
@@ -221,13 +225,13 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
     }
     $stmt = $pdo->prepare($sql);
     $stmt->execute([':settings' => $generalJson]);
-    
+
     $siteSettings = [
         'base_url' => rtrim($siteConfig['site_url'], '/'),
         'site_template' => 'default'
     ];
     $siteJson = json_encode($siteSettings, JSON_UNESCAPED_UNICODE);
-    
+
     $stmt = $pdo->prepare("SELECT id FROM `{$prefix}settings` WHERE group_key = 'site'");
     $stmt->execute();
     if ($stmt->fetch()) {
@@ -237,7 +241,7 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
     }
     $stmt = $pdo->prepare($sql);
     $stmt->execute([':settings' => $siteJson]);
-    
+
     try {
         $stmt = $pdo->prepare("SELECT id, settings FROM `{$prefix}html_blocks` WHERE slug = 'header' LIMIT 1");
         $stmt->execute();
@@ -251,7 +255,7 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
                 $stmt->execute([':settings' => $newSettings, ':id' => $header['id']]);
             }
         }
-        
+
         $stmt = $pdo->prepare("SELECT id, settings FROM `{$prefix}html_blocks` WHERE slug = 'footer' LIMIT 1");
         $stmt->execute();
         $footer = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -271,11 +275,11 @@ function updateSiteSettings(PDO $pdo, string $prefix, array $siteConfig): void {
 
 $errors = [];
 $siteConfig = [
-    'site_name' => ($current_lang === 'ru' ? 'Мой блог' : 'My Blog'), 
-    'site_url' => '', 
-    'admin_email' => '', 
-    'admin_username' => 'admin', 
-    'admin_password' => '', 
+    'site_name' => ($current_lang === 'ru' ? 'Мой блог' : 'My Blog'),
+    'site_url' => '',
+    'admin_email' => '',
+    'admin_username' => 'admin',
+    'admin_password' => '',
     'admin_password_confirm' => '',
     'admin_language' => 'ru_RU',
     'site_language' => 'ru_RU'
@@ -363,7 +367,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (trim($buf) !== '') {
         $queries[] = trim($buf);
     }
-            
+
             $pdo->exec("SET FOREIGN_KEY_CHECKS = 0");
             $critical = [];
             foreach ($queries as $query) {
@@ -382,7 +386,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!empty($db['install_demo'])) {
                 importDemoSql($pdo, $db['prefix']);
             }
-            
+
             updateSiteSettings($pdo, $db['prefix'], $siteConfig);
 
             $hashedPassword = password_hash($siteConfig['admin_password'], PASSWORD_DEFAULT);
@@ -530,9 +534,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php echo icon('bs', 'eye', '16'); ?>
                 </button>
             </div>
-            <div class="password-strength">
-                <div class="strength-meter"><div class="strength-bar"></div></div>
-                <div class="strength-text"></div>
+            <div class="password-strength" id="password-strength" data-level="0"
+                 data-labels="<?php echo htmlspecialchars(json_encode([
+                    '1' => $t['password_very_weak'],
+                    '2' => $t['password_weak'],
+                    '3' => $t['password_good'],
+                    '4' => $t['password_strong'],
+                 ], JSON_UNESCAPED_UNICODE), ENT_QUOTES, 'UTF-8'); ?>">
+                <div class="strength-meter" aria-hidden="true">
+                    <span class="strength-segment"></span>
+                    <span class="strength-segment"></span>
+                    <span class="strength-segment"></span>
+                    <span class="strength-segment"></span>
+                </div>
+                <div class="strength-text" role="status" aria-live="polite">
+                    <span class="strength-text__label"></span>
+                    <span class="strength-text__hint"><?php echo $t['password_strength_hint']; ?></span>
+                </div>
             </div>
         </div>
         <div class="form-group">
@@ -586,12 +604,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         const p2 = document.getElementById('admin_password_confirm').value;
         if (p1 !== p2) {
             e.preventDefault();
-            alert('<?php echo $t['password_confirm']; ?> - ' + ('<?php echo $current_lang; ?>' === 'ru' ? 'пароли не совпадают' : 'passwords do not match'));
+            showNotification('<?php echo $t['password_confirm']; ?> - ' + ('<?php echo $current_lang; ?>' === 'ru' ? 'пароли не совпадают' : 'passwords do not match'), 'error');
             return;
         }
         if (p1.length < 6) {
             e.preventDefault();
-            alert('<?php echo $t['password']; ?> - ' + ('<?php echo $current_lang; ?>' === 'ru' ? 'минимум 6 символов' : 'minimum 6 characters'));
+            showNotification('<?php echo $t['password']; ?> - ' + ('<?php echo $current_lang; ?>' === 'ru' ? 'минимум 6 символов' : 'minimum 6 characters'), 'error');
             return;
         }
         const btn = document.getElementById('install-btn');

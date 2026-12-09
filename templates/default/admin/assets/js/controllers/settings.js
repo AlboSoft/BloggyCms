@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', function() {
     function toggleDependentSettings() {
         const readingTime = document.getElementById('show_reading_time');
         const disableReadingTime = document.getElementById('allow_disable_reading_time');
-        
+
         if (readingTime && disableReadingTime) {
             const isReadingTimeEnabled = readingTime.checked;
             disableReadingTime.disabled = !isReadingTimeEnabled;
@@ -14,10 +14,10 @@ document.addEventListener('DOMContentLoaded', function() {
         const rating = document.getElementById('enable_rating');
         const disableRating = document.getElementById('allow_disable_rating');
         const guestRating = document.getElementById('guest_rating');
-        
+
         if (rating) {
             const isRatingEnabled = rating.checked;
-            
+
             if (disableRating) {
                 disableRating.disabled = !isRatingEnabled;
                 if (!isRatingEnabled) {
@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const tags = document.getElementById('enable_tags');
         const tagSettings = document.querySelectorAll('[name*="max_tags_per_post"], [name*="popular_tags_count"]');
-        
+
         if (tags) {
             const isTagsEnabled = tags.checked;
             tagSettings.forEach(setting => {
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const comments = document.getElementById('enable_comments');
         const commentSettings = document.querySelectorAll('[name*="guest_comments"], [name*="comment_approval"], [name*="comment_depth"], [name*="comments_per_page"]');
-        
+
         if (comments) {
             const isCommentsEnabled = comments.checked;
             commentSettings.forEach(setting => {
@@ -56,9 +56,9 @@ document.addEventListener('DOMContentLoaded', function() {
     toggleDependentSettings();
 
     const dependentCheckboxes = [
-        'show_reading_time', 
-        'enable_rating', 
-        'enable_tags', 
+        'show_reading_time',
+        'enable_rating',
+        'enable_tags',
         'enable_comments'
     ];
 
@@ -79,7 +79,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         const isChecked = checkbox.checked;
         const icon = card.querySelector('i');
-        
+
         if (isChecked) {
             card.classList.remove('border-secondary', 'disabled');
             card.classList.add('border-primary');
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function() {
         checkbox.addEventListener('change', function() {
             updateBlockCardStyle(this);
         });
-        
+
         updateBlockCardStyle(checkbox);
     });
 
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 const min = parseInt(this.min) || 1;
                 const max = parseInt(this.max) || 999999;
                 const value = parseInt(this.value) || min;
-                
+
                 if (value < min) {
                     this.value = min;
                 } else if (value > max) {

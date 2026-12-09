@@ -1,6 +1,6 @@
 <?php
 class ImageBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_IMAGE_NAME;
     }
@@ -14,7 +14,7 @@ class ImageBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-image';
+        return 'image';
     }
 
     public function getCategory(): string {
@@ -24,12 +24,12 @@ class ImageBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $url = $content['image_url'] ?? '';
         $alt = $content['alt_text'] ?? '';
         $caption = $content['caption'] ?? '';
         $alignment = $settings['alignment'] ?? 'center';
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-ImageBlock full-content-preview">
@@ -37,7 +37,7 @@ class ImageBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-image"></i>
+                            <?php echo bloggy_icon('bs', 'image', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -58,7 +58,7 @@ class ImageBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -89,11 +89,11 @@ class ImageBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-image"></i>
+                            <?php echo bloggy_icon('bs', 'image', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_IMAGE_EMPTY_TEXT; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_IMAGE_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_IMAGE_ADD_BTN; ?>
                             </button>
                         </div>
                     <?php } ?>
@@ -310,7 +310,7 @@ class ImageBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $imageUrl = $content['image_url'] ?? '';
         $altText = $content['alt_text'] ?? '';
         $caption = $content['caption'] ?? '';
@@ -345,14 +345,14 @@ class ImageBlock extends BasePostBlock {
         if (!empty($height)) {
             $heightAttr = 'height="' . htmlspecialchars($height) . '"';
         }
-        
+
         $loadingAttr = $lazyLoading ? 'loading="lazy"' : '';
-        
+
         $captionHtml = '';
         if (!empty($caption)) {
             $captionHtml = '<figcaption class="image-caption">' . nl2br(htmlspecialchars($caption)) . '</figcaption>';
         }
-        
+
         $presetClass = '';
         if ($presetId) {
             $presetClass = 'preset-' . (int)$presetId;
@@ -360,11 +360,11 @@ class ImageBlock extends BasePostBlock {
                 $presetClass .= ' preset-' . preg_replace('/[^a-z0-9_-]/i', '-', strtolower($presetName));
             }
         }
-        
+
         $finalCustomClass = trim($customClass . ' ' . $presetClass);
-        
+
         $result = $template;
-        
+
         $replacements = [
             '{image_url}' => htmlspecialchars($imageUrl),
             '{alt_text}' => htmlspecialchars($altText),
@@ -381,13 +381,13 @@ class ImageBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $placeholder => $value) {
             $result = str_replace($placeholder, $value, $result);
         }
-        
+
         $result = preg_replace('/\s+(width|height|loading)=""/', '', $result);
-        
+
         return $result;
     }
 
@@ -410,29 +410,29 @@ class ImageBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         $settings['lazy_loading'] = isset($_POST['settings']['lazy_loading']) && ($_POST['settings']['lazy_loading'] == '1' || $_POST['settings']['lazy_loading'] == 'on');
-        
+
         if (isset($_POST['settings']['alignment'])) {
             $settings['alignment'] = trim($_POST['settings']['alignment']);
         }
-        
+
         if (isset($_POST['settings']['width'])) {
             $settings['width'] = trim($_POST['settings']['width']);
         }
-        
+
         if (isset($_POST['settings']['height'])) {
             $settings['height'] = trim($_POST['settings']['height']);
         }
-        
+
         if (isset($_POST['settings']['image_class'])) {
             $settings['image_class'] = trim($_POST['settings']['image_class']);
         }
-        
+
         if (isset($_POST['settings']['custom_class'])) {
             $settings['custom_class'] = trim($_POST['settings']['custom_class']);
         }
-        
+
         return $settings;
     }
 
@@ -441,37 +441,37 @@ class ImageBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         $defaults = $this->getDefaultSettings();
-        
-        $settings['lazy_loading'] = isset($settings['lazy_loading']) 
-            ? filter_var($settings['lazy_loading'], FILTER_VALIDATE_BOOLEAN) 
+
+        $settings['lazy_loading'] = isset($settings['lazy_loading'])
+            ? filter_var($settings['lazy_loading'], FILTER_VALIDATE_BOOLEAN)
             : ($defaults['lazy_loading'] ?? true);
-        
+
         if (!isset($settings['alignment']) || !in_array($settings['alignment'], ['left', 'center', 'right'])) {
             $settings['alignment'] = $defaults['alignment'] ?? 'center';
         }
-        
+
         if (!isset($settings['width'])) {
             $settings['width'] = $defaults['width'] ?? '';
         }
-        
+
         if (!isset($settings['height'])) {
             $settings['height'] = $defaults['height'] ?? '';
         }
-        
+
         if (!isset($settings['image_class'])) {
             $settings['image_class'] = $defaults['image_class'] ?? '';
         }
-        
+
         if (!isset($settings['custom_class'])) {
             $settings['custom_class'] = $defaults['custom_class'] ?? '';
         }
-        
+
         return $settings;
     }
 
@@ -479,7 +479,7 @@ class ImageBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_FILES['image_file']) && $_FILES['image_file']['error'] === UPLOAD_ERR_OK) {
             try {
                 $uploadResult = $this->handleImageUpload($_FILES['image_file']);
@@ -499,7 +499,7 @@ class ImageBlock extends BasePostBlock {
                 $content['image_url'] = $existingUrl;
             }
         }
-        
+
         if (isset($_POST['remove_image']) && $_POST['remove_image'] == '1') {
             if (!empty($content['image_url'])) {
                 $filePath = ltrim($content['image_url'], '/');
@@ -513,7 +513,7 @@ class ImageBlock extends BasePostBlock {
         if (isset($_POST['content']['alt_text'])) {
             $content['alt_text'] = $_POST['content']['alt_text'];
         }
-        
+
         if (isset($_POST['content']['caption'])) {
             $content['caption'] = $_POST['content']['caption'];
         }
@@ -530,11 +530,11 @@ class ImageBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['image_url' => '', 'alt_text' => '', 'caption' => ''];
         }
-        
+
         if (!is_array($content)) {
             return ['image_url' => '', 'alt_text' => '', 'caption' => ''];
         }
-        
+
         if (!isset($content['image_url'])) {
             $content['image_url'] = '';
         }
@@ -544,7 +544,7 @@ class ImageBlock extends BasePostBlock {
         if (!isset($content['caption'])) {
             $content['caption'] = '';
         }
-        
+
         return $content;
     }
 
@@ -556,7 +556,7 @@ class ImageBlock extends BasePostBlock {
 
             $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
             $fileType = mime_content_type($file['tmp_name']);
-            
+
             if (!in_array($fileType, $allowedTypes)) {
                 return ['success' => false, 'error' => LANG_POSTBLOCK_IMAGE_VALIDATION_TYPE];
             }
@@ -592,7 +592,7 @@ class ImageBlock extends BasePostBlock {
             }
 
             return [
-                'success' => true, 
+                'success' => true,
                 'file_path' => '/' . $filePath,
                 'file_name' => $fileName,
                 'file_size' => $file['size'],
@@ -614,7 +614,7 @@ class ImageBlock extends BasePostBlock {
             UPLOAD_ERR_CANT_WRITE => LANG_POSTBLOCK_IMAGE_ERROR_CANT_WRITE,
             UPLOAD_ERR_EXTENSION => LANG_POSTBLOCK_IMAGE_ERROR_EXTENSION
         ];
-        
+
         return $errors[$errorCode] ?? LANG_POSTBLOCK_IMAGE_ERROR_UNKNOWN;
     }
 

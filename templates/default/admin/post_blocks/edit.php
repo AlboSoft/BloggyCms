@@ -29,7 +29,7 @@
                         <div class="row g-3">
                             <div class="col-md-6">
                                 <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" name="enable_in_posts" 
+                                    <input class="form-check-input" type="checkbox" name="enable_in_posts"
                                            id="enable_in_posts" <?php echo $settings['enable_in_posts'] ? 'checked' : ''; ?>>
                                     <label class="form-check-label" for="enable_in_posts">
                                         <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ENABLE_IN_POSTS; ?>
@@ -39,10 +39,10 @@
                                     <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ENABLE_IN_POSTS_HINT; ?>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" name="enable_in_pages" 
+                                    <input class="form-check-input" type="checkbox" name="enable_in_pages"
                                            id="enable_in_pages" <?php echo $settings['enable_in_pages'] ? 'checked' : ''; ?>>
                                     <label class="form-check-label" for="enable_in_pages">
                                         <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ENABLE_IN_PAGES; ?>
@@ -52,7 +52,50 @@
                                     <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ENABLE_IN_PAGES_HINT; ?>
                                 </div>
                             </div>
-                            
+
+                            <?php
+                            $userGroupsModel = new UserModel($this->db);
+                            $allUserGroups = $userGroupsModel->getAllGroups();
+
+                            $allowFrontend = !isset($settings['allow_frontend']) || $settings['allow_frontend'];
+
+                            $rawFrontendGroups = $settings['frontend_groups'] ?? null;
+                            $decodedFrontendGroups = is_array($rawFrontendGroups)
+                                ? $rawFrontendGroups
+                                : (json_decode((string)$rawFrontendGroups, true) ?: []);
+                            $frontendGroups = array_map('intval', (array)$decodedFrontendGroups);
+                            ?>
+
+                            <div class="col-md-6">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="allow_frontend"
+                                           id="allow_frontend" <?php echo $allowFrontend ? 'checked' : ''; ?>>
+                                    <label class="form-check-label" for="allow_frontend">
+                                        <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ALLOW_FRONTEND; ?>
+                                    </label>
+                                </div>
+                                <div class="form-text">
+                                    <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ALLOW_FRONTEND_HINT; ?>
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label" for="frontend_groups">
+                                    <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_FRONTEND_GROUPS; ?>
+                                </label>
+                                <select class="form-select" id="frontend_groups" name="frontend_groups[]" multiple size="5">
+                                    <?php foreach ($allUserGroups as $group) { ?>
+                                        <option value="<?php echo (int)$group['id']; ?>"
+                                            <?php echo in_array((int)$group['id'], $frontendGroups, true) ? 'selected' : ''; ?>>
+                                            <?php echo html($group['name']); ?>
+                                        </option>
+                                    <?php } ?>
+                                </select>
+                                <div class="form-text">
+                                    <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_FRONTEND_GROUPS_HINT; ?>
+                                </div>
+                            </div>
+
                             <div class="col-12">
                                 <label class="form-label"><?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_BLOCK_TEMPLATE; ?></label>
                                 <div class="d-flex justify-content-between align-items-center mb-2">
@@ -71,7 +114,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="mt-4">
                             <button type="submit" class="btn btn-primary">
                                 <?php echo bloggy_icon('bs', 'check-lg', '16', '#fff', 'me-1'); ?>
@@ -88,7 +131,7 @@
                                 <?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_ADD_PRESET_BTN; ?>
                             </button>
                         </div>
-                        
+
                         <div class="card">
                             <div class="card-body">
                                 <div id="presets-container">
@@ -104,7 +147,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white">
@@ -114,9 +157,10 @@
                     <div class="d-flex align-items-center mb-3">
                         <div class="post-block-icon me-3">
                             <?php 
-                            $iconClass = $postBlock['icon'] ?? 'bi bi-puzzle';
-                            $iconName = str_replace('bi bi-', '', $iconClass);
-                            echo bloggy_icon('bs', $iconName, '24', '#000');
+                            $iconName = $postBlock['icon'] ?? 'puzzle';
+                            $iconName = preg_replace('/^bi\\s+/', '', $iconName);
+                            $iconName = preg_replace('/^bi-/', '', $iconName);
+                            echo bloggy_icon('bs', $iconName !== '' ? $iconName : 'puzzle', '24', '#000');
                             ?>
                         </div>
                         <div>
@@ -124,7 +168,7 @@
                             <p class="text-muted small mb-0"><?php echo html($postBlock['description']); ?></p>
                         </div>
                     </div>
-                    
+
                     <div class="small">
                         <div class="mb-2">
                             <strong><?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_SYSTEM_NAME_LABEL; ?></strong>
@@ -143,7 +187,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white">
                     <h5 class="mb-0"><?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_SHORTCODES_TITLE; ?></h5>
@@ -178,13 +222,13 @@
                 <form id="presetForm">
                     <input type="hidden" name="preset_id" id="preset_id">
                     <input type="hidden" name="system_name" id="preset_system_name" value="<?php echo $postBlock['system_name']; ?>">
-                    
+
                     <div class="mb-3">
                         <label class="form-label"><?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_NAME_LABEL; ?></label>
                         <input type="text" class="form-control" name="preset_name" id="preset_name" required>
                         <div class="form-text"><?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_NAME_HINT; ?></div>
                     </div>
-                    
+
                     <div class="mb-3">
                         <label class="form-label"><?php echo LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_TEMPLATE_LABEL; ?></label>
                         <div id="preset-template-editor" style="height: 300px; width: 100%; border: 1px solid #dee2e6; border-radius: 0.375rem;"></div>
@@ -210,7 +254,7 @@
     </div>
 </div>
 
-<div id="postblock-data" 
+<div id="postblock-data"
      data-system-name="<?php echo $postBlock['system_name']; ?>"
      data-admin-url="<?php echo ADMIN_URL; ?>"
      style="display: none;">

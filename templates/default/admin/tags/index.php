@@ -22,13 +22,13 @@
                         <?php echo bloggy_icon('bs', 'search', '14', '#6c757d', 'me-1'); ?>
                         <?php echo LANG_TEMPLATE_TAGS_ADMININDEX_FILTER_SEARCH_LABEL; ?>
                     </label>
-                    <input type="text" 
-                           name="search" 
-                           class="form-control" 
-                           value="<?php echo html($searchTerm ?? ''); ?>" 
+                    <input type="text"
+                           name="search"
+                           class="form-control"
+                           value="<?php echo html($searchTerm ?? ''); ?>"
                            placeholder="<?php echo LANG_TEMPLATE_TAGS_ADMININDEX_FILTER_SEARCH_PLACEHOLDER; ?>">
                 </div>
-                
+
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1">
                         <?php echo bloggy_icon('bs', 'image', '14', '#6c757d', 'me-1'); ?>
@@ -40,7 +40,7 @@
                         <option value="no" <?php echo ($hasImageFilter ?? '') === 'no' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_TAGS_ADMININDEX_FILTER_IMAGE_NO; ?></option>
                     </select>
                 </div>
-                
+
                 <div class="col-md-3">
                     <label class="form-label small text-muted mb-1">
                         <?php echo bloggy_icon('bs', 'sort-down', '14', '#6c757d', 'me-1'); ?>
@@ -55,7 +55,7 @@
                         <option value="created_asc" <?php echo ($currentSort ?? '') === 'created_asc' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_TAGS_ADMININDEX_SORT_CREATED_ASC; ?></option>
                     </select>
                 </div>
-                
+
                 <div class="col-auto">
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary w-100">
@@ -82,14 +82,14 @@
                     <a href="<?php echo ADMIN_URL; ?>/tags/create" class="btn btn-primary"><?php echo bloggy_icon('bs', 'plus-lg', '20', '#fff', 'me-2'); ?><?php echo LANG_TEMPLATE_TAGS_ADMININDEX_ADD_BTN; ?></a>
                 </div>
             <?php } else { ?>
-                
+
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <div class="text-muted small">
                         <?php echo bloggy_icon('bs', 'tags', '14', '#6c757d', 'me-1'); ?>
                         <?php echo sprintf(LANG_TEMPLATE_TAGS_ADMININDEX_FOUND_COUNT, $stats['total']); ?>
                         <?php if (!empty($searchTerm) || !empty($hasImageFilter)): ?>
                             <a href="<?php echo ADMIN_URL; ?>/tags" class="ms-2 text-decoration-none">
-                                <i class="bi bi-x-circle"></i> <?php echo LANG_TEMPLATE_TAGS_ADMININDEX_RESET_FILTERS; ?>
+                                <?php echo bloggy_icon('bs', 'x-circle', null, 'currentColor'); ?> <?php echo LANG_TEMPLATE_TAGS_ADMININDEX_RESET_FILTERS; ?>
                             </a>
                         <?php endif; ?>
                     </div>
@@ -99,12 +99,12 @@
                             <?php echo LANG_TEMPLATE_TAGS_ADMININDEX_WITH_IMAGE; ?>: <?php echo $stats['with_image']; ?>
                         </span>
                         <span class="badge bg-light text-dark border ms-2">
-                            <?php echo bloggy_icon('bs', 'image-slash', '12', '#6c757d', 'me-1'); ?>
+                            <?php echo bloggy_icon('bs', 'image', '12', '#6c757d', 'me-1'); ?>
                             <?php echo LANG_TEMPLATE_TAGS_ADMININDEX_WITHOUT_IMAGE; ?>: <?php echo $stats['without_image']; ?>
                         </span>
                     </div>
                 </div>
-                
+
                 <div class="table-responsive">
                     <table class="table table-hover align-middle">
                         <thead class="table-light">
@@ -121,12 +121,12 @@
                                 <tr>
                                     <td style="width: 60px;">
                                         <?php if (!empty($tag['image'])) { ?>
-                                            <img src="/uploads/tags/<?php echo html($tag['image']); ?>" 
-                                                 alt="<?php echo html($tag['name']); ?>" 
+                                            <img src="/uploads/tags/<?php echo html($tag['image']); ?>"
+                                                 alt="<?php echo html($tag['name']); ?>"
                                                  class="rounded"
                                                  style="width: 40px; height: 40px; object-fit: cover;">
                                         <?php } else { ?>
-                                            <div class="bg-light rounded d-flex align-items-center justify-content-center" 
+                                            <div class="bg-light rounded d-flex align-items-center justify-content-center"
                                                  style="width: 40px; height: 40px;">
                                                 <?php echo bloggy_icon('bs', 'tag', '20', '#999'); ?>
                                             </div>
@@ -135,9 +135,9 @@
                                     <td>
                                         <strong><?php echo SettingsHelper::get('controller_tags', 'tag_prefix', '#'); ?><?php echo html($tag['name']); ?></strong>
                                         <?php if (!empty($tag['description'])) { ?>
-                                            <span class="ms-2" 
+                                            <span class="ms-2"
                                                   style="font-size: 12px; cursor: help; font-weight: 500; position: relative; bottom: 2px;"
-                                                  title="<?php echo html($tag['description']); ?>" 
+                                                  title="<?php echo html($tag['description']); ?>"
                                                   data-bs-toggle="tooltip"
                                                   data-bs-placement="top">
                                                 <?php echo bloggy_icon('bs', 'info', '16', '#236dcd', 'me-1'); ?>

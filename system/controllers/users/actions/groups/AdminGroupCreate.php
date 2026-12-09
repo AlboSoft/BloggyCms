@@ -2,16 +2,8 @@
 
 namespace users\actions\groups;
 
-/**
-* Действие создания новой группы пользователей в административной панели
-* @package users\actions\groups
-*/
 class AdminGroupCreate extends AdminGroupAction {
-    
-    /**
-    * Метод выполнения создания группы
-    * @return void
-    */
+
     public function execute() {
         try {
 
@@ -30,12 +22,7 @@ class AdminGroupCreate extends AdminGroupAction {
             $this->handleError($e);
         }
     }
-    
-    /**
-    * Обрабатывает POST-запрос на создание группы
-    * @return void
-    * @throws \Exception При ошибках валидации
-    */
+
     private function handlePostRequest() {
         if (empty($_POST['name'])) {
             throw new \Exception(LANG_ACTION_USERS_ADMINGROUPCREATE_ERROR_NAME_REQUIRED);
@@ -52,25 +39,16 @@ class AdminGroupCreate extends AdminGroupAction {
         \Notification::success(LANG_ACTION_USERS_ADMINGROUPCREATE_SUCCESS);
         $this->redirect(ADMIN_URL . '/user-groups');
     }
-    
-    /**
-    * Отображает форму создания группы
-    * @return void
-    */
+
     private function renderCreateForm() {
         $this->render('admin/user-groups/create', [
             'pageTitle' => LANG_ACTION_USERS_ADMINGROUPCREATE_PAGE_TITLE
         ]);
     }
-    
-    /**
-    * Обрабатывает ошибку при создании группы 
-    * @param \Exception $e Исключение
-    * @return void
-    */
+
     private function handleError($e) {
         \Notification::error($e->getMessage());
-        
+
         $this->render('admin/user-groups/create', [
             'group' => $_POST,
             'pageTitle' => LANG_ACTION_USERS_ADMINGROUPCREATE_PAGE_TITLE

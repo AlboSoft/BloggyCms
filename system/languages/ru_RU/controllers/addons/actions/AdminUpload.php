@@ -24,3 +24,9 @@ define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_NOT_INSTALLED', 'Пакет "%s" н
 define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_VERSION_MISMATCH', 'Неверная версия для обновления. Установлена версия: %s, требуется: %s');
 define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INSTALL_SCRIPT_FAILED', 'Скрипт установки вернул false');
 define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INSTALL_SCRIPT_ERROR', 'Ошибка выполнения install.php: ');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INVALID_CORE_TYPE', 'Для блока [core] поле update должно быть равно 1');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_MISSING_VERSIONS', 'Для пакета ядра в блоке [core] обязательны поля from и to');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_VERSION_MISMATCH', 'Версия из блока [core] (to = %s) не совпадает с версией пакета в блоке [version] (%s)');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_NOT_NEWER', 'Версия to (%s) должна быть новее версии from (%s)');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_FROM_MISMATCH', 'Пакет обновляет ядро с версии %s, а установлена версия %s');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_CONFIRM_REQUIRED', 'Пакет обновления ядра должен быть подтверждён в интерфейсе (флажок «Понимаю, что будет обновлён код движка»)');

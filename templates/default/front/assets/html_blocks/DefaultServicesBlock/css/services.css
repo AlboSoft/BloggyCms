@@ -246,7 +246,7 @@
     .services-character .services-grid.cols-4 {
         grid-template-columns: 1fr;
     }
-    
+
     .services-character .buttons {
         justify-content: center;
     }
@@ -256,7 +256,7 @@
     .services-character .buttons {
         flex-direction: column;
     }
-    
+
     .services-character .btn {
         width: 100%;
         justify-content: center;

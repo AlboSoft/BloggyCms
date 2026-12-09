@@ -39,3 +39,10 @@ define('LANG_TEMPLATE_CATEGORIES_FORM_ACCESS_PASSWORD_HINT', 'Все посты 
 define('LANG_TEMPLATE_CATEGORIES_FORM_SUBMIT_CREATE', 'Создать категорию');
 define('LANG_TEMPLATE_CATEGORIES_FORM_SUBMIT_UPDATE', 'Обновить категорию');
 define('LANG_TEMPLATE_CATEGORIES_FORM_CANCEL_BTN', 'Отмена');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_TITLE', 'Публикация постов пользователями');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_HINT', 'Правила создания постов в этой категории для пользователей сайта. Администраторы могут создавать посты всегда.');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_MODE_ALL', 'Разрешено всем пользователям с правом создания постов');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_MODE_GROUPS', 'Создание постов разрешено только группам');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_MODE_NONE', 'Запрещать создавать посты в этой категории пользователям');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_GROUPS_LABEL', 'Группы пользователей');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_GROUPS_HINT', 'Если ни одна группа не выбрана, создавать посты в категории не сможет никто, кроме администраторов.');

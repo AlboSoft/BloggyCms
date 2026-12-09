@@ -11,3 +11,7 @@ define('LANG_ACTION_AUTH_LOGIN_INVALID_CREDENTIALS', 'Invalid email or password.
 define('LANG_ACTION_AUTH_LOGIN_ACCOUNT_BLOCKED', 'Your account is blocked. Please contact the administrator.');
 define('LANG_ACTION_AUTH_LOGIN_WELCOME', 'Welcome, %s!');
 define('LANG_ACTION_AUTH_LOGIN_REGISTER_DISABLED_DEFAULT', 'New user registration is temporarily disabled');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_WITH_REASON', 'Your account is banned. Reason: %s. Period: %s. Please contact the site administrator.');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_NO_REASON', 'Your account is banned. Period: %s. Please contact the site administrator.');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_UNTIL', 'until %s');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_FOREVER', 'permanent');

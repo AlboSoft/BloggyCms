@@ -9,7 +9,11 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $current_lang === 'ru' ? 'Установка BloggyCMS' : 'BloggyCMS Installation'; ?></title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <?php
+    $cssVersion = @filemtime(__DIR__ . '/../assets/css/style.css') ?: '1';
+    $jsVersion = @filemtime(__DIR__ . '/../assets/js/script.js') ?: '1';
+    ?>
+    <link rel="stylesheet" href="assets/css/style.css?v=<?php echo $cssVersion; ?>">
 </head>
 <body class="install-page">
     <div class="install-wrapper">
@@ -25,14 +29,14 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                     </h1>
                     <p class="logo-subtitle"><?php echo $current_lang == 'ru' ? 'Установщик' : 'Installer'; ?></p>
                 </div>
-                
+
                 <div class="welcome-text">
                     <h2 class="welcome-title"><?php echo $current_lang == 'ru' ? 'Установка блога' : 'Blog Installation'; ?></h2>
                     <p class="welcome-desc">
                         <?php echo $current_lang == 'ru' ? 'Всего 4 простых шага отделяют вас от запуска современного блога на BloggyCMS' : 'Just 4 simple steps separate you from launching a modern blog on BloggyCMS'; ?>
                     </p>
                 </div>
-                
+
                 <div class="steps-list">
                     <div class="step-item <?php echo $step >= 1 ? ($step > 1 ? 'completed' : 'active') : ''; ?>">
                         <div class="step-icon">
@@ -47,7 +51,7 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                             <span class="step-desc"><?php echo $current_lang == 'ru' ? 'Требования PHP' : 'PHP Requirements'; ?></span>
                         </div>
                     </div>
-                    
+
                     <div class="step-item <?php echo $step >= 2 ? ($step > 2 ? 'completed' : 'active') : ''; ?>">
                         <div class="step-icon">
                             <?php if ($step > 2) { ?>
@@ -61,7 +65,7 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                             <span class="step-desc"><?php echo $current_lang == 'ru' ? 'Подключение MySQL' : 'MySQL Connection'; ?></span>
                         </div>
                     </div>
-                    
+
                     <div class="step-item <?php echo $step >= 3 ? ($step > 3 ? 'completed' : 'active') : ''; ?>">
                         <div class="step-icon">
                             <?php if ($step > 3) { ?>
@@ -75,7 +79,7 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                             <span class="step-desc"><?php echo $current_lang == 'ru' ? 'Учетная запись' : 'Account'; ?></span>
                         </div>
                     </div>
-                    
+
                     <div class="step-item <?php echo $step >= 4 ? 'active' : ''; ?>">
                         <div class="step-icon">
                             <?php if ($step >= 4) { ?>
@@ -90,7 +94,7 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="sidebar-footer">
                     <p>© <?php echo date('Y'); ?> BloggyCMS. <?php echo $current_lang == 'ru' ? 'Сделано в Сыктывкаре.' : 'Made in Syktivkar, Russia'; ?></p>
                     <a href="https://github.com/AlboSoft/BloggyCms" target="_blank" class="btn-github">
@@ -100,7 +104,7 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                 </div>
             </div>
         </div>
-        
+
         <div class="install-form-panel">
             <div class="form-inner">
                 <div class="install-card">
@@ -108,16 +112,16 @@ $current_lang = $_SESSION['install_lang'] ?? 'ru';
                         <a href="?lang=ru" style="display: inline-block; padding: 6px 16px; background: <?php echo $current_lang == 'ru' ? '#3498db' : '#f0f0f0'; ?>; color: <?php echo $current_lang == 'ru' ? '#ffffff' : '#333333'; ?>; border-radius: 6px; text-decoration: none; font-size: 13px; cursor: pointer;">Русский</a>
                         <a href="?lang=en" style="display: inline-block; padding: 6px 16px; background: <?php echo $current_lang == 'en' ? '#3498db' : '#f0f0f0'; ?>; color: <?php echo $current_lang == 'en' ? '#ffffff' : '#333333'; ?>; border-radius: 6px; text-decoration: none; font-size: 13px; cursor: pointer;">English</a>
                     </div>
-                    
+
                     <?php include $stepFile; ?>
                 </div>
             </div>
         </div>
     </div>
-    
+
     <script src="assets/js/confetti.js"></script>
-    <script src="assets/js/script.js"></script>
-    
+    <script src="assets/js/script.js?v=<?php echo $jsVersion; ?>"></script>
+
     <?php if ($step == 4) { ?>
         <script>
             setTimeout(function() {

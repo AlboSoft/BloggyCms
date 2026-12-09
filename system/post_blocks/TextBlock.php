@@ -1,6 +1,6 @@
 <?php
 class TextBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_TEXT_NAME;
     }
@@ -14,7 +14,7 @@ class TextBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-text-paragraph';
+        return 'text-paragraph';
     }
 
     public function getCategory(): string {
@@ -49,7 +49,7 @@ class TextBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $html = $content['content'] ?? $content['text'] ?? '';
-        
+
         if (empty(trim(strip_tags($html)))) {
             foreach ($content as $value) {
                 if (is_string($value) && trim($value) !== '') {
@@ -58,10 +58,10 @@ class TextBlock extends BasePostBlock {
                 }
             }
         }
-        
+
         $alignment = $settings['text_align'] ?? 'left';
         $charCount = strlen(strip_tags($html));
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-TextBlock full-content-preview">
@@ -69,7 +69,7 @@ class TextBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-text-left"></i>
+                            <?php echo bloggy_icon('bs', 'text-left', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -86,7 +86,7 @@ class TextBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -98,11 +98,11 @@ class TextBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-fonts"></i>
+                            <?php echo bloggy_icon('bs', 'fonts', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_TEXT_PREVIEW_EMPTY; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_TEXT_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_TEXT_PREVIEW_ADD_BTN; ?>
                             </button>
                         </div>
                     <?php } ?>
@@ -112,18 +112,18 @@ class TextBlock extends BasePostBlock {
         <?php
         return ob_get_clean();
     }
-    
+
     protected function getPreviewStats($content, $settings): string {
         $text = strip_tags($content['content'] ?? '');
         $charCount = strlen($text);
-        
+
         $stats = [];
         $stats[] = $charCount . ' ' . LANG_POSTBLOCK_TEXT_PREVIEW_CHARS;
-        
+
         if (!empty($settings['text_align']) && $settings['text_align'] !== 'left') {
             $stats[] = LANG_POSTBLOCK_TEXT_PREVIEW_ALIGN . $settings['text_align'];
         }
-        
+
         return implode(' · ', $stats);
     }
 
@@ -139,30 +139,30 @@ class TextBlock extends BasePostBlock {
             
             <div class="rich-text-toolbar mb-2 border rounded-top p-2 bg-light">
                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-command="bold" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_BOLD; ?>">
-                    <i class="bi bi-type-bold"></i>
+                    <?php echo bloggy_icon('bs', 'type-bold', null, 'currentColor'); ?>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-command="italic" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_ITALIC; ?>">
-                    <i class="bi bi-type-italic"></i>
+                    <?php echo bloggy_icon('bs', 'type-italic', null, 'currentColor'); ?>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-command="underline" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_UNDERLINE; ?>">
-                    <i class="bi bi-type-underline"></i>
+                    <?php echo bloggy_icon('bs', 'type-underline', null, 'currentColor'); ?>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary me-1" data-command="strikeThrough" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_STRIKE; ?>">
-                    <i class="bi bi-type-strikethrough"></i>
+                    <?php echo bloggy_icon('bs', 'type-strikethrough', null, 'currentColor'); ?>
                 </button>
                 <div class="vr mx-2"></div>
                 <button type="button" class="btn btn-sm btn-outline-primary" data-command="createLink" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_LINK; ?>">
-                    <i class="bi bi-link-45deg"></i> <?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_LINK_BTN; ?>
+                    <?php echo bloggy_icon('bs', 'link-45deg', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_LINK_BTN; ?>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-danger ms-1" data-command="unlink" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_UNLINK; ?>">
-                    <i class="bi bi-link-45deg"></i>
+                    <?php echo bloggy_icon('bs', 'link-45deg', null, 'currentColor'); ?>
                 </button>
                 <div class="vr mx-2"></div>
                 <button type="button" class="btn btn-sm btn-outline-dark" data-command="formatCode" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_CODE; ?>">
-                    <i class="bi bi-code-slash"></i> <?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_CODE_BTN; ?>
+                    <?php echo bloggy_icon('bs', 'code-slash', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_CODE_BTN; ?>
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary ms-1" data-command="removeFormat" title="<?php echo LANG_POSTBLOCK_TEXT_TOOLBAR_CLEAR; ?>">
-                    <i class="bi bi-eraser"></i>
+                    <?php echo bloggy_icon('bs', 'eraser', null, 'currentColor'); ?>
                 </button>
             </div>
 
@@ -204,7 +204,7 @@ class TextBlock extends BasePostBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $currentSettings = $this->validateAndNormalizeSettings($currentSettings);
-        
+
         $customClass = $currentSettings['custom_class'] ?? '';
         $textAlign = $currentSettings['text_align'] ?? 'left';
         $fontSize = $currentSettings['font_size'] ?? '';
@@ -273,7 +273,7 @@ class TextBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['content'] ?? '';
         $customClass = $settings['custom_class'] ?? '';
         $textAlign = $settings['text_align'] ?? 'left';
@@ -289,12 +289,12 @@ class TextBlock extends BasePostBlock {
         $presetClass = '';
         if ($presetId) {
             $presetClass = 'preset-' . (int)$presetId;
-            
+
             if (!empty($presetName)) {
                 $cleanPresetName = preg_replace('/[^a-z0-9_-]+/i', '-', strtolower($presetName));
                 $cleanPresetName = preg_replace('/-+/', '-', $cleanPresetName);
                 $cleanPresetName = trim($cleanPresetName, '-');
-                
+
                 if (!empty($cleanPresetName)) {
                     $presetClass .= ' preset-' . $cleanPresetName;
                 }
@@ -313,12 +313,12 @@ class TextBlock extends BasePostBlock {
         }
 
         $result = $template;
-        
+
         $result = str_replace('{custom_class}', trim($customClass . ' ' . $presetClass), $result);
         $safeText = strip_tags($text, '<b><i><u><s><a><br><p><div><span><strong><em><code>');
-        
+
         $result = str_replace('{content}', $safeText, $result);
-        
+
         if (!empty($style)) {
             $result = preg_replace(
                 '/class="([^"]*)"/',
@@ -326,7 +326,7 @@ class TextBlock extends BasePostBlock {
                 $result
             );
         }
-        
+
         $result = str_replace('{preset_id}', $presetId ? html($presetId) : '', $result);
         $result = str_replace('{preset_name}', $presetName ? html($presetName) : '', $result);
         $result = str_replace('{block_type}', $this->getSystemName(), $result);
@@ -352,13 +352,13 @@ class TextBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['content'])) {
                 $content['content'] = trim($_POST['content']['content']);
             }
         }
-        
+
         if (!isset($content['content'])) {
             $content['content'] = '<p>' . LANG_POSTBLOCK_TEXT_DEFAULT_CONTENT . '</p>';
         }
@@ -370,19 +370,19 @@ class TextBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
             $settings = array_merge($settings, $_POST['settings']);
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }
-        
+
         if (isset($settings['font_size'])) {
             $settings['font_size'] = trim($settings['font_size']);
         }
-        
+
         if (isset($settings['line_height'])) {
             $settings['line_height'] = trim($settings['line_height']);
         }
@@ -419,11 +419,11 @@ class TextBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['content' => $content];
         }
-        
+
         if (!is_array($content)) {
             return ['content' => (string)$content];
         }
-        
+
         return $content;
     }
 
@@ -432,18 +432,18 @@ class TextBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         $defaults = $this->getDefaultSettings();
         foreach ($defaults as $key => $value) {
             if (!isset($settings[$key])) {
                 $settings[$key] = $value;
             }
         }
-        
+
         return $settings;
     }
 }

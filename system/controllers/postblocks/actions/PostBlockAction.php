@@ -2,12 +2,8 @@
 
 namespace postblocks\actions;
 
-/**
-* Абстрактный базовый класс для всех действий модуля постблоков
-* @package postblocks\actions
-*/
 abstract class PostBlockAction {
-    
+
     protected $db;
     protected $params;
     protected $controller;
@@ -16,12 +12,7 @@ abstract class PostBlockAction {
     protected $systemName;
     protected $breadcrumbs;
     protected $pageTitle;
-    
-    /**
-    * Конструктор класса действия
-    * @param object $db Подключение к базе данных
-    * @param array $params Параметры запроса (по умолчанию [])
-    */
+
     public function __construct($db, $params = []) {
         $this->db = $db;
         $this->params = $params;
@@ -30,60 +21,54 @@ abstract class PostBlockAction {
         $this->breadcrumbs = new \BreadcrumbsManager($db);
         $this->pageTitle = '';
         \BreadcrumbsHelper::setManager($this->breadcrumbs);
+
+        $this->guardFrontAccess();
     }
-    
-    /**
-    * Устанавливает контроллер, вызывающий действие 
-    * @param object $controller Контроллер
-    * @return void
-    */
+
+    private function guardFrontAccess() {
+        $uri = (string)parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+
+        if ($uri === '' || strpos($uri, '/post-blocks/') === false || strpos($uri, '/admin/post-blocks/') !== false) {
+            return;
+        }
+
+        if (class_exists('PostAuthoringHelper') && \PostAuthoringHelper::canCreatePosts()) {
+            return;
+        }
+
+        if (!headers_sent()) {
+            http_response_code(403);
+            header('Content-Type: application/json; charset=utf-8');
+        }
+
+        $message = defined('LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION')
+            ? LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION
+            : 'Access denied';
+
+        echo json_encode(['success' => false, 'message' => $message], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
     public function setController($controller) {
         $this->controller = $controller;
     }
-    
-    /**
-    * Устанавливает системное имя постблока
-    * @param string $systemName Системное имя постблока
-    * @return void
-    */
+
     public function setSystemName($systemName) {
         $this->systemName = $systemName;
     }
-    
-    /**
-    * Абстрактный метод выполнения действия
-    * @return void
-    */
+
     abstract public function execute();
-    
-    /**
-    * Добавляет элемент в хлебные крошки
-    * @param string $title Название элемента
-    * @param string|null $url URL элемента
-    * @return self
-    */
+
     protected function addBreadcrumb($title, $url = null) {
         $this->breadcrumbs->add($title, $url);
         return $this;
     }
-    
-    /**
-    * Устанавливает заголовок страницы 
-    * @param string $title Заголовок
-    * @return self
-    */
+
     protected function setPageTitle($title) {
         $this->pageTitle = $title;
         return $this;
     }
-    
-    /**
-    * Рендерит шаблон с переданными данными
-    * @param string $template Путь к шаблону относительно папки views
-    * @param array $data Данные для передачи в шаблон
-    * @throws \Exception Если контроллер не установлен
-    * @return void
-    */
+
     protected function render($template, $data = []) {
         if ($this->controller) {
             if (!isset($data['breadcrumbs'])) {
@@ -97,12 +82,7 @@ abstract class PostBlockAction {
             throw new \Exception('Controller not set for Action');
         }
     }
-    
-    /**
-    * Выполняет перенаправление на указанный URL
-    * @param string $url URL для перенаправления
-    * @return void
-    */
+
     protected function redirect($url) {
         if ($this->controller) {
             $this->controller->redirect($url);
@@ -111,22 +91,13 @@ abstract class PostBlockAction {
             exit;
         }
     }
-    
-    /**
-    * Отправляет JSON-ответ и завершает выполнение
-    * @param array $data Данные для JSON-ответа
-    * @return void
-    */
+
     protected function jsonResponse($data) {
         header('Content-Type: application/json');
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
         exit;
     }
-    
-    /**
-    * Возвращает менеджер хлебных крошек
-    * @return \BreadcrumbsManager
-    */
+
     protected function getBreadcrumbs() {
         return $this->breadcrumbs;
     }

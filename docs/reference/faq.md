@@ -26,6 +26,18 @@ PHP 8.0+ с расширениями <code>pdo_mysql</code>, <code>mysqli</code>
 </details>
 
 <details>
+<summary><b>Почему после установки пакета ничего не изменилось?</b></summary>
+<br>
+Скорее всего пакет не применился: движок молча пропускает файл, если такого пути нет в белом списке или пакет собран не в той структуре (<code>package.ini</code> + <code>files/</code> + <code>install.php</code>). Посмотрите <code>system/logs/addons.log</code> — там по каждому пакету видно, что установлено, что заменено и что пропущено. Подробнее — в разделе <a href="../administrator/11-dopolneniya-i-obnovleniya.md">Дополнения и обновления</a>.
+</details>
+
+<details>
+<summary><b>Почему старый движок 1.0.0 не ставит пакет ядра 1.1.0?</b></summary>
+<br>
+Первая версия знает только дополнения и не понимает тип <code>core</code>. Переход 1.0.0 → 1.1.0 делается один раз вручную — папкой <code>update/</code> (или заменой файлов по инструкции). Начиная с 1.1.0 обновления ядра ставятся штатно через <b>Дополнения → Установить пакет</b>.
+</details>
+
+<details>
 <summary><b>Сайт отдаёт 404 на всех страницах. Почему?</b></summary>
 <br>
 Не работает переписывание URL. Apache: включите <code>mod_rewrite</code> и разрешите <code>AllowOverride All</code>. Nginx: добавьте <code>try_files $uri $uri/ /index.php?$query_string;</code>.
@@ -218,6 +230,12 @@ Shortcodes::add('year', fn($attrs) =&gt; date('Y'));</code></pre>
 <summary><b>Как обновить движок, не потеряв контент?</b></summary>
 <br>
 Бэкап → замена файлов движка (<code>index.php</code>, <code>system/</code>, <code>templates/default/</code>, <code>.htaccess</code>) → <b>не перезаписывать</b> <code>system/config/</code>, <code>uploads/</code> и свою тему. Проверить сайт и админку. Подробнее — в разделе <a href="../administrator/11-dopolneniya-i-obnovleniya.md">Дополнения и обновления</a>.
+</details>
+
+<details>
+<summary><b>Что сделать сразу после обновления?</b></summary>
+<br>
+Проверить бейдж версии в шапке админки и <code>system/logs/core_updates.log</code>, открыть пару страниц сайта и админки — и <b>удалить папку <code>update/</code></b> вместе с <code>backup/</code> и <code>update.log</code>: её файлы доступны из браузера.
 </details>
 
 <details>

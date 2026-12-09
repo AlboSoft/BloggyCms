@@ -5,7 +5,7 @@ class AdminSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_AUTH_SETTINGS_FIELDSET_AUTH, [
-                'icon' => 'bi bi-person',
+                'icon' => 'person',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('disable_restore', [
@@ -26,7 +26,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_AUTH_SETTINGS_FIELDSET_REGISTER, [
-                'icon' => 'bi bi-person-plus',
+                'icon' => 'person-plus',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('enable_register', [
@@ -43,7 +43,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_AUTH_SETTINGS_FIELDSET_ADMIN_ACCESS, [
-                'icon' => 'bi bi-gear',
+                'icon' => 'gear',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('show_qa', [
@@ -107,9 +107,9 @@ class AdminSettings {
                     ])
                 ]
             ]),
-            
+
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

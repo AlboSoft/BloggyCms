@@ -5,7 +5,7 @@ class AdminSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_STATS, [
-                'icon' => 'bi bi-bar-chart-fill',
+                'icon' => 'bar-chart-fill',
                 'columns' => '4',
                 'fields' => [
                     \FieldFactory::checkbox('all_posts', [
@@ -59,7 +59,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_POSTS_STATS, [
-                'icon' => 'bi bi-pencil-fill',
+                'icon' => 'pencil-fill',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::checkbox('last_posts', [
@@ -91,7 +91,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_DETAILED_STATS, [
-                'icon' => 'bi bi-graph-up',
+                'icon' => 'graph-up',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('show_detailed_stats', [
@@ -100,7 +100,7 @@ class AdminSettings {
                         'default' => true,
                         'switch' => true
                     ]),
-                    
+
                     \FieldFactory::select('stats_period', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_STATS_PERIOD,
                         'default' => 'month',
@@ -113,35 +113,35 @@ class AdminSettings {
                         ],
                         'show' => 'field:show_detailed_stats'
                     ]),
-                    
+
                     \FieldFactory::checkbox('show_publications_chart', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_SHOW_PUBLICATIONS_CHART,
                         'default' => true,
                         'switch' => true,
                         'show' => 'field:show_detailed_stats'
                     ]),
-                    
+
                     \FieldFactory::checkbox('show_popular_posts_chart', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_SHOW_POPULAR_POSTS_CHART,
                         'default' => true,
                         'switch' => true,
                         'show' => 'field:show_detailed_stats'
                     ]),
-                    
+
                     \FieldFactory::checkbox('show_liked_posts_chart', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_SHOW_LIKED_POSTS_CHART,
                         'default' => true,
                         'switch' => true,
                         'show' => 'field:show_detailed_stats'
                     ]),
-                    
+
                     \FieldFactory::checkbox('show_comments_chart', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_SHOW_COMMENTS_CHART,
                         'default' => true,
                         'switch' => true,
                         'show' => 'field:show_detailed_stats'
                     ]),
-                    
+
                     \FieldFactory::number('top_posts_limit', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_TOP_POSTS_LIMIT,
                         'default' => 5,
@@ -149,7 +149,7 @@ class AdminSettings {
                         'max' => 20,
                         'show' => 'field:show_detailed_stats'
                     ]),
-                    
+
                     \FieldFactory::select('chart_theme', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_CHART_THEME,
                         'default' => 'modern',
@@ -165,7 +165,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_QUICK_ACTIONS, [
-                'icon' => 'bi bi-lightning-charge-fill',
+                'icon' => 'lightning-charge-fill',
                 'columns' => '3',
                 'fields' => [
                     \FieldFactory::checkbox('add_post', [
@@ -209,7 +209,7 @@ class AdminSettings {
                         'switch' => true
                     ]),
                     \FieldFactory::select('position_btn', [
-                        'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_POSITION_BTN, 
+                        'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_POSITION_BTN,
                         'default' => 'bottom-right',
                         'options' => [
                             'bottom-right' => LANG_CONTROLLER_ADMINSETTINGS_OPTION_BOTTOM_RIGHT,
@@ -217,7 +217,7 @@ class AdminSettings {
                         ]
                     ]),
                     \FieldFactory::select('color_btn', [
-                        'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_COLOR_BTN, 
+                        'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_COLOR_BTN,
                         'default' => 'primary',
                         'options' => [
                             'success text-dark' => 'Success',
@@ -238,7 +238,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_SEARCH, [
-                'icon' => 'bi bi-search',
+                'icon' => 'search',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::checkbox('show_search', [
@@ -256,7 +256,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_HEADER, [
-                'icon' => 'bi bi-grid-1x2',
+                'icon' => 'grid-1x2',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::alert('header_info', [
@@ -273,7 +273,7 @@ class AdminSettings {
                         'switch' => true,
                         'column' => 12
                     ]),
-                    
+
                     \FieldFactory::image('logo_image', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_LOGO_IMAGE,
                         'upload_path' => 'uploads/settings/admin/',
@@ -281,7 +281,7 @@ class AdminSettings {
                         'show' => 'field:show_site_name_in_logo',
                         'column' => 6
                     ]),
-                    
+
                     \FieldFactory::string('custom_site_name', [
                         'title' => LANG_CONTROLLER_ADMINSETTINGS_FIELD_CUSTOM_SITE_NAME,
                         'hint' => LANG_CONTROLLER_ADMINSETTINGS_HINT_CUSTOM_SITE_NAME,
@@ -294,7 +294,7 @@ class AdminSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_ADMINSETTINGS_FIELDSET_NOTIFICATIONS, [
-                'icon' => 'bi bi-bell',
+                'icon' => 'bell',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::alert('notify_info', [
@@ -408,9 +408,9 @@ class AdminSettings {
                     ]),
                 ]
             ]),
-            
+
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

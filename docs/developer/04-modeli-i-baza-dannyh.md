@@ -198,17 +198,18 @@ API::clearCache();                   // сбросить кэш сканиров
 
 ## Схема данных
 
-В поставке 41 таблица. Префикс по умолчанию — `bloggy_` (задаётся при установке). Ключевые таблицы:
+В поставке 42 таблицы. Префикс по умолчанию — `bloggy_` (задаётся при установке). Ключевые таблицы:
 
 | Таблица | Что хранит |
 |---|---|
-| `posts` | Посты: заголовок, slug, категория, статус, обложка, SEO-поля, приватность, счётчики |
+| `posts` | Посты: заголовок, slug, категория, статус (`draft`/`pending`/`published`/`rejected`), обложка, SEO-поля, приватность, счётчики, след модерации (`moderation_reason`, `moderated_by`, `moderated_at`) |
 | `pages` | Страницы: иерархия (`parent_id`), контент, статус |
 | `categories`, `tags`, `post_tags` | Таксономия |
 | `comments` | Комментарии: `post_id`, `parent_id`, статус модерации |
 | `users`, `user_groups`, `users_groups`, `group_permissions` | Пользователи, группы, права |
-| `user_activity`, `user_sessions_online`, `login_attempts` | Активность, сессии, попытки входа |
-| `post_likes`, `bookmarks` | Лайки и закладки |
+| `user_activity`, `user_sessions_online`, `login_attempts`, `user_login_days` | Активность, сессии, попытки входа, уникальные дни входов |
+| `user_bans` | Блокировки: причина, срок, кто поставил и снял, `allow_login` |
+| `post_likes`, `post_reactions`, `bookmarks` | Лайки, реакции, закладки |
 | `post_blocks`, `page_blocks` | Блоки контента постов и страниц |
 | `block_types`, `post_block_settings`, `post_block_presets` | Настройки и пресеты пост-блоков |
 | `html_blocks`, `html_block_types` | HTML-блоки и их типы |

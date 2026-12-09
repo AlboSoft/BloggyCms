@@ -25,10 +25,10 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                     <div class="card-body">
                         <div class="mb-4">
                             <label class="form-label"><?php echo LANG_TEMPLATE_PAGES_CREATE_TITLE_LABEL; ?></label>
-                            <input type="text" 
-                                   class="form-control form-control-lg" 
-                                   name="title" 
-                                   value="<?php echo isset($data['title']) ? html($data['title']) : ''; ?>" 
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   name="title"
+                                   value="<?php echo isset($data['title']) ? html($data['title']) : ''; ?>"
                                    placeholder="<?php echo LANG_TEMPLATE_PAGES_CREATE_TITLE_PLACEHOLDER; ?>"
                                    required>
                         </div>
@@ -44,8 +44,8 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                     value="<?php echo isset($data['slug']) ? html($data['slug']) : ''; ?>"
                                     placeholder="<?php echo LANG_TEMPLATE_PAGES_CREATE_SLUG_PLACEHOLDER; ?>"
                                     title="<?php echo LANG_TEMPLATE_PAGES_CREATE_SLUG_TITLE; ?>">
-                                <button type="button" 
-                                        class="btn btn-outline-secondary" 
+                                <button type="button"
+                                        class="btn btn-outline-secondary"
                                         id="generate-slug-btn"
                                         title="<?php echo LANG_TEMPLATE_PAGES_CREATE_SLUG_GENERATE_BTN_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'magic', '16', '#000'); ?>
@@ -55,7 +55,7 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                 <?php echo LANG_TEMPLATE_PAGES_CREATE_SLUG_HINT; ?>
                             </div>
                         </div>
-                        
+
                         <div class="mb-0">
                             <div class="d-flex align-items-end justify-content-between mb-2">
                                 <label class="form-label mb-0"><?php echo LANG_TEMPLATE_PAGES_CREATE_CONTENT_TITLE; ?></label>
@@ -83,14 +83,14 @@ add_admin_css('templates/default/admin/assets/css/controllers/post-builder.css')
                                                     <span class="text-danger">*</span>
                                                 <?php } ?>
                                             </label>
-                                            
+
                                             <?php 
                                             $config = json_decode($field['config'] ?? '{}', true);
                                             $value = $config['default_value'] ?? '';
                                             ?>
-                                            
+
                                             <?php echo $fieldModel->renderFieldInput($field, $value, 'page', 0); ?>
-                                            
+
                                             <?php if (!empty($field['description'])) { ?>
                                                 <div class="form-text small"><?php echo html($field['description']); ?></div>
                                             <?php } ?>

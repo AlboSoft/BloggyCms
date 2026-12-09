@@ -15,22 +15,22 @@
             return serializer.serializeToString(svg);
         };
     }
-    
+
     class IconWithStyleField {
         constructor(fieldWrapper) {
             this.fieldWrapper = fieldWrapper;
             this.pickerId = fieldWrapper.dataset.pickerId;
             this.previewId = fieldWrapper.dataset.previewId;
             this.inputId = this.pickerId + '-input';
-            
+
             this.hiddenInput = document.getElementById(this.inputId);
             this.previewBox = document.getElementById(this.previewId);
-            
+
             this.currentSet = fieldWrapper.dataset.currentSet || '';
             this.currentName = fieldWrapper.dataset.currentName || '';
             this.currentColor = fieldWrapper.dataset.currentColor || '#000000';
             this.currentSize = parseInt(fieldWrapper.dataset.currentSize) || 24;
-            
+
             if (this.hiddenInput && this.hiddenInput.value) {
                 try {
                     const savedValue = JSON.parse(this.hiddenInput.value);
@@ -48,22 +48,22 @@
                     console.error('Error parsing saved icon value:', e);
                 }
             }
-            
+
             this.sizeMin = parseInt(fieldWrapper.dataset.sizeMin) || 8;
             this.sizeMax = parseInt(fieldWrapper.dataset.sizeMax) || 128;
             this.sizeStep = parseInt(fieldWrapper.dataset.sizeStep) || 2;
-            
+
             this.allowColor = fieldWrapper.dataset.allowColor === '1';
             this.allowSize = fieldWrapper.dataset.allowSize === '1';
             this.hasIcons = fieldWrapper.dataset.hasIcons === '1';
-            
+
             try {
                 this.iconsData = JSON.parse(fieldWrapper.dataset.iconsData);
             } catch(e) {
                 this.iconsData = {};
                 this.hasIcons = false;
             }
-            
+
             this.selectBtn = fieldWrapper.querySelector('.select-icon-btn');
             this.clearBtn = fieldWrapper.querySelector('.clear-icon-btn');
             this.colorInput = fieldWrapper.querySelector('.icon-color-input');
@@ -71,10 +71,10 @@
             this.sizeSlider = fieldWrapper.querySelector('.icon-size-slider');
             this.sizeNumber = fieldWrapper.querySelector('.icon-size-number');
             this.sizeValueSpan = fieldWrapper.querySelector('.icon-size-value');
-            
+
             this.init();
         }
-        
+
         init() {
             if (this.colorInput && this.colorText) {
                 const updateColor = (color) => {
@@ -85,7 +85,7 @@
                 this.colorInput.addEventListener('input', (e) => updateColor(e.target.value));
                 this.colorText.addEventListener('input', (e) => updateColor(e.target.value));
             }
-            
+
             if (this.sizeSlider && this.sizeNumber) {
                 const updateSize = (size) => {
                     size = parseInt(size);
@@ -97,11 +97,11 @@
                 this.sizeSlider.addEventListener('input', (e) => updateSize(e.target.value));
                 this.sizeNumber.addEventListener('change', (e) => updateSize(e.target.value));
             }
-            
+
             if (this.selectBtn) {
                 this.selectBtn.addEventListener('click', () => this.openIconSelector());
             }
-            
+
             if (this.clearBtn) {
                 this.clearBtn.addEventListener('click', () => this.clearIcon());
             }
@@ -110,18 +110,18 @@
                 this.updatePreview(this.currentSet, this.currentName, this.currentColor, this.currentSize);
             }
         }
-        
+
         updateIconProperty(property, value) {
             if (!this.hiddenInput) return;
             let currentValue = {};
-            try { 
-                currentValue = JSON.parse(this.hiddenInput.value); 
-            } catch(e) { 
-                currentValue = {}; 
+            try {
+                currentValue = JSON.parse(this.hiddenInput.value);
+            } catch(e) {
+                currentValue = {};
             }
             currentValue[property] = value;
             this.hiddenInput.value = JSON.stringify(currentValue);
-            
+
             const set = currentValue.set || this.currentSet;
             const name = currentValue.name || this.currentName;
             const color = currentValue.color || this.currentColor;
@@ -130,7 +130,7 @@
                 this.updatePreview(set, name, color, size);
             }
         }
-        
+
         updatePreview(set, name, color, size) {
             if (!this.previewBox) return;
             const svgHtml = bloggy_icon(set, name, size + ' ' + size, color, '');
@@ -143,7 +143,7 @@
                 this.clearBtn.style.display = 'block';
             }
         }
-        
+
         clearIcon() {
             if (!this.hiddenInput) return;
             this.hiddenInput.value = JSON.stringify({});
@@ -156,16 +156,16 @@
             this.currentSet = '';
             this.currentName = '';
         }
-        
+
         openIconSelector() {
             if (!this.hasIcons) {
                 alert(lang === 'ru' ? 'Иконки не найдены. Проверьте папку templates/default/admin/icons/' : 'Icons not found. Check the templates/default/admin/icons/ folder.');
                 return;
             }
-            
+
             const self = this;
             const modalId = 'iconSelectorModal_' + Date.now();
-            
+
             const modalHtml = `
             <div id="${modalId}" class="icon-selector-modal" style="position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.5);z-index:10000;display:flex;align-items:center;justify-content:center;">
                 <div style="background:white;border-radius:8px;width:90%;max-width:1000px;max-height:80%;overflow:hidden;display:flex;flex-direction:column;">
@@ -192,16 +192,16 @@
                     </div>
                 </div>
             </div>`;
-            
+
             document.body.insertAdjacentHTML('beforeend', modalHtml);
             const modalElement = document.getElementById(modalId);
             const contentContainer = document.getElementById(modalId + '-content');
             let selectedIconData = null;
-            
+
             modalElement.querySelectorAll('.close-modal').forEach(btn => {
                 btn.addEventListener('click', () => modalElement.remove());
             });
-            
+
             const setFilter = modalElement.querySelector('.icon-set-filter');
             for (const set in this.iconsData) {
                 const option = document.createElement('option');
@@ -209,31 +209,31 @@
                 option.textContent = this.iconsData[set].name || set;
                 setFilter.appendChild(option);
             }
-            
+
             const renderIcons = () => {
                 const selectedSet = setFilter.value;
                 const searchTerm = modalElement.querySelector('.icon-search-input').value.toLowerCase();
                 let html = '';
                 let hasAnyIcons = false;
-                
+
                 for (const set in self.iconsData) {
                     if (selectedSet !== 'all' && selectedSet !== set) continue;
-                    
+
                     const setData = self.iconsData[set];
                     const templateName = setData.name || set;
                     let setHasIcons = false;
                     let setHtml = '<h6 class="mt-3 mb-2">' + templateName + '</h6>';
                     setHtml += '<div class="row g-2 mb-3">';
-                    
+
                     if (setData.icons && setData.icons.length) {
                         for (const icon of setData.icons) {
                             const iconId = icon.id;
                             const preview = icon.preview;
-                            
+
                             if (searchTerm && !iconId.toLowerCase().includes(searchTerm)) {
                                 continue;
                             }
-                            
+
                             setHasIcons = true;
                             hasAnyIcons = true;
                             setHtml += `
@@ -250,19 +250,19 @@
                         }
                     }
                     setHtml += '</div>';
-                    
+
                     if (setHasIcons) {
                         html += setHtml;
                     }
                 }
-                
+
                 if (!hasAnyIcons) {
                     contentContainer.innerHTML = `<div class="alert alert-info text-center py-5">${lang === 'ru' ? 'Иконки не найдены' : 'Icons not found'}</div>`;
                     return;
                 }
-                
+
                 contentContainer.innerHTML = html;
-                
+
                 const iconItems = contentContainer.querySelectorAll('.icon-item');
                 iconItems.forEach(item => {
                     item.addEventListener('click', function() {
@@ -279,10 +279,10 @@
                     });
                 });
             };
-            
+
             setFilter.addEventListener('change', () => renderIcons());
             modalElement.querySelector('.icon-search-input').addEventListener('input', () => renderIcons());
-            
+
             const confirmBtn = modalElement.querySelector('.icon-select-confirm-btn');
             confirmBtn.addEventListener('click', () => {
                 if (selectedIconData) {
@@ -290,17 +290,17 @@
                     modalElement.remove();
                 }
             });
-            
+
             renderIcons();
         }
-        
+
         applySelectedIcon(set, name) {
             if (!this.hiddenInput) return;
             let currentValue = {};
-            try { 
-                currentValue = JSON.parse(this.hiddenInput.value); 
-            } catch(e) { 
-                currentValue = {}; 
+            try {
+                currentValue = JSON.parse(this.hiddenInput.value);
+            } catch(e) {
+                currentValue = {};
             }
             currentValue.set = set;
             currentValue.name = name;
@@ -310,23 +310,23 @@
             this.updatePreview(set, name, color, size);
         }
     }
-    
+
     function initIconFields() {
         document.querySelectorAll('.icon-with-style-field').forEach(field => {
-            try { 
-                new IconWithStyleField(field); 
-            } catch(e) { 
-                console.error('Error initializing icon field:', e); 
+            try {
+                new IconWithStyleField(field);
+            } catch(e) {
+                console.error('Error initializing icon field:', e);
             }
         });
     }
-    
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initIconFields);
     } else {
         initIconFields();
     }
-    
+
     if (typeof MutationObserver !== 'undefined') {
         const observer = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {

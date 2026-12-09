@@ -44,3 +44,6 @@ define('LANG_TEMPLATE_POSTBLOCKS_INDEX_PREVIEW_PRESET_LABEL', 'Пресет');
 define('LANG_TEMPLATE_POSTBLOCKS_INDEX_TOGGLE_SAVED', 'Настройки блока обновлены');
 define('LANG_TEMPLATE_POSTBLOCKS_INDEX_TOGGLE_ERROR', 'Не удалось сохранить настройку');
 define('LANG_TEMPLATE_POSTBLOCKS_INDEX_TOGGLE_DISABLED_WARNING', 'Блок отключён и не будет отображаться в конструкторах');
+define('LANG_TEMPLATE_POSTBLOCKS_INDEX_STAT_FRONTEND', 'на сайте');
+define('LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_FRONTEND', 'На сайте');
+define('LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_FRONTEND_HINT', 'Разрешить использование постблока при создании поста на сайте');

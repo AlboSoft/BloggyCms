@@ -16,3 +16,6 @@ define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_MISSING_VERSION', 'package.ini mis
 define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_MISSING_INSTALL_OR_UPDATE', 'package.ini must have [install] or [update] block');
 define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_INVALID_INSTALL_TYPE', 'For [install] block type field must be "install"');
 define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_INVALID_UPDATE_TYPE', 'For [update] block type field must be "update"');
+define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CORE_UNKNOWN_VERSION', 'Failed to detect the current engine version (system/config/version.ini)');
+define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CORE_FROM_MISMATCH', 'The package updates the core from version %s, but version %s is installed');
+define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CORE_NOT_NEWER', 'The to version (%s) must be newer than the from version (%s)');

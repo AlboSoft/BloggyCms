@@ -2,20 +2,12 @@
 
 namespace comments\actions;
 
-/**
-* Действие добавления нового комментария
-* @package comments\actions
-*/
 class Add extends CommentAction {
-    
-    /**
-    * Метод выполнения добавления комментария
-    * @return void
-    */
+
     public function execute() {
 
         $isAjax = $this->isAjaxRequest();
-        
+
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             if ($isAjax) {
                 http_response_code(405);
@@ -30,7 +22,7 @@ class Add extends CommentAction {
             }
             return;
         }
-        
+
         try {
             if (!\CsrfToken::verifyRequest()) {
                 $this->sendError('Invalid security token', $isAjax);
@@ -70,6 +62,11 @@ class Add extends CommentAction {
                 return;
             }
 
+            if (!empty($_SESSION['user_id']) && class_exists('UserBanHelper') && \UserBanHelper::isBanned((int)$_SESSION['user_id'])) {
+                $this->sendError(LANG_ACTION_COMMENTS_ADD_BANNED, $isAjax);
+                return;
+            }
+
             $post = $this->postModel->getById((int)$_POST['post_id']);
             if (!$post) {
                 $this->sendError(LANG_ACTION_COMMENTS_ADD_POST_NOT_FOUND, $isAjax);
@@ -88,7 +85,7 @@ class Add extends CommentAction {
 
             $authorName = LANG_ACTION_COMMENTS_ADD_ANONYMOUS;
             $currentUserId = $this->getCurrentUserId();
-            
+
             if ($currentUserId) {
                 $user = $this->userModel->getById($currentUserId);
                 $authorName = $user['display_name'] ?? $user['username'] ?? LANG_ACTION_COMMENTS_ADD_USER;
@@ -112,47 +109,64 @@ class Add extends CommentAction {
             ];
 
             $result = $this->commentModel->addComment($data);
-            
+
             if ($result) {
                 $commentId = $this->db->lastInsertId();
-                
+
                 if ($currentUserId) {
                     try {
                         $achievementTriggers = new \AchievementTriggers($this->db);
                         $achievementTriggers->onCommentCreated($currentUserId);
                     } catch (\Exception $e) {}
                 }
-                
+
                 $notificationSetting = \SettingsHelper::get('controller_notifications', 'variables', 'pending');
-        
-                if ($notificationSetting === 'all' || 
+
+                if ($notificationSetting === 'all' ||
                     ($notificationSetting === 'pending' && $status === 'pending')) {
                     $this->sendNewCommentNotification($commentId, $data);
                 }
-                
+
+                if ($status === 'approved' && class_exists('NotificationModel')) {
+                    try {
+                        (new \NotificationModel($this->db))->notifyPostComment($commentId);
+                    } catch (\Throwable $e) {}
+                }
+
+                if ($currentUserId && class_exists('NotificationModel')) {
+                    try {
+                        $authorNotifier = new \NotificationModel($this->db);
+                        if ($status === 'pending') {
+                            $authorNotifier->notifyCommentPending($commentId);
+                        } else {
+                            $authorNotifier->notifyCommentApproved($commentId);
+                        }
+                    } catch (\Throwable $e) {}
+                }
+
                 if ($isAjax) {
                     $comment = $this->commentModel->getCommentById($commentId);
                     $commentData = $this->controller->getCommentWithUserData($comment);
-                    
+
                     $response = [
                         'success' => true,
                         'comment' => $commentData,
                         'is_admin' => $this->isAdmin(),
                         'needs_moderation' => $status === 'pending',
                         'captcha_html' => \CaptchaHelper::isRequiredForComments() ? \CaptchaHelper::renderForComments() : '',
-                        'message' => $status === 'approved' 
+                        'message' => $status === 'approved'
                             ? LANG_ACTION_COMMENTS_ADD_SUCCESS_APPROVED
                             : LANG_ACTION_COMMENTS_ADD_SUCCESS_PENDING
                     ];
-                    
+
                     header('Content-Type: application/json');
                     echo json_encode($response);
                     return;
-                } 
+                }
                 else {
                     if ($status === 'pending') {
                         \Notification::success(LANG_ACTION_COMMENTS_ADD_PENDING_NOTICE);
-                        
+
                         $post = $this->postModel->getById($_POST['post_id']);
                         if ($post) {
                             $redirectUrl = BASE_URL . '/post/' . $post['slug'] . '?pending_comment=1&scroll_to_comment=1';
@@ -166,10 +180,10 @@ class Add extends CommentAction {
             } else {
                 throw new \Exception(LANG_ACTION_COMMENTS_ADD_SAVE_ERROR);
             }
-            
+
         } catch (\Exception $e) {
             $message = LANG_ACTION_COMMENTS_ADD_ERROR . $e->getMessage();
-            
+
             if ($isAjax) {
                 http_response_code(500);
                 header('Content-Type: application/json');
@@ -181,19 +195,13 @@ class Add extends CommentAction {
                 \Notification::error($message);
             }
         }
-        
+
         if (!$isAjax) {
             $redirectUrl = $_SERVER['HTTP_REFERER'] ?? BASE_URL . '/post/' . ($_POST['post_id'] ?? '');
             $this->redirect($redirectUrl);
         }
     }
-    
-    /**
-    * Отправка сообщения об ошибке
-    * @param string $message Текст сообщения об ошибке
-    * @param bool $isAjax Является ли запрос AJAX-запросом
-    * @return void
-    */
+
     private function sendError($message, $isAjax, bool $refreshCaptcha = false) {
         if ($isAjax) {
             http_response_code(400);
@@ -212,17 +220,11 @@ class Add extends CommentAction {
         }
     }
 
-    /**
-    * Отправка уведомления о новом комментарии
-    * @param int $commentId ID созданного комментария
-    * @param array $commentData Данные комментария
-    * @return bool Результат отправки уведомления
-    */
     private function sendNewCommentNotification($commentId, $commentData) {
         try {
             if (class_exists('NotificationModel')) {
                 $notificationModel = new \NotificationModel($this->db);
-                
+
                 return $notificationModel->addNewCommentNotification($commentId, [
                     'user_id' => $commentData['user_id'] ?? null,
                     'author_name' => $commentData['author_name'] ?? LANG_ACTION_COMMENTS_ADD_ANONYMOUS,
@@ -230,7 +232,7 @@ class Add extends CommentAction {
                 ]);
             }
         } catch (\Exception $e) {}
-        
+
         return false;
     }
 }

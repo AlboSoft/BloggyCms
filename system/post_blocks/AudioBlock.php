@@ -1,15 +1,10 @@
 <?php
 
-/**
-* Аудио-блок для вставки аудиофайлов в пост или страницу
-* @package PostBlocks
-*/
 class AudioBlock extends BasePostBlock {
 
     public function getName(): string {
         return LANG_POSTBLOCK_AUDIO_NAME;
     }
-
 
     public function getSystemName(): string {
         return 'AudioBlock';
@@ -20,7 +15,7 @@ class AudioBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-file-music';
+        return 'file-music';
     }
 
     public function getCategory(): string {
@@ -103,13 +98,13 @@ class AudioBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $srcMp3 = $content['src_mp3'] ?? '';
         $caption = $content['caption'] ?? '';
         $customClass = html($settings['custom_class'] ?? '');
-        
+
         $hasAudio = !empty($srcMp3);
-        
+
         $mp3Url = '';
         if ($hasAudio) {
             if (filter_var($srcMp3, FILTER_VALIDATE_URL)) {
@@ -118,7 +113,7 @@ class AudioBlock extends BasePostBlock {
                 $mp3Url = BASE_URL . $srcMp3;
             }
         }
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-AudioBlock full-content-preview">
@@ -126,7 +121,7 @@ class AudioBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-file-music"></i>
+                            <?php echo bloggy_icon('bs', 'file-music', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -153,7 +148,7 @@ class AudioBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -164,14 +159,14 @@ class AudioBlock extends BasePostBlock {
                             <div class="audio-player-preview border rounded p-3 bg-light">
                                 <div class="d-flex align-items-center justify-content-center">
                                     <div class="text-center">
-                                        <i class="bi bi-file-music display-4 text-primary mb-2"></i>
+                                        <?php echo bloggy_icon('bs', 'file-music', null, 'currentColor', 'display-4 text-primary mb-2'); ?>
                                         <div class="audio-player-mockup">
                                             <div class="btn-group" role="group">
                                                 <button class="btn btn-outline-secondary btn-sm" disabled>
-                                                    <i class="bi bi-play-fill"></i>
+                                                    <?php echo bloggy_icon('bs', 'play-fill', null, 'currentColor'); ?>
                                                 </button>
                                                 <button class="btn btn-outline-secondary btn-sm" disabled>
-                                                    <i class="bi bi-pause-fill"></i>
+                                                    <?php echo bloggy_icon('bs', 'pause-fill', null, 'currentColor'); ?>
                                                 </button>
                                             </div>
                                             <div class="mt-2">
@@ -187,7 +182,7 @@ class AudioBlock extends BasePostBlock {
                             <?php if (!empty($caption)) { ?>
                                 <div class="audio-caption mt-2 text-center">
                                     <small class="text-muted">
-                                        <i class="bi bi-music-note me-1"></i>
+                                        <?php echo bloggy_icon('bs', 'music-note', null, 'currentColor', 'me-1'); ?>
                                         <?= html(mb_substr($caption, 0, 60)) ?>
                                         <?php if (mb_strlen($caption) > 60) { ?>...<?php } ?>
                                     </small>
@@ -196,11 +191,11 @@ class AudioBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-file-music"></i>
+                            <?php echo bloggy_icon('bs', 'file-music', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_AUDIO_PREVIEW_EMPTY_TITLE; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_AUDIO_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_AUDIO_PREVIEW_ADD_BTN; ?>
                             </button>
                         </div>
                     <?php } ?>
@@ -214,22 +209,22 @@ class AudioBlock extends BasePostBlock {
     public function getEditorHtml($settings = [], $content = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $srcMp3 = $content['src_mp3'] ?? '';
         $caption = $content['caption'] ?? '';
         $customClass = html($settings['custom_class'] ?? '');
-        
+
         if (empty($srcMp3)) {
             return '
             <div class="post-block-audio-preview text-center p-3 bg-light border rounded">
-                <i class="bi bi-file-music fs-1 text-muted"></i>
+                ' . bloggy_icon('bs', 'file-music', null, 'currentColor', 'fs-1 text-muted') . '
                 <p class="text-muted mt-2 mb-0">' . LANG_POSTBLOCK_AUDIO_EDITOR_EMPTY . '</p>
                 <small class="text-secondary">' . LANG_POSTBLOCK_AUDIO_EDITOR_HINT . '</small>
             </div>';
         }
-        
+
         $mp3Url = filter_var($srcMp3, FILTER_VALIDATE_URL) ? $srcMp3 : BASE_URL . $srcMp3;
-        
+
         ob_start();
         ?>
         <div class="post-block-audio-preview <?= $customClass ?>">
@@ -244,7 +239,7 @@ class AudioBlock extends BasePostBlock {
             
             <?php if (!empty($caption)) { ?>
                     <figcaption class="audio-caption mt-2 small text-muted">
-                        <i class="bi bi-music-note me-1"></i>
+                        <?php echo bloggy_icon('bs', 'music-note', null, 'currentColor', 'me-1'); ?>
                         <?= html($caption) ?>
                     </figcaption>
                 </figure>
@@ -259,7 +254,7 @@ class AudioBlock extends BasePostBlock {
 
         $srcMp3 = $content['src_mp3'] ?? '';
         $caption = html($content['caption'] ?? '');
-        
+
         $hasFile = !empty($srcMp3);
         $isExternal = $hasFile && filter_var($srcMp3, FILTER_VALIDATE_URL);
         $fileName = '';
@@ -276,7 +271,7 @@ class AudioBlock extends BasePostBlock {
                 <?php if ($hasFile && !$isExternal) { ?>
                     <div class="current-file mb-2 p-2 bg-light border rounded">
                         <div class="d-flex align-items-center">
-                            <i class="bi bi-file-music me-2 text-primary"></i>
+                            <?php echo bloggy_icon('bs', 'file-music', null, 'currentColor', 'me-2 text-primary'); ?>
                             <span class="flex-grow-1"><?= html($fileName) ?></span>
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="remove_audio" value="1" id="removeAudio">
@@ -394,7 +389,7 @@ class AudioBlock extends BasePostBlock {
 
     public function prepareContent($content): array {
         $content = parent::prepareContent($content);
-        
+
         $oldSrcMp3 = $content['src_mp3'] ?? '';
 
         if (isset($_POST['remove_audio']) && $_POST['remove_audio'] == '1') {
@@ -430,7 +425,7 @@ class AudioBlock extends BasePostBlock {
                 }
 
                 $file = $_FILES['audio_file'];
-                
+
                 if ($file['size'] > 20 * 1024 * 1024) {
                     throw new Exception(LANG_POSTBLOCK_AUDIO_ERROR_FILE_TOO_LARGE);
                 }
@@ -460,7 +455,7 @@ class AudioBlock extends BasePostBlock {
                 }
 
                 $content['src_mp3'] = '/uploads/audio/' . $safeName;
-                
+
             } catch (Exception $e) {
                 \Notification::error(LANG_POSTBLOCK_AUDIO_ERROR_UPLOAD . $e->getMessage());
                 $content['src_mp3'] = $oldSrcMp3;
@@ -480,11 +475,11 @@ class AudioBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
             $settings = array_merge($settings, $_POST['settings']);
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }
@@ -513,7 +508,7 @@ class AudioBlock extends BasePostBlock {
 
         $captionHtml = '';
         if (!empty($caption)) {
-            $captionHtml = '<figcaption class="audio-caption"><i class="bi bi-music-note me-1"></i>' . html($caption) . '</figcaption>';
+            $captionHtml = '<figcaption class="audio-caption">' . bloggy_icon('bs', 'music-note', null, 'currentColor', 'me-1') . '' . html($caption) . '</figcaption>';
         }
 
         $presetClass = '';
@@ -551,11 +546,11 @@ class AudioBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['src_mp3' => '', 'caption' => ''];
         }
-        
+
         if (!is_array($content)) {
             return ['src_mp3' => '', 'caption' => ''];
         }
-        
+
         return $content;
     }
 
@@ -564,11 +559,11 @@ class AudioBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 

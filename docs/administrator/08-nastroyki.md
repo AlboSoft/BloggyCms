@@ -60,12 +60,13 @@
 
 | Модуль | Примеры настроек |
 |---|---|
-| **Посты** (`posts`) | Что показывать на главной (`homepage_type`), постов на страницу, поведение 18+ (`adult_content_action`, `adult_min_age`), запоминать решение (`adult_remember_decision`) |
+| **Посты** (`posts`) | Что показывать на главной (`homepage_type`), постов на страницу, реакции (`enable_reactions`, `reactions_allow_guests`, `reactions_custom_set`, `reactions_list`), поведение 18+ (`adult_content_action`, `adult_min_age`), запоминать решение (`adult_remember_decision`) |
 | **Комментарии** (`comments`) | Глубина ответов, значки, эмодзи, премодерация |
 | **Категории** (`categories`) | Раскладка, количество на странице, показ описаний и картинок |
 | **Теги** (`tags`) | Сколько тегов показывать на фронтенде |
 | **Авторизация** (`auth`) | Капча, лимиты попыток, регистрация, восстановление пароля |
 | **Уведомления** (`notifications`) | Уведомлять ли об ошибках и регистрациях |
+| **Пользователи** (`users`) | Скрывать список участников от гостей (`hide_users_list_from_guests`), доступность профилей админов (`admin_profile_for_guests`), показывать забаненных (`show_banned_users`) |
 | **Админ-панель** (`admin`) | Что показывать на дашборде, какие кнопки, логотип |
 
 > [!NOTE]
@@ -94,6 +95,8 @@
 // Вывод иконки в теме
 echo bloggy_icon('bs', 'rocket-takeoff', 24, '#ff6b35');
 ```
+
+Иконки берутся из SVG-спрайтов `templates/default/admin/icons/*.svg` — тех же, что использует админка. В JavaScript есть двойник `bloggyIcon('rocket-takeoff', '24')`. Никакие шрифтовые наборы подключать не нужно. Подробнее — [Ассеты и фронтенд](../developer/10-assets-i-frontend.md#иконки-bloggy_icon-и-bloggyicon).
 
 ---
 

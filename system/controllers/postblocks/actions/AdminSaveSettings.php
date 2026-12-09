@@ -2,24 +2,15 @@
 
 namespace postblocks\actions;
 
-/**
-* Быстрое сохранение настроек постблока из списка (переключатели «в постах» / «на страницах») без перехода на страницу редактирования
-* @package postblocks\actions
-* @extends PostBlockAction
-*/
 class AdminSaveSettings extends PostBlockAction {
-    
-    /**
-    * Метод выполнения сохранения настроек
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
             $input = json_decode(file_get_contents('php://input'), true);
-            
+
             if (!is_array($input)) {
                 $input = $_POST;
             }
@@ -44,6 +35,9 @@ class AdminSaveSettings extends PostBlockAction {
                 'enable_in_pages' => array_key_exists('enable_in_pages', $input)
                     ? (bool)$input['enable_in_pages']
                     : (bool)($current['enable_in_pages'] ?? true),
+                'allow_frontend' => array_key_exists('allow_frontend', $input)
+                    ? (bool)$input['allow_frontend']
+                    : (bool)($current['allow_frontend'] ?? true),
                 'template' => $current['template'] ?? ''
             ];
 

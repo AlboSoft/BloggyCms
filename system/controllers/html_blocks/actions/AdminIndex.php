@@ -2,9 +2,6 @@
 
 namespace html_blocks\actions;
 
-/**
-* Действие отображения списка HTML-блоков в админ-панели.
-*/
 class AdminIndex extends HtmlBlockAction {
 
     public function execute() {

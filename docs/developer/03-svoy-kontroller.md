@@ -332,7 +332,7 @@ class ReviewSettings
     {
         $fieldsets = [
             new \Fieldset('Настройки отзывов', [
-                'icon'    => 'bi bi-star',
+                'icon'    => 'star',
                 'columns' => '12',
                 'fields'  => [
                     \FieldFactory::number('per_page', [

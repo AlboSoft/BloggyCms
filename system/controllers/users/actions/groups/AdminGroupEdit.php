@@ -2,16 +2,8 @@
 
 namespace users\actions\groups;
 
-/**
-* Действие редактирования группы пользователей в административной панели
-* @package users\actions\groups
-*/
 class AdminGroupEdit extends AdminGroupAction {
-    
-    /**
-    * Метод выполнения редактирования группы
-    * @return void
-    */
+
     public function execute() {
         try {
 
@@ -41,13 +33,7 @@ class AdminGroupEdit extends AdminGroupAction {
             $this->redirect(ADMIN_URL . '/user-groups');
         }
     }
-    
-    /**
-    * Обрабатывает POST-запрос на обновление группы
-    * @param int $id ID группы
-    * @return void
-    * @throws \Exception При ошибках валидации
-    */
+
     private function handlePostRequest($id) {
 
         if (empty($_POST['name'])) {
@@ -65,12 +51,7 @@ class AdminGroupEdit extends AdminGroupAction {
         \Notification::success(LANG_ACTION_USERS_ADMINGROUPEDIT_SUCCESS);
         $this->redirect(ADMIN_URL . '/user-groups');
     }
-    
-    /**
-    * Отображает форму редактирования группы
-    * @param array $group Данные группы
-    * @return void
-    */
+
     private function renderEditForm($group) {
         $this->render('admin/user-groups/edit', [
             'group' => $group,

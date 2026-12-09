@@ -1,12 +1,10 @@
 <?php
-/**
- * Template Name: Шаблон статичной страницы
- */
+
 ?>
 
 <div class="tg-page">
     <div class="tg-container">
-        
+
         <div class="tg-two-columns">
             <div class="tg-page-main">
                 <div class="tg-page-card">
@@ -35,15 +33,15 @@
                                 </div>
                             <?php } ?>
                         <?php } ?>
-                        
+
                         <?php
                             $fieldModel = new FieldModel($this->db);
                             $customFields = $fieldModel->getActiveByEntityType('page');
                         ?>
-                        
-                        <?php if (!empty($customFields)) { 
+
+                        <?php if (!empty($customFields)) {
                             $hasValues = false;
-                            foreach ($customFields as $field) { 
+                            foreach ($customFields as $field) {
                                 $value = $fieldModel->getFieldValue('page', $page['id'], $field['system_name']);
                                 if (!empty($value)) {
                                     $hasValues = true;
@@ -51,12 +49,12 @@
                                 }
                             }
                         ?>
-                        
+
                         <?php if ($hasValues) { ?>
                             <div class="tg-custom-fields">
-                                <?php foreach ($customFields as $field) { 
+                                <?php foreach ($customFields as $field) {
                                     $value = $fieldModel->getFieldValue('page', $page['id'], $field['system_name']);
-                                    if (!empty($value)) { 
+                                    if (!empty($value)) {
                                 ?>
                                 <div class="tg-custom-field-block">
                                     <span class="tg-custom-field-label"><?php echo html($field['name']); ?>:</span>
@@ -71,7 +69,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="tg-page-sidebar">
                 <div class="tg-sidebar-card">
                     <div class="tg-sidebar-widget">
@@ -93,6 +91,6 @@
                 </div>
             </div>
         </div>
-        
+
     </div>
 </div>

@@ -2,22 +2,8 @@
 
 namespace postblocks\actions;
 
-/**
-* Получает «чертёж» постблока: контент по умолчанию, настройки по умолчанию
-* и список пресетов оформления — одним ответом.
-*
-* Конструктор контента использует этот метод, чтобы добавление блока
-* требовало одного запроса вместо трёх.
-*
-* @package postblocks\actions
-* @extends PostBlockAction
-*/
 class AdminGetBlockBlueprint extends PostBlockAction {
 
-    /**
-    * Метод выполнения получения чертежа блока
-    * @return void
-    */
     public function execute() {
 
         header('Content-Type: application/json');

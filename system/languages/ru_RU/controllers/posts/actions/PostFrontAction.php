@@ -1,0 +1,22 @@
+<?php
+define('LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION', 'У вас нет права создавать посты на сайте.');
+define('LANG_ACTION_POSTS_FRONT_BREADCRUMB_HOME', 'Главная');
+define('LANG_ACTION_POSTS_FRONT_BREADCRUMB_MY', 'Мои посты');
+define('LANG_ACTION_POSTS_FRONT_CREATE_TITLE', 'Новый пост');
+define('LANG_ACTION_POSTS_FRONT_EDIT_TITLE', 'Редактирование поста');
+define('LANG_ACTION_POSTS_FRONT_MY_TITLE', 'Мои посты');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CSRF', 'Недействительный токен безопасности. Обновите страницу и попробуйте снова.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_TITLE_REQUIRED', 'Укажите заголовок поста.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CATEGORY_REQUIRED', 'Выберите категорию поста.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CATEGORY_NOT_FOUND', 'Категория не найдена.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CATEGORY_FORBIDDEN', 'Создавать посты в этой категории нельзя.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_BLOCK_FORBIDDEN', 'Блок «%s» недоступен при создании поста на сайте.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_SAVE', 'Не удалось сохранить пост.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_NOT_FOUND', 'Пост не найден.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_EDIT_DENIED', 'Вы не можете редактировать этот пост.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_DELETE_DENIED', 'Вы не можете удалить этот пост.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_PENDING', 'Пост отправлен на модерацию.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_PUBLISHED', 'Пост опубликован.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_DRAFT', 'Пост сохранён как черновик.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_UPDATED', 'Изменения сохранены.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_DELETED', 'Пост удалён.');

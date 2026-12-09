@@ -2,18 +2,18 @@
 
 \Event::listen('controller.render.before', function($data) {
     $isDisabled = \SettingsHelper::get('controller_posts', 'disable', false);
-    
+
     if (!$isDisabled) {
         return;
     }
-    
+
     $templateName = $data['template'] ?? '';
     $isAdmin = strpos($templateName, 'admin/') === 0;
-    
+
     if (!$isAdmin && $templateName !== '' &&
-        (strpos($templateName, 'posts/') === 0 || 
+        (strpos($templateName, 'posts/') === 0 ||
          strpos($templateName, 'front/posts/') === 0)) {
-        
+
         http_response_code(404);
         $currentTpl = function_exists('get_current_template') ? get_current_template() : DEFAULT_TEMPLATE;
         $candidates = [

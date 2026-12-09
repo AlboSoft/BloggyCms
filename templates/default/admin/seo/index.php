@@ -73,7 +73,7 @@ $indexnow_settings = array_merge([
 
     <form method="POST" action="<?php echo ADMIN_URL ?>/seo/settings" enctype="multipart/form-data" id="seo-settings-form">
         <?php echo \CsrfToken::field('seo_settings') ?>
-        
+
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white border-0 pb-0">
                 <ul class="nav nav-tabs nav-tabs-custom" id="seoSettingsTab" role="tablist">
@@ -108,7 +108,7 @@ $indexnow_settings = array_merge([
                     </li>
                 </ul>
             </div>
-            
+
             <div class="card-body">
                 <div class="tab-content" id="seoSettingsTabContent">
                     <div class="tab-pane fade show active" id="robots" role="tabpanel">
@@ -127,7 +127,7 @@ $indexnow_settings = array_merge([
                                 <div class="form-text"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_ROBOTS_CRAWL_DELAY_HINT; ?></div>
                             </div>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_ROBOTS_DISALLOW; ?></label>
@@ -140,7 +140,7 @@ $indexnow_settings = array_merge([
                                 <div class="form-text"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_ROBOTS_PATH_HINT; ?></div>
                             </div>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_ROBOTS_SITEMAP_URL; ?></label>
                             <input type="url" class="form-control" name="robots_sitemap_url" value="<?php echo html($robots_settings['sitemap_url']) ?>" placeholder="https://example.com/sitemap.xml">
@@ -173,7 +173,7 @@ $indexnow_settings = array_merge([
                                 <?php } ?>
                             </div>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label fw-semibold"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_SITEMAP_INCLUDE; ?></label>
                             <div class="row">
@@ -203,7 +203,7 @@ $indexnow_settings = array_merge([
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_SITEMAP_MAX_POSTS; ?></label>
                             <input type="number" class="form-control" name="sitemap_max_posts" value="<?php echo $sitemap_settings['max_posts'] ?>" min="1" max="50000">
@@ -230,7 +230,7 @@ $indexnow_settings = array_merge([
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label class="form-label"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_RSS_POSTS_LIMIT; ?></label>
@@ -241,7 +241,7 @@ $indexnow_settings = array_merge([
                                 <input type="text" class="form-control" name="rss_language" value="<?php echo html($rss_settings['language']) ?>" placeholder="ru-ru">
                             </div>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_RSS_COPYRIGHT; ?></label>
                             <input type="text" class="form-control" name="rss_copyright" value="<?php echo html($rss_settings['copyright']) ?>" placeholder="© 2025 My Blog">
@@ -261,12 +261,12 @@ $indexnow_settings = array_merge([
                                     <strong><?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_WHAT_TITLE; ?></strong><br>
                                     <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_WHAT_DESC; ?>
                                 </div>
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" 
-                                                name="indexnow_enabled" id="indexnow_enabled" value="1" 
+                                            <input class="form-check-input" type="checkbox"
+                                                name="indexnow_enabled" id="indexnow_enabled" value="1"
                                                 <?php echo $indexnow_settings['enabled'] ? 'checked' : '' ?>>
                                             <label class="form-check-label" for="indexnow_enabled">
                                                 <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_ENABLE; ?>
@@ -278,8 +278,8 @@ $indexnow_settings = array_merge([
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" 
-                                                name="indexnow_auto_submit" id="indexnow_auto_submit" value="1" 
+                                            <input class="form-check-input" type="checkbox"
+                                                name="indexnow_auto_submit" id="indexnow_auto_submit" value="1"
                                                 <?php echo $indexnow_settings['auto_submit'] ? 'checked' : '' ?>>
                                             <label class="form-check-label" for="indexnow_auto_submit">
                                                 <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_AUTO_SUBMIT; ?>
@@ -290,16 +290,16 @@ $indexnow_settings = array_merge([
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">
                                             <?php echo bloggy_icon('bs', 'clock', '14', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_SUBMIT_DELAY; ?>
                                         </label>
-                                        <input type="number" class="form-control" 
-                                            name="indexnow_submit_delay" 
-                                            value="<?php echo (int)$indexnow_settings['submit_delay'] ?>" 
+                                        <input type="number" class="form-control"
+                                            name="indexnow_submit_delay"
+                                            value="<?php echo (int)$indexnow_settings['submit_delay'] ?>"
                                             min="0" max="300">
                                         <div class="form-text">
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_SUBMIT_DELAY_HINT; ?>
@@ -307,8 +307,8 @@ $indexnow_settings = array_merge([
                                     </div>
                                     <div class="col-md-6 mb-3">
                                         <div class="form-check form-switch">
-                                            <input class="form-check-input" type="checkbox" 
-                                                name="indexnow_notify_error" id="indexnow_notify_error" value="1" 
+                                            <input class="form-check-input" type="checkbox"
+                                                name="indexnow_notify_error" id="indexnow_notify_error" value="1"
                                                 <?php echo $indexnow_settings['notify_error'] ? 'checked' : '' ?>>
                                             <label class="form-check-label" for="indexnow_notify_error">
                                                 <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_NOTIFY_ERROR; ?>
@@ -319,27 +319,27 @@ $indexnow_settings = array_merge([
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <hr class="my-4">
-                                
+
                                 <h6 class="mb-3">
                                     <?php echo bloggy_icon('bs', 'key', '18', 'currentColor', 'me-2') ?>
                                     <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_VERIFICATION_KEYS; ?>
                                 </h6>
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">
-                                            <?php echo bloggy_icon('bs', 'yandex', '14', '#fc3f1d', 'me-1') ?>
+                                            <?php echo bloggy_icon('brands', 'yandex', '14', '#fc3f1d', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_YANDEX_KEY; ?>
                                         </label>
                                         <div class="input-group">
-                                            <input type="text" class="form-control" 
-                                                name="indexnow_ya_key" 
-                                                value="<?php echo html($indexnow_settings['ya_key'] ?? '') ?>" 
-                                                placeholder="<?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_KEY_PLACEHOLDER; ?>" 
+                                            <input type="text" class="form-control"
+                                                name="indexnow_ya_key"
+                                                value="<?php echo html($indexnow_settings['ya_key'] ?? '') ?>"
+                                                placeholder="<?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_KEY_PLACEHOLDER; ?>"
                                                 pattern="[a-zA-Z0-9-]+">
-                                            <button type="button" class="btn btn-outline-secondary" 
+                                            <button type="button" class="btn btn-outline-secondary"
                                                     onclick="generateKey(this, 'ya_key')">
                                                 <?php echo bloggy_icon('bs', 'arrow-repeat', '14', 'currentColor') ?>
                                             </button>
@@ -354,12 +354,12 @@ $indexnow_settings = array_merge([
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_BING_KEY; ?>
                                         </label>
                                         <div class="input-group">
-                                            <input type="text" class="form-control" 
-                                                name="indexnow_bing_key" 
-                                                value="<?php echo html($indexnow_settings['bing_key'] ?? '') ?>" 
-                                                placeholder="<?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_KEY_PLACEHOLDER; ?>" 
+                                            <input type="text" class="form-control"
+                                                name="indexnow_bing_key"
+                                                value="<?php echo html($indexnow_settings['bing_key'] ?? '') ?>"
+                                                placeholder="<?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_KEY_PLACEHOLDER; ?>"
                                                 pattern="[a-zA-Z0-9-]+">
-                                            <button type="button" class="btn btn-outline-secondary" 
+                                            <button type="button" class="btn btn-outline-secondary"
                                                     onclick="generateKey(this, 'bing_key')">
                                                 <?php echo bloggy_icon('bs', 'arrow-repeat', '14', 'currentColor') ?>
                                             </button>
@@ -369,7 +369,7 @@ $indexnow_settings = array_merge([
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="alert alert-info mt-3" id="indexnow_keys_info"  style="<?php echo !$indexnow_settings['enabled'] ? 'display: none;' : '' ?>">
                                     <div class="d-flex align-items-start">
                                         <?php echo bloggy_icon('bs', 'info-circle', '18', 'currentColor', 'me-2 mt-1') ?>
@@ -380,24 +380,24 @@ $indexnow_settings = array_merge([
                                             if (!empty($indexnow_settings['ya_key'])) {
                                                 $hasKeys = true;
                                                 $keyExists = $indexnow_settings['ya_key_exists'] ?? false;
-                                                $statusIcon = $keyExists ? 
-                                                    bloggy_icon('bs', 'check-circle-fill', '14', '#198754', 'me-1') : 
+                                                $statusIcon = $keyExists ?
+                                                    bloggy_icon('bs', 'check-circle-fill', '14', '#198754', 'me-1') :
                                                     bloggy_icon('bs', 'x-circle-fill', '14', '#dc3545', 'me-1');
                                                 $statusText = $keyExists ? LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_FILE_EXISTS : LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_FILE_NOT_FOUND;
-                                                echo '<div class="d-flex align-items-center mt-1">' . $statusIcon . 
-                                                    '<code><a href="' . BASE_URL . '/' . $indexnow_settings['ya_key'] . '.txt" target="_blank">' . 
+                                                echo '<div class="d-flex align-items-center mt-1">' . $statusIcon .
+                                                    '<code><a href="' . BASE_URL . '/' . $indexnow_settings['ya_key'] . '.txt" target="_blank">' .
                                                     BASE_URL . '/' . $indexnow_settings['ya_key'] . '.txt</a></code> (Яндекс) ' .
                                                     '<span class="badge ' . ($keyExists ? 'bg-success' : 'bg-danger') . ' ms-2">' . $statusText . '</span></div>';
                                             }
                                             if (!empty($indexnow_settings['bing_key'])) {
                                                 $hasKeys = true;
                                                 $keyExists = $indexnow_settings['bing_key_exists'] ?? false;
-                                                $statusIcon = $keyExists ? 
-                                                    bloggy_icon('bs', 'check-circle-fill', '14', '#198754', 'me-1') : 
+                                                $statusIcon = $keyExists ?
+                                                    bloggy_icon('bs', 'check-circle-fill', '14', '#198754', 'me-1') :
                                                     bloggy_icon('bs', 'x-circle-fill', '14', '#dc3545', 'me-1');
                                                 $statusText = $keyExists ? LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_FILE_EXISTS : LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_FILE_NOT_FOUND;
-                                                echo '<div class="d-flex align-items-center mt-1">' . $statusIcon . 
-                                                    '<code><a href="' . BASE_URL . '/' . $indexnow_settings['bing_key'] . '.txt" target="_blank">' . 
+                                                echo '<div class="d-flex align-items-center mt-1">' . $statusIcon .
+                                                    '<code><a href="' . BASE_URL . '/' . $indexnow_settings['bing_key'] . '.txt" target="_blank">' .
                                                     BASE_URL . '/' . $indexnow_settings['bing_key'] . '.txt</a></code> (Bing) ' .
                                                     '<span class="badge ' . ($keyExists ? 'bg-success' : 'bg-danger') . ' ms-2">' . $statusText . '</span></div>';
                                             }
@@ -411,7 +411,7 @@ $indexnow_settings = array_merge([
                                         </div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="alert alert-light border mt-3" id="indexnow_test_block" style="<?php echo !$indexnow_settings['enabled'] ? 'display: none;' : '' ?>">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <div>
@@ -423,12 +423,12 @@ $indexnow_settings = array_merge([
                                             <?php if (!empty($indexnow_settings['is_localhost'])) { ?>
                                             <div class="alert alert-warning mt-2 mb-0 py-2 small">
                                                 <?php echo bloggy_icon('bs', 'exclamation-triangle', '14', '#856404', 'me-1') ?>
-                                                <strong><?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_LOCALHOST_WARNING_TITLE; ?></strong> 
+                                                <strong><?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_LOCALHOST_WARNING_TITLE; ?></strong>
                                                 <?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_LOCALHOST_WARNING; ?>
                                             </div>
                                             <?php } ?>
                                         </div>
-                                        <a href="<?php echo ADMIN_URL ?>/seo/test-indexnow" 
+                                        <a href="<?php echo ADMIN_URL ?>/seo/test-indexnow"
                                         class="btn btn-sm btn-outline-primary"
                                         onclick="return confirm('<?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_TEST_CONFIRM; ?>')">
                                             <?php echo bloggy_icon('bs', 'send', '14', 'currentColor', 'me-1') ?>
@@ -453,16 +453,16 @@ $indexnow_settings = array_merge([
                                     <strong><?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_TITLE; ?></strong><br>
                                     <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_DESC; ?>
                                 </div>
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">
                                             <?php echo bloggy_icon('bs', 'building', '14', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_NAME; ?>
                                         </label>
-                                        <input type="text" class="form-control" 
-                                            name="schema_org_name" 
-                                            value="<?php echo html($schema_settings['org_name'] ?? '') ?>" 
+                                        <input type="text" class="form-control"
+                                            name="schema_org_name"
+                                            value="<?php echo html($schema_settings['org_name'] ?? '') ?>"
                                             placeholder="Например: My Company LLC">
                                         <div class="form-text"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_NAME_HINT; ?></div>
                                     </div>
@@ -481,16 +481,16 @@ $indexnow_settings = array_merge([
                                         <div class="form-text"><?php echo sprintf(LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_TYPE_HINT, '<a href="https://schema.org/Organization" target="_blank">schema.org</a>'); ?></div>
                                     </div>
                                 </div>
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">
                                             <?php echo bloggy_icon('bs', 'image', '14', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_LOGO; ?>
                                         </label>
-                                        <input type="text" class="form-control" 
-                                            name="schema_org_logo" 
-                                            value="<?php echo html($schema_settings['org_logo'] ?? '') ?>" 
+                                        <input type="text" class="form-control"
+                                            name="schema_org_logo"
+                                            value="<?php echo html($schema_settings['org_logo'] ?? '') ?>"
                                             placeholder="https://yoursite.com/logo.png">
                                         <div class="form-text"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_LOGO_HINT; ?></div>
                                     </div>
@@ -499,15 +499,15 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('bs', 'globe', '14', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_URL; ?>
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_org_url" 
+                                        <input type="url" class="form-control"
+                                            name="schema_org_url"
                                             value="<?php echo html($schema_settings['org_url'] ?? BASE_URL) ?>">
                                         <div class="form-text"><?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_ORG_URL_HINT; ?></div>
                                     </div>
                                 </div>
-                                
+
                                 <hr class="my-4">
-                                
+
                                 <h6 class="mb-3">
                                     <?php echo bloggy_icon('bs', 'share', '18', 'currentColor', 'me-2') ?>
                                     <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_SOCIAL_PROFILES; ?>
@@ -515,16 +515,16 @@ $indexnow_settings = array_merge([
                                 <p class="text-muted small mb-3">
                                     <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_SOCIAL_PROFILES_HINT; ?>
                                 </p>
-                                
+
                                 <div class="row">
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label">
                                             <?php echo bloggy_icon('brands', 'facebook', '14', '#1877F2', 'me-1') ?>
                                             Facebook
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_social_facebook" 
-                                            value="<?php echo html($schema_settings['social_facebook'] ?? '') ?>" 
+                                        <input type="url" class="form-control"
+                                            name="schema_social_facebook"
+                                            value="<?php echo html($schema_settings['social_facebook'] ?? '') ?>"
                                             placeholder="https://facebook.com/yourpage">
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -532,9 +532,9 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('brands', 'twitter', '14', '#1DA1F2', 'me-1') ?>
                                             Twitter / X
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_social_twitter" 
-                                            value="<?php echo html($schema_settings['social_twitter'] ?? '') ?>" 
+                                        <input type="url" class="form-control"
+                                            name="schema_social_twitter"
+                                            value="<?php echo html($schema_settings['social_twitter'] ?? '') ?>"
                                             placeholder="https://twitter.com/yourprofile">
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -542,9 +542,9 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('brands', 'instagram', '14', '#E4405F', 'me-1') ?>
                                             Instagram
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_social_instagram" 
-                                            value="<?php echo html($schema_settings['social_instagram'] ?? '') ?>" 
+                                        <input type="url" class="form-control"
+                                            name="schema_social_instagram"
+                                            value="<?php echo html($schema_settings['social_instagram'] ?? '') ?>"
                                             placeholder="https://instagram.com/yourprofile">
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -552,9 +552,9 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('brands', 'telegram', '14', '#0088cc', 'me-1') ?>
                                             Telegram
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_social_telegram" 
-                                            value="<?php echo html($schema_settings['social_telegram'] ?? '') ?>" 
+                                        <input type="url" class="form-control"
+                                            name="schema_social_telegram"
+                                            value="<?php echo html($schema_settings['social_telegram'] ?? '') ?>"
                                             placeholder="https://t.me/yourchannel">
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -562,9 +562,9 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('brands', 'vk', '14', '#0077FF', 'me-1') ?>
                                             ВКонтакте
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_social_vk" 
-                                            value="<?php echo html($schema_settings['social_vk'] ?? '') ?>" 
+                                        <input type="url" class="form-control"
+                                            name="schema_social_vk"
+                                            value="<?php echo html($schema_settings['social_vk'] ?? '') ?>"
                                             placeholder="https://vk.com/yourpage">
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -572,29 +572,29 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('brands', 'youtube', '14', '#FF0000', 'me-1') ?>
                                             YouTube
                                         </label>
-                                        <input type="url" class="form-control" 
-                                            name="schema_social_youtube" 
-                                            value="<?php echo html($schema_settings['social_youtube'] ?? '') ?>" 
+                                        <input type="url" class="form-control"
+                                            name="schema_social_youtube"
+                                            value="<?php echo html($schema_settings['social_youtube'] ?? '') ?>"
                                             placeholder="https://youtube.com/yourchannel">
                                     </div>
                                 </div>
-                                
+
                                 <hr class="my-4">
-                                
+
                                 <h6 class="mb-3">
                                     <?php echo bloggy_icon('bs', 'envelope', '18', 'currentColor', 'me-2') ?>
                                     <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_CONTACT_INFO; ?>
                                 </h6>
-                                
+
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label">
                                             <?php echo bloggy_icon('bs', 'envelope', '14', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_CONTACT_EMAIL; ?>
                                         </label>
-                                        <input type="email" class="form-control" 
-                                            name="schema_contact_email" 
-                                            value="<?php echo html($schema_settings['contact_email'] ?? '') ?>" 
+                                        <input type="email" class="form-control"
+                                            name="schema_contact_email"
+                                            value="<?php echo html($schema_settings['contact_email'] ?? '') ?>"
                                             placeholder="info@yoursite.com">
                                     </div>
                                     <div class="col-md-6 mb-3">
@@ -602,9 +602,9 @@ $indexnow_settings = array_merge([
                                             <?php echo bloggy_icon('bs', 'telephone', '14', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SCHEMA_CONTACT_PHONE; ?>
                                         </label>
-                                        <input type="tel" class="form-control" 
-                                            name="schema_contact_phone" 
-                                            value="<?php echo html($schema_settings['contact_phone'] ?? '') ?>" 
+                                        <input type="tel" class="form-control"
+                                            name="schema_contact_phone"
+                                            value="<?php echo html($schema_settings['contact_phone'] ?? '') ?>"
                                             placeholder="+7 999 123-45-67">
                                     </div>
                                 </div>
@@ -614,14 +614,14 @@ $indexnow_settings = array_merge([
 
                 </div>
             </div>
-            
+
             <div class="card-footer bg-white border-0">
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary">
                         <?php echo bloggy_icon('bs', 'save', '14', 'currentColor', 'me-1') ?>
                         <?php echo LANG_TEMPLATE_SEO_ADMININDEX_SAVE_BTN; ?>
                     </button>
-                    <a href="<?php echo ADMIN_URL ?>/seo/clear-cache" 
+                    <a href="<?php echo ADMIN_URL ?>/seo/clear-cache"
                        class="btn btn-outline-danger"
                        onclick="return confirm('<?php echo LANG_TEMPLATE_SEO_ADMININDEX_CLEAR_CACHE_CONFIRM; ?>')">
                         <?php echo bloggy_icon('bs', 'trash', '14', 'currentColor', 'me-1') ?>
@@ -644,7 +644,7 @@ $indexnow_settings = array_merge([
                     tabTrigger.show();
                 });
             });
-            
+
             const cacheCheckbox = document.getElementById('sitemap_cache_enabled');
             if (cacheCheckbox) {
                 const cacheSettings = cacheCheckbox.closest('.col-md-6').querySelector('.mt-2');
@@ -664,7 +664,7 @@ $indexnow_settings = array_merge([
             for (let i = 0; i < 32; i++) {
                 key += chars.charAt(Math.floor(Math.random() * chars.length));
             }
-            
+
             const input = btn.closest('.input-group').querySelector('input');
             input.value = key;
 
@@ -679,21 +679,21 @@ $indexnow_settings = array_merge([
             const enabledCheckbox = document.getElementById('indexnow_enabled');
             const keysInfo = document.getElementById('indexnow_keys_info');
             const testBlock = document.getElementById('indexnow_test_block');
-            
+
             if (enabledCheckbox) {
                 const toggleBlocks = () => {
                     const isEnabled = enabledCheckbox.checked;
                     if (keysInfo) keysInfo.style.display = isEnabled ? 'block' : 'none';
                     if (testBlock) testBlock.style.display = isEnabled ? 'block' : 'none';
                 };
-                
+
                 enabledCheckbox.addEventListener('change', toggleBlocks);
                 toggleBlocks();
             }
-            
+
             const yaKeyInput = document.querySelector('input[name="indexnow_ya_key"]');
             const bingKeyInput = document.querySelector('input[name="indexnow_bing_key"]');
-            
+
             if (yaKeyInput && !yaKeyInput.value) {
                 yaKeyInput.placeholder = '<?php echo LANG_TEMPLATE_SEO_ADMININDEX_INDEXNOW_KEY_PLACEHOLDER; ?>';
             }
@@ -705,14 +705,14 @@ $indexnow_settings = array_merge([
         document.addEventListener('DOMContentLoaded', function() {
             const googleEnabled = document.getElementById('google_enabled');
             const googleTestBlock = document.getElementById('google_test_block');
-            
+
             if (googleEnabled) {
                 const toggleTestBlock = () => {
                     if (googleTestBlock) {
                         googleTestBlock.style.display = googleEnabled.checked ? 'block' : 'none';
                     }
                 };
-                
+
                 googleEnabled.addEventListener('change', toggleTestBlock);
                 toggleTestBlock();
             }

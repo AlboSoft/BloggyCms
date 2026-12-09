@@ -14,3 +14,6 @@ define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_PASSWORD_TITLE', 'Комменти�
 define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_PASSWORD_TEXT', 'Эта запись защищена паролем.');
 define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_AUTHOR_TITLE', 'Комментирование отключено');
 define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_AUTHOR_TEXT', 'Автор отключил возможность комментирования.');
+define('LANG_TEMPLATE_POST_REACTIONS_TITLE', 'Реакции');
+define('LANG_TEMPLATE_POST_VIEWS_TITLE', 'Просмотры');
+define('LANG_TEMPLATE_POST_ADULT_TITLE', 'Контент 18+');

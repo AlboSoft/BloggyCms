@@ -61,19 +61,19 @@
                                 <?php echo LANG_TEMPLATE_MENU_FORM_NAME_LABEL; ?>
                                 <span class="text-danger">*</span>
                             </label>
-                            <input type="text" 
-                                   class="form-control form-control-lg" 
-                                   name="name" 
-                                   value="<?php echo html($menu['name'] ?? ''); ?>" 
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   name="name"
+                                   value="<?php echo html($menu['name'] ?? ''); ?>"
                                    required
                                    placeholder="<?php echo LANG_TEMPLATE_MENU_FORM_NAME_PLACEHOLDER; ?>">
                         </div>
-                        
+
                         <div class="mb-4">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" type="checkbox" 
-                                       name="use_custom_template" 
-                                       id="use_custom_template" 
+                                <input class="form-check-input" type="checkbox"
+                                       name="use_custom_template"
+                                       id="use_custom_template"
                                        value="1"
                                        <?php echo ($useCustomTemplate ?? false) ? 'checked' : ''; ?>>
                                 <label class="form-check-label fw-semibold" for="use_custom_template">
@@ -92,7 +92,7 @@
                                     <?php echo bloggy_icon('bs', 'code', '16', '#0d6efd', 'me-1'); ?>
                                     <?php echo LANG_TEMPLATE_MENU_FORM_CUSTOM_TEMPLATE_LABEL; ?>
                                 </label>
-                                
+
                                 <div class="mb-2">
                                     <small class="text-muted">
                                         <?php echo LANG_TEMPLATE_MENU_FORM_CUSTOM_TEMPLATE_HINT; ?><br>
@@ -103,10 +103,10 @@
                                         <code>{li=children-item}...{/li=children-item}</code> - <?php echo LANG_TEMPLATE_MENU_FORM_CUSTOM_TEMPLATE_CHILDREN_ITEM; ?>
                                     </small>
                                 </div>
-                                
+
                                 <div id="custom-template-editor" style="height: 400px; width: 100%; border: 1px solid #dee2e6; border-radius: 0.375rem;"></div>
                                 <textarea name="custom_template" id="custom_template" style="display: none;"><?php echo html($customTemplate ?? ''); ?></textarea>
-                                
+
                                 <div class="form-text mt-2">
                                     <strong><?php echo LANG_TEMPLATE_MENU_FORM_CUSTOM_TEMPLATE_SHORTCODES_TITLE; ?></strong>
                                     <div class="row mt-2">
@@ -139,7 +139,7 @@
                                 <select class="form-select" name="template" <?php echo ($useCustomTemplate ?? false) ? 'disabled' : ''; ?>>
                                     <option value=""><?php echo LANG_TEMPLATE_MENU_FORM_SELECT_TEMPLATE; ?></option>
                                     <?php foreach ($availableTemplates as $templateKey => $templateName) { ?>
-                                        <option value="<?php echo $templateKey; ?>" 
+                                        <option value="<?php echo $templateKey; ?>"
                                             <?php echo ($menu['template'] ?? '') === $templateKey ? 'selected' : ''; ?>>
                                             <?php echo html($templateName); ?>
                                         </option>
@@ -160,7 +160,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
@@ -180,7 +180,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <div class="d-grid gap-2">
@@ -188,13 +188,13 @@
                                 <?php echo bloggy_icon('bs', 'check-lg', '20', '#fff', 'me-2'); ?>
                                 <?php echo isset($menu['id']) ? LANG_TEMPLATE_MENU_FORM_UPDATE_BTN : LANG_TEMPLATE_MENU_FORM_CREATE_BTN; ?>
                             </button>
-                            
+
                             <?php if (isset($menu['id'])) { ?>
                                 <a href="<?php echo ADMIN_URL; ?>/menu/items/<?php echo $menu['id']; ?>" class="btn btn-outline-primary">
                                     <?php echo bloggy_icon('bs', 'list-ul', '16', '#000', 'me-2'); ?>
                                     <?php echo LANG_TEMPLATE_MENU_FORM_MANAGE_ITEMS_BTN; ?>
                                 </a>
-                                
+
                                 <a href="<?php echo ADMIN_URL; ?>/menu/preview/<?php echo $menu['id']; ?>" class="btn btn-outline-secondary">
                                     <?php echo bloggy_icon('bs', 'eye', '16', '#000', 'me-2'); ?>
                                     <?php echo LANG_TEMPLATE_MENU_FORM_PREVIEW_BTN; ?>

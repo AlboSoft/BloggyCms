@@ -24,3 +24,9 @@ define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_NOT_INSTALLED', 'Package "%s" is no
 define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_VERSION_MISMATCH', 'Invalid version for update. Installed version: %s, required: %s');
 define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INSTALL_SCRIPT_FAILED', 'Install script returned false');
 define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INSTALL_SCRIPT_ERROR', 'Error executing install.php: ');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INVALID_CORE_TYPE', 'The [core] block must contain update = 1');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_MISSING_VERSIONS', 'The [core] block must contain from and to fields');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_VERSION_MISMATCH', 'The [core] to version (%s) does not match the package version in [version] (%s)');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_NOT_NEWER', 'The to version (%s) must be newer than the from version (%s)');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_FROM_MISMATCH', 'The package updates the core from version %s, but version %s is installed');
+define('LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_CONFIRM_REQUIRED', 'Core update package must be confirmed in the interface (the "I understand the engine code will be updated" checkbox)');

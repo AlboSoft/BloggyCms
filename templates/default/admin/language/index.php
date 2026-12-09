@@ -18,7 +18,7 @@
                             </label>
                             <select name="admin_language" class="form-select">
                                 <?php foreach ($availableLocales as $locale) { ?>
-                                    <option value="<?php echo $locale['code']; ?>" 
+                                    <option value="<?php echo $locale['code']; ?>"
                                         <?php echo $settings['admin_language'] === $locale['code'] ? 'selected' : ''; ?>>
                                         <?php echo html($locale['name']); ?> (<?php echo $locale['code']; ?>)
                                     </option>
@@ -27,7 +27,7 @@
                             <div class="form-text"><?php echo LANG_TEMPLATE_LANGUAGE_ADMIN_HINT; ?></div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-6">
                         <div class="mb-4">
                             <label class="form-label fw-semibold">
@@ -36,7 +36,7 @@
                             </label>
                             <select name="site_language" class="form-select">
                                 <?php foreach ($availableLocales as $locale) { ?>
-                                    <option value="<?php echo $locale['code']; ?>" 
+                                    <option value="<?php echo $locale['code']; ?>"
                                         <?php echo $settings['site_language'] === $locale['code'] ? 'selected' : ''; ?>>
                                         <?php echo html($locale['name']); ?> (<?php echo $locale['code']; ?>)
                                     </option>
@@ -46,10 +46,10 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="mb-4">
                     <div class="form-check form-switch">
-                        <input type="checkbox" class="form-check-input" id="allow_user_switch" 
+                        <input type="checkbox" class="form-check-input" id="allow_user_switch"
                                name="allow_user_switch" value="1"
                                <?php echo $settings['allow_user_switch'] ? 'checked' : ''; ?>>
                         <label class="form-check-label" for="allow_user_switch">
@@ -61,12 +61,12 @@
                         <?php echo LANG_TEMPLATE_LANGUAGE_ALLOW_USER_SWITCH_HINT; ?>
                     </div>
                 </div>
-                
+
                 <div class="alert alert-info mt-3">
                     <?php echo bloggy_icon('bs', 'info-circle', '16', '#0d6efd', 'me-2'); ?>
                     <strong><?php echo LANG_TEMPLATE_LANGUAGE_IMPORTANT; ?>:</strong> <?php echo LANG_TEMPLATE_LANGUAGE_IMPORTANT_TEXT; ?>
                 </div>
-                
+
                 <div class="d-flex justify-content-end mt-4">
                     <button type="submit" class="btn btn-primary" id="save-btn">
                         <?php echo bloggy_icon('bs', 'check-lg', '16', '#fff', 'me-2'); ?>
@@ -85,7 +85,7 @@
         const originalHtml = btn.innerHTML;
         btn.disabled = true;
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span><?php echo LANG_TEMPLATE_LANGUAGE_SAVING; ?>...';
-        
+
         setTimeout(() => {
             btn.disabled = false;
             btn.innerHTML = originalHtml;

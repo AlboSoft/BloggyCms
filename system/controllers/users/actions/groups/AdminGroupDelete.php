@@ -2,16 +2,8 @@
 
 namespace users\actions\groups;
 
-/**
-* Действие удаления группы пользователей в административной панели
-* @package users\actions\groups
-*/
 class AdminGroupDelete extends AdminGroupAction {
-    
-    /**
-    * Метод выполнения удаления группы
-    * @return void
-    */
+
     public function execute() {
         try {
 
@@ -21,13 +13,13 @@ class AdminGroupDelete extends AdminGroupAction {
             }
 
             $this->userModel->deleteGroup($id);
-            
+
             \Notification::success(LANG_ACTION_USERS_ADMINGROUPDELETE_SUCCESS);
-            
+
         } catch (\Exception $e) {
             \Notification::error(LANG_ACTION_USERS_ADMINGROUPDELETE_ERROR);
         }
-        
+
         $this->redirect(ADMIN_URL . '/user-groups');
     }
 }

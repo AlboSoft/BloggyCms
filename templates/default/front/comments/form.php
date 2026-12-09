@@ -1,7 +1,4 @@
 <?php
-/**
- * Template Name: Форма комментирования
- */
 
 $postId = $post['id'] ?? ($_POST['post_id'] ?? 0);
 $parentId = $_POST['parent_id'] ?? 0;
@@ -20,12 +17,25 @@ if (!$postId) {
     return;
 }
 
+if ($isLoggedIn && class_exists('UserBanHelper') && UserBanHelper::isCurrentUserBanned()) { ?>
+
+<div class="tg-comment-banned tg-mt-5">
+    <div class="alert alert-danger d-flex align-items-center">
+        <?php echo bloggy_icon('bs', 'slash-circle', '18', 'currentColor', 'me-2'); ?>
+        <span><?php echo LANG_TEMPLATE_COMMENT_FORM_BANNED; ?></span>
+    </div>
+</div>
+
+<?php
+    return;
+}
+
 if (!$canComment && !$isLoggedIn) { ?>
 
 <div class="tg-comment-login-prompt tg-mt-5">
     <div class="alert alert-info">
         <div class="d-flex align-items-center">
-            <i class="bi bi-info-circle fs-5 me-3"></i>
+            <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'fs-5 me-3'); ?>
             <div>
                 <strong><?php echo LANG_TEMPLATE_COMMENT_FORM_LOGIN_REQUIRED_TITLE; ?></strong>
                 <p class="mb-0 mt-2">
@@ -46,7 +56,7 @@ if (!$canComment && !$isLoggedIn) { ?>
 <div class="tg-comment-restricted tg-mt-5">
     <div class="alert alert-warning">
         <div class="d-flex align-items-center">
-            <i class="bi bi-exclamation-triangle fs-5 me-3"></i>
+            <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor', 'fs-5 me-3'); ?>
             <div>
                 <strong><?php echo LANG_TEMPLATE_COMMENT_FORM_RESTRICTED_TITLE; ?></strong>
                 <p class="mb-0"><?php echo LANG_TEMPLATE_COMMENT_FORM_RESTRICTED_TEXT; ?></p>
@@ -60,11 +70,11 @@ if (!$canComment && !$isLoggedIn) { ?>
 <div class="comments-form card border-0 tg-card" id="comment-form">
     <div class="card-header bg-white border-0 tg-card-header">
         <h5 class="card-title mb-0 tg-card-title">
-            <i class="bi bi-chat-left-text me-2"></i>
+            <?php echo bloggy_icon('bs', 'chat-left-text', null, 'currentColor', 'me-2'); ?>
             <span id="comment-form-title"><?php echo $parentId ? LANG_TEMPLATE_COMMENT_FORM_REPLY_TITLE : LANG_TEMPLATE_COMMENT_FORM_TITLE; ?></span>
         </h5>
     </div>
-    
+
     <div class="card-body tg-card-body">
         <form action="<?= $ajaxUrl ?>" method="post" id="comment-form-element">
             <input type="hidden" name="csrf_token" value="<?= html(\CsrfToken::getPersistentToken()) ?>">
@@ -73,36 +83,36 @@ if (!$canComment && !$isLoggedIn) { ?>
             <div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" aria-hidden="true">
                 <input type="text" name="website" value="" tabindex="-1" autocomplete="off">
             </div>
-            
+
             <div id="comment-form-status" style="display: none;"></div>
-            
+
             <?php if (!$isLoggedIn) { ?>
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label for="author_name" class="form-label">
-                            <i class="bi bi-person me-1"></i> <?php echo SettingsHelper::get('controller_comments', 'z10', LANG_TEMPLATE_COMMENT_FORM_NAME_LABEL); ?> *
+                            <?php echo bloggy_icon('bs', 'person', null, 'currentColor', 'me-1'); ?> <?php echo SettingsHelper::get('controller_comments', 'z10', LANG_TEMPLATE_COMMENT_FORM_NAME_LABEL); ?> *
                         </label>
-                        <input type="text" 
-                               name="author_name" 
-                               id="author_name" 
-                               class="form-control" 
-                               required 
-                               placeholder="<?php echo SettingsHelper::get('controller_comments', 'z9', LANG_TEMPLATE_COMMENT_FORM_NAME_PLACEHOLDER); ?>" 
+                        <input type="text"
+                               name="author_name"
+                               id="author_name"
+                               class="form-control"
+                               required
+                               placeholder="<?php echo SettingsHelper::get('controller_comments', 'z9', LANG_TEMPLATE_COMMENT_FORM_NAME_PLACEHOLDER); ?>"
                                value="<?= html($_POST['author_name'] ?? '') ?>">
                     </div>
                     <div class="col-md-6">
                         <label for="author_email" class="form-label">
-                            <i class="bi bi-envelope me-1"></i> <?php echo SettingsHelper::get('controller_comments', 'z11', LANG_TEMPLATE_COMMENT_FORM_EMAIL_LABEL); ?> *
+                            <?php echo bloggy_icon('bs', 'envelope', null, 'currentColor', 'me-1'); ?> <?php echo SettingsHelper::get('controller_comments', 'z11', LANG_TEMPLATE_COMMENT_FORM_EMAIL_LABEL); ?> *
                         </label>
-                        <input type="email" 
-                               name="author_email" 
-                               id="author_email" 
-                               class="form-control" 
-                               required 
-                               placeholder="<?php echo SettingsHelper::get('controller_comments', 'z12', LANG_TEMPLATE_COMMENT_FORM_EMAIL_PLACEHOLDER); ?>" 
+                        <input type="email"
+                               name="author_email"
+                               id="author_email"
+                               class="form-control"
+                               required
+                               placeholder="<?php echo SettingsHelper::get('controller_comments', 'z12', LANG_TEMPLATE_COMMENT_FORM_EMAIL_PLACEHOLDER); ?>"
                                value="<?= html($_POST['author_email'] ?? '') ?>">
                         <small class="text-muted">
-                            <i class="bi bi-info-circle me-1"></i> <?php echo SettingsHelper::get('controller_comments', 'z13', LANG_TEMPLATE_COMMENT_FORM_EMAIL_HINT); ?>
+                            <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-1'); ?> <?php echo SettingsHelper::get('controller_comments', 'z13', LANG_TEMPLATE_COMMENT_FORM_EMAIL_HINT); ?>
                         </small>
                     </div>
                 </div>
@@ -113,14 +123,14 @@ if (!$canComment && !$isLoggedIn) { ?>
                         try {
                             $userModel = new UserModel($GLOBALS['db'] ?? null);
                             $groupIds = $userModel->getUserGroups(Auth::getUserId());
-                            
+
                             foreach ($groupIds as $groupId) {
                                 $group = $userModel->getGroupById($groupId);
                                 if ($group) {
                                     $userGroups[] = $group['name'];
                                 }
                             }
-                            
+
                             if (!empty($userGroups)) {
                                 echo '<div class="tg-user-groups-info mb-3">';
                                 echo '<span class="text-muted me-2">' . LANG_TEMPLATE_COMMENT_FORM_YOUR_GROUPS_LABEL . '</span>';
@@ -133,23 +143,23 @@ if (!$canComment && !$isLoggedIn) { ?>
                     }
                 ?>
             <?php } ?>
-            
+
             <div class="mb-3">
                 <label for="content" class="form-label">
-                    <i class="bi bi-chat-text me-1"></i> <?php echo SettingsHelper::get('controller_comments', 'z15', LANG_TEMPLATE_COMMENT_FORM_CONTENT_LABEL); ?> *
+                    <?php echo bloggy_icon('bs', 'chat-text', null, 'currentColor', 'me-1'); ?> <?php echo SettingsHelper::get('controller_comments', 'z15', LANG_TEMPLATE_COMMENT_FORM_CONTENT_LABEL); ?> *
                 </label>
-                
+
                 <div class="comment-input-wrapper position-relative">
-                    <textarea name="content" 
-                              id="content" 
-                              rows="4" 
-                              class="form-control" 
-                              placeholder="<?php echo SettingsHelper::get('controller_comments', 'z16', LANG_TEMPLATE_COMMENT_FORM_CONTENT_PLACEHOLDER); ?>" 
+                    <textarea name="content"
+                              id="content"
+                              rows="4"
+                              class="form-control"
+                              placeholder="<?php echo SettingsHelper::get('controller_comments', 'z16', LANG_TEMPLATE_COMMENT_FORM_CONTENT_PLACEHOLDER); ?>"
                               required></textarea>
-                    
+
                     <?php if ($showEmoji && !empty($emojiList)) { ?>
-                    <button type="button" 
-                            class="btn-emoji-trigger position-absolute" 
+                    <button type="button"
+                            class="btn-emoji-trigger position-absolute"
                             id="emojiTrigger"
                             title="<?php echo LANG_TEMPLATE_COMMENT_FORM_EMOJI_TITLE; ?>">
                         <svg class="emoji-icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
@@ -158,7 +168,7 @@ if (!$canComment && !$isLoggedIn) { ?>
                     </button>
                     <?php } ?>
                 </div>
-                
+
                 <div class="emoji-picker-container d-none" id="emojiPicker">
                     <div class="emoji-picker-header">
                         <h6 class="mb-0"><?php echo LANG_TEMPLATE_COMMENT_FORM_EMOJI_PICKER_TITLE; ?></h6>
@@ -179,34 +189,34 @@ if (!$canComment && !$isLoggedIn) { ?>
                         <small><?php echo LANG_TEMPLATE_COMMENT_FORM_EMOJI_PICKER_HINT; ?></small>
                     </div>
                 </div>
-                
+
                 <small class="text-muted">
-                    <i class="bi bi-lightbulb me-1"></i> <?php echo LANG_TEMPLATE_COMMENT_FORM_MIN_LENGTH_HINT; ?>
+                    <?php echo bloggy_icon('bs', 'lightbulb', null, 'currentColor', 'me-1'); ?> <?php echo LANG_TEMPLATE_COMMENT_FORM_MIN_LENGTH_HINT; ?>
                 </small>
             </div>
-            
+
             <?php if (\CaptchaHelper::isRequiredForComments()) { ?>
                 <?php echo \CaptchaHelper::renderForComments(); ?>
             <?php } ?>
 
             <div class="d-flex justify-content-between align-items-center">
-                
+
                 <div class="d-flex gap-2 align-items-center">
                     <div id="comment-loading" class="spinner-border spinner-border-sm text-primary" style="display: none;" role="status">
                         <span class="visually-hidden"><?php echo LANG_TEMPLATE_COMMENT_FORM_LOADING_TEXT; ?></span>
                     </div>
-                    
+
                     <button type="submit" class="btn btn-dark" id="comment-submit-btn">
-                        <?= bloggy_icon('bs', 'pen', '22', 'currentColor', 'mr-1 pb-1') ?>  
+                        <?= bloggy_icon('bs', 'pen', '22', 'currentColor', 'mr-1 pb-1') ?>
                         <?php echo $parentId ? LANG_TEMPLATE_COMMENT_FORM_REPLY_SUBMIT_BTN : LANG_TEMPLATE_COMMENT_FORM_SUBMIT_BTN; ?>
                     </button>
                 </div>
             </div>
-            
+
             <?php if (!AuthHelper::canAddCommentWithoutModeration() && !Auth::isAdmin()) { ?>
                 <div class="alert alert-warning mt-3 mb-0">
                     <div class="d-flex">
-                        <i class="bi bi-info-circle fs-5 me-3 mt-1"></i>
+                        <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'fs-5 me-3 mt-1'); ?>
                         <div>
                             <strong><?php echo LANG_TEMPLATE_COMMENT_FORM_MODERATION_TITLE; ?></strong>
                             <p class="mb-0">
@@ -217,11 +227,11 @@ if (!$canComment && !$isLoggedIn) { ?>
                 </div>
             <?php } ?>
         </form>
-        
+
         <?php if ($parentId) { ?>
             <div class="mt-3">
                 <button type="button" class="btn btn-outline-secondary btn-sm" onclick="cancelReply()">
-                    <i class="bi bi-x-lg me-1"></i> <?php echo LANG_TEMPLATE_COMMENT_FORM_CANCEL_REPLY_BTN; ?>
+                    <?php echo bloggy_icon('bs', 'x-lg', null, 'currentColor', 'me-1'); ?> <?php echo LANG_TEMPLATE_COMMENT_FORM_CANCEL_REPLY_BTN; ?>
                 </button>
             </div>
         <?php } ?>

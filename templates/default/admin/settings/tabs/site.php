@@ -4,13 +4,13 @@
         <?php
         $currentTemplate = SettingsHelper::get('site', 'site_template', DEFAULT_TEMPLATE);
         $templatesPath = TEMPLATES_PATH;
-        
+
         if (is_dir($templatesPath)) {
             $templates = array_diff(@scandir($templatesPath) ?: [], array('.', '..'));
             foreach ($templates as $template) {
                 if (is_dir($templatesPath . '/' . $template)) {
                     $selected = ($currentTemplate === $template) ? 'selected' : '';
-                    echo '<option value="' . html($template) . '" ' . $selected . '>' 
+                    echo '<option value="' . html($template) . '" ' . $selected . '>'
                         . html(ucfirst($template)) . '</option>';
                 }
             }

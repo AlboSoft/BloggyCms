@@ -2,13 +2,8 @@
 
 namespace html_blocks\actions;
 
-/**
-* Абстрактный базовый класс для действий управления HTML-блоками
-* @package html_blocks\actions
-* @abstract
-*/
 abstract class HtmlBlockAction {
-    
+
     protected $db;
     protected $params;
     protected $controller;
@@ -17,12 +12,7 @@ abstract class HtmlBlockAction {
     protected $id;
     protected $breadcrumbs;
     protected $pageTitle;
-    
-    /**
-    * Конструктор базового класса действий HTML-блоков
-    * @param \Database $db Объект подключения к базе данных
-    * @param array $params Дополнительные параметры действия
-    */
+
     public function __construct($db, $params = []) {
         $this->db = $db;
         $this->params = $params;
@@ -33,60 +23,27 @@ abstract class HtmlBlockAction {
         $this->pageTitle = '';
         \BreadcrumbsHelper::setManager($this->breadcrumbs);
     }
-    
-    /**
-    * Установка контроллера для действия
-    * @param object $controller Объект контроллера
-    * @return void
-    */
+
     public function setController($controller) {
         $this->controller = $controller;
     }
-    
-    /**
-    * Установка ID блока
-    * @param int $id ID HTML-блока
-    * @return void
-    */
+
     public function setId($id) {
         $this->id = $id;
     }
 
-    /**
-    * Устанавливает заголовок страницы
-    * @param string $title Заголовок
-    * @return self
-    */
     protected function setPageTitle($title) {
         $this->pageTitle = $title;
         return $this;
     }
 
-    /**
-    * Добавляет элемент в хлебные крошки
-    * @param string $title Название элемента
-    * @param string|null $url URL элемента
-    * @return self
-    */
     protected function addBreadcrumb($title, $url = null) {
         $this->breadcrumbs->add($title, $url);
         return $this;
     }
-    
-    /**
-    * Абстрактный метод выполнения действия
-    * @return mixed Результат выполнения действия
-    * @abstract
-    */
+
     abstract public function execute();
-    
-    /**
-    * Рендеринг шаблона с данными
-    * @param string $template Путь к файлу шаблона
-    * @param array $data Массив данных для передачи в шаблон
-    * @return void
-    * @throws \Exception Если контроллер не установлен
-    */
+
     protected function render($template, $data = []) {
         if ($this->controller) {
             if (!isset($data['breadcrumbs'])) {
@@ -100,12 +57,7 @@ abstract class HtmlBlockAction {
             throw new \Exception('Controller not set for Action');
         }
     }
-    
-    /**
-    * Перенаправление на указанный URL
-    * @param string $url URL для перенаправления
-    * @return void
-    */
+
     protected function redirect($url) {
         if ($this->controller) {
             $this->controller->redirect($url);
@@ -114,55 +66,38 @@ abstract class HtmlBlockAction {
             exit;
         }
     }
-    
-    /**
-    * Получение доступных шаблонов из типов блоков
-    * @param array $blockTypes Массив типов блоков
-    * @return array Ассоциативный массив шаблонов с ключами и значениями
-    */
+
     protected function getAvailableTemplates($blockTypes = []): array {
         $uniqueTemplates = ['all' => LANG_ACTION_HTMLBLOCKS_HTMLBLOCKACTION_ALL_TEMPLATES];
-        
+
         foreach($blockTypes as $type) {
             $template = $type['template'] ?? 'all';
             if (!isset($uniqueTemplates[$template])) {
                 $uniqueTemplates[$template] = $template;
             }
         }
-        
+
         return $uniqueTemplates;
     }
-    
-    /**
-    * Обработка файлов ресурсов (CSS, JS)
-    * @param array $files Массив файлов ресурсов
-    * @return array Отфильтрованный массив файлов
-    */
+
     protected function processAssetFiles($files): array {
         return array_filter($files, function($file) {
             return !empty(trim($file));
         });
     }
-    
-    /**
-    * Рендеринг формы с данными для повторного отображения
-    * @param array $data Данные из формы
-    * @param string $blockTypeName Имя типа блока
-    * @param array|null $block Исходные данные блока (при редактировании)
-    * @return void
-    */
+
     protected function renderFormWithData($data, $blockTypeName, $block = null) {
 
         $blockTypes = $this->blockTypeManager->getBlockTypes();
         $selectedType = $blockTypeName;
-        
+
         $settings = $data['settings'] ?? ($block ? json_decode($block['settings'], true) : []);
 
         $cssFiles = $data['css_files'] ?? ($block && $block['css_files'] ? json_decode($block['css_files'], true) : []);
         $jsFiles = $data['js_files'] ?? ($block && $block['js_files'] ? json_decode($block['js_files'], true) : []);
         $inlineCss = $data['inline_css'] ?? ($block['inline_css'] ?? '');
         $inlineJs = $data['inline_js'] ?? ($block['inline_js'] ?? '');
-        
+
         $systemCss = [];
         $systemJs = [];
 
@@ -194,34 +129,28 @@ abstract class HtmlBlockAction {
             'selectedTemplate' => $selectedTemplate
         ]);
     }
-    
-    /**
-    * Рендеринг пустой формы или формы для редактирования
-    * @param array|null $block Данные блока для редактирования (null для создания)
-    * @param string $blockTypeName Имя типа блока
-    * @return void
-    */
+
     protected function renderForm($block = null, $blockTypeName = 'DefaultBlock') {
         $blockTypes = $this->blockTypeManager->getBlockTypes();
         $selectedType = $blockTypeName;
-        
+
         $settings = [];
         if ($block && !empty($block['settings'])) {
             $settings = json_decode($block['settings'], true);
         }
-        
+
         $cssFiles = [];
         $jsFiles = [];
         $inlineCss = '';
         $inlineJs = '';
-        
+
         if ($block) {
             $cssFiles = !empty($block['css_files']) ? json_decode($block['css_files'], true) : [];
             $jsFiles = !empty($block['js_files']) ? json_decode($block['js_files'], true) : [];
             $inlineCss = $block['inline_css'] ?? '';
             $inlineJs = $block['inline_js'] ?? '';
         }
-        
+
         $systemCss = [];
         $systemJs = [];
         if ($blockTypeName !== 'DefaultBlock') {
@@ -236,7 +165,7 @@ abstract class HtmlBlockAction {
         if ($blockTypeName !== 'DefaultBlock' && isset($blockType) && $blockType['class']) {
             $availableTemplates = $blockType['class']->getAvailableTemplates();
         }
-        
+
         $selectedTemplate = $block['template'] ?? 'default';
 
         $this->render('admin/html_blocks/form', [
@@ -255,23 +184,15 @@ abstract class HtmlBlockAction {
         ]);
     }
 
-    /* Возвращает менеджер хлебных крошек 
-    * @return \BreadcrumbsManager
-    */
     protected function getBreadcrumbs() {
         return $this->breadcrumbs;
     }
 
-    /**
-    * Получение HTML-формы настроек для DefaultBlock
-    * @param array $settings Текущие настройки
-    * @return string HTML форма
-    */
     protected function getDefaultBlockSettingsForm($settings = []) {
         $html = $settings['html'] ?? '';
         $useFragment = $settings['use_fragment'] ?? false;
         $selectedFragment = $settings['selected_fragment'] ?? '';
-        
+
         ob_start();
         ?>
         <div class="mb-4">

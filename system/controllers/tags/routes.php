@@ -2,6 +2,7 @@
 
 return [
     'tags' => ['controller' => 'Tag', 'action' => 'index'],
+    'tags/search' => ['controller' => 'Tag', 'action' => 'search'],
     'tag/{slug}' => ['controller' => 'Tag', 'action' => 'show'],
     'admin/tags' => ['controller' => 'Tag', 'action' => 'adminIndex', 'admin' => true],
     'admin/tags/create' => ['controller' => 'Tag', 'action' => 'create', 'admin' => true],

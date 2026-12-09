@@ -20,7 +20,7 @@
     </div>
 
     <div class="alert alert-info py-2 px-3 small d-flex align-items-center mb-3">
-        <i class="bi bi-shield-check me-2"></i>
+        <?php echo bloggy_icon('bs', 'shield-check', null, 'currentColor', 'me-2'); ?>
         <span><?php echo LANG_TPL_EDITOR_AUTO_BACKUP_NOTE; ?></span>
     </div>
 
@@ -40,14 +40,14 @@
                     foreach ($grouped as $dir => $items) { ?>
                         <div class="tpl-dir-group">
                             <div class="px-3 py-1 bg-light text-muted small fw-semibold border-bottom">
-                                <i class="bi bi-folder2-open me-1"></i><?php echo html($dir); ?>
+                                <?php echo bloggy_icon('bs', 'folder2-open', null, 'currentColor', 'me-1'); ?><?php echo html($dir); ?>
                             </div>
                             <div class="list-group list-group-flush">
                                 <?php foreach ($items as $item) { ?>
                                     <button type="button"
                                             class="list-group-item list-group-item-action py-2 px-3 small d-flex justify-content-between align-items-center tpl-file-btn"
                                             data-path="<?php echo html($item['path']); ?>">
-                                        <span class="text-truncate"><i class="bi bi-file-earmark-code me-1 text-secondary"></i><?php echo html($item['name']); ?></span>
+                                        <span class="text-truncate"><?php echo bloggy_icon('bs', 'file-earmark-code', null, 'currentColor', 'me-1 text-secondary'); ?><?php echo html($item['name']); ?></span>
                                         <span class="badge bg-light text-muted border"><?php echo html($item['ext']); ?></span>
                                     </button>
                                 <?php } ?>
@@ -68,18 +68,18 @@
                     </div>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-outline-secondary btn-sm" id="tpl-backups-btn" disabled data-bs-toggle="collapse" data-bs-target="#tpl-backups-panel">
-                            <i class="bi bi-clock-history me-1"></i><?php echo LANG_TPL_EDITOR_BACKUPS_BTN; ?>
+                            <?php echo bloggy_icon('bs', 'clock-history', null, 'currentColor', 'me-1'); ?><?php echo LANG_TPL_EDITOR_BACKUPS_BTN; ?>
                             <span class="badge bg-secondary ms-1" id="tpl-backups-count">0</span>
                         </button>
                         <button type="button" class="btn btn-primary btn-sm" id="tpl-save-btn" disabled>
-                            <i class="bi bi-check-lg me-1"></i><?php echo LANG_TPL_EDITOR_SAVE_BTN; ?>
+                            <?php echo bloggy_icon('bs', 'check-lg', null, 'currentColor', 'me-1'); ?><?php echo LANG_TPL_EDITOR_SAVE_BTN; ?>
                         </button>
                     </div>
                 </div>
 
                 <div class="collapse border-bottom bg-light" id="tpl-backups-panel">
                     <div class="p-3">
-                        <h6 class="mb-2 small fw-bold"><i class="bi bi-clock-history me-1"></i><?php echo LANG_TPL_EDITOR_BACKUPS_TITLE; ?></h6>
+                        <h6 class="mb-2 small fw-bold"><?php echo bloggy_icon('bs', 'clock-history', null, 'currentColor', 'me-1'); ?><?php echo LANG_TPL_EDITOR_BACKUPS_TITLE; ?></h6>
                         <div id="tpl-backups-list" class="small text-muted"><?php echo LANG_TPL_EDITOR_NO_BACKUPS; ?></div>
                     </div>
                 </div>
@@ -87,7 +87,7 @@
                 <div class="card-body p-0">
                     <div id="tpl-status-alert" class="m-3 mb-0 d-none"></div>
                     <div id="tpl-empty-state" class="text-center text-muted py-5">
-                        <i class="bi bi-file-earmark-code fs-1 d-block mb-2"></i>
+                        <?php echo bloggy_icon('bs', 'file-earmark-code', null, 'currentColor', 'fs-1 d-block mb-2'); ?>
                         <?php echo LANG_TPL_EDITOR_SELECT_PROMPT; ?>
                     </div>
                     <textarea id="tpl-code-editor"

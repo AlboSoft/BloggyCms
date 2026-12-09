@@ -110,13 +110,15 @@ templates/default/
 │   ├── tags/               # теги
 │   ├── archive/            # архив
 │   ├── search/             # поиск
-│   ├── profile/            # профиль
+│   ├── profile/            # профиль (hidden.php — заглушка «профиль скрыт»)
 │   ├── auth/               # вход/регистрация/восстановление
 │   ├── comments/           # комментарии
 │   ├── users/              # пользователи
+│   ├── notifications/      # лента уведомлений на сайте (index.php, error.php)
+│   ├── posts/my.php        # «мои посты», form.php — форма публикации с сайта
 │   └── assets/
 │       ├── css/main.css
-│       ├── js/
+│       ├── js/             # main.js, user-action.js, reactions.js
 │       ├── html_blocks/    # шаблоны HTML-блоков
 │       ├── postblocks/     # шаблоны пост-блоков
 │       ├── forms/          # стили и разметка форм
@@ -124,7 +126,9 @@ templates/default/
 ├── admin/
 │   ├── layout.php          # каркас админки
 │   ├── dashboard.php
-│   └── assets/
+│   ├── notifications/      # список уведомлений и broadcast.php — массовая рассылка
+│   ├── users/ban.php       # блокировка пользователя
+│   └── assets/             # css, js, иконки, img — общие с фронтом ассеты
 ├── 404.php
 └── 500.php
 ```

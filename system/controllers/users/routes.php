@@ -5,6 +5,7 @@ return [
     'admin/users/edit/{id}' => ['controller' => 'AdminUser', 'action' => 'edit', 'admin' => true],
     'admin/users/delete/{id}' => ['controller' => 'AdminUser', 'action' => 'delete', 'admin' => true],
     'admin/users/toggle-status/{id}' => ['controller' => 'AdminUser', 'action' => 'toggleStatus', 'admin' => true],
+    'admin/users/ban/{id}' => ['controller' => 'AdminUser', 'action' => 'ban', 'admin' => true],
     'admin/users/manage-groups/{id}' => ['controller' => 'AdminUserGroup', 'action' => 'manageUserGroups', 'admin' => true],
     'admin/user-groups' => ['controller' => 'AdminUserGroup', 'action' => 'index', 'admin' => true],
     'admin/user-groups/create' => ['controller' => 'AdminUserGroup', 'action' => 'create', 'admin' => true],

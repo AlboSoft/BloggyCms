@@ -1,6 +1,6 @@
 <?php
 class CodeBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_CODE_NAME;
     }
@@ -14,7 +14,7 @@ class CodeBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-code-slash';
+        return 'code-slash';
     }
 
     public function getCategory(): string {
@@ -24,14 +24,14 @@ class CodeBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $code = $content['code'] ?? LANG_POSTBLOCK_CODE_DEFAULT_CODE;
         $language = $content['language'] ?? 'javascript';
         $filename = $content['filename'] ?? '';
         $showLineNumbers = $settings['show_line_numbers'] ?? true;
         $copyButton = $settings['copy_button'] ?? true;
         $showLanguageBadge = $settings['show_language_badge'] ?? true;
-        
+
         $languageNames = [
             'javascript' => 'JavaScript',
             'php' => 'PHP',
@@ -45,10 +45,10 @@ class CodeBlock extends BasePostBlock {
             'bash' => 'Bash',
             'plaintext' => LANG_POSTBLOCK_CODE_LANGUAGE_TEXT
         ];
-        
+
         $languageName = $languageNames[$language] ?? ucfirst($language);
         $previewCode = strlen($code) > 200 ? mb_substr($code, 0, 200) . '...' : $code;
-        
+
         $html = '<div class="post-block-preview" style="border:1px solid #dee2e6;border-radius:8px;padding:12px;margin:10px 0;background:#fff;">';
         $html .= '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #dee2e6;">';
         $html .= '<div>';
@@ -61,11 +61,11 @@ class CodeBlock extends BasePostBlock {
         }
         $html .= '</div>';
         $html .= '<div>';
-        
+
         if ($copyButton) {
             $html .= '<span style="background:#6c757d;color:#fff;border-radius:4px;padding:4px 8px;font-size:12px;margin-right:6px;display:inline-block;">' . bloggy_icon('bs', 'clipboard', '14 14', null, 'me-1') . LANG_POSTBLOCK_CODE_COPY_BTN . '</span>';
         }
-        
+
         $html .= '<button type="button" class="btn-edit-preview" style="background:#0d6efd;color:#fff;border:none;border-radius:4px;padding:4px 8px;font-size:12px;cursor:pointer;" onclick="postBlocksManager.editBlock(\'{block_id}\')">' . bloggy_icon('bs', 'pencil', '14 14', '#fff', 'me-1') . LANG_POSTBLOCK_CODE_EDIT_BTN . '</button>';
         $html .= '</div>';
         $html .= '</div>';
@@ -79,7 +79,7 @@ class CodeBlock extends BasePostBlock {
         }
         $html .= '</div>';
         $html .= '</div>';
-        
+
         return $html;
     }
 
@@ -309,13 +309,13 @@ class CodeBlock extends BasePostBlock {
 
     public function getEditorHtml($settings = [], $content = []): string {
         $content = $this->validateAndNormalizeContent($content);
-        
+
         $code = $content['code'] ?? LANG_POSTBLOCK_CODE_DEFAULT_CODE;
         $language = $content['language'] ?? 'javascript';
         $filename = $content['filename'] ?? '';
-        
+
         $escapedCode = htmlspecialchars($code, ENT_QUOTES, 'UTF-8');
-        
+
         if (strlen($escapedCode) > 150) {
             $escapedCode = substr($escapedCode, 0, 150) . '...';
         }
@@ -398,35 +398,35 @@ class CodeBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         $currentSettings = $this->getBlockSettings();
-        
+
         if (isset($_POST['settings']['show_line_numbers'])) {
             $settings['show_line_numbers'] = true;
         } else {
             $settings['show_line_numbers'] = isset($_POST['settings']) ? false : ($settings['show_line_numbers'] ?? $currentSettings['show_line_numbers'] ?? true);
         }
-        
+
         if (isset($_POST['settings']['copy_button'])) {
             $settings['copy_button'] = true;
         } else {
             $settings['copy_button'] = isset($_POST['settings']) ? false : ($settings['copy_button'] ?? $currentSettings['copy_button'] ?? true);
         }
-        
+
         if (isset($_POST['settings']['show_language_badge'])) {
             $settings['show_language_badge'] = true;
         } else {
             $settings['show_language_badge'] = isset($_POST['settings']) ? false : ($settings['show_language_badge'] ?? $currentSettings['show_language_badge'] ?? true);
         }
-        
+
         if (isset($_POST['settings']['theme'])) {
             $settings['theme'] = trim($_POST['settings']['theme']);
         }
-        
+
         if (isset($_POST['settings']['custom_class'])) {
             $settings['custom_class'] = trim($_POST['settings']['custom_class']);
         }
-        
+
         return $settings;
     }
 
@@ -435,33 +435,33 @@ class CodeBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         $defaults = $this->getDefaultSettings();
-        
-        $settings['show_line_numbers'] = isset($settings['show_line_numbers']) 
-            ? filter_var($settings['show_line_numbers'], FILTER_VALIDATE_BOOLEAN) 
+
+        $settings['show_line_numbers'] = isset($settings['show_line_numbers'])
+            ? filter_var($settings['show_line_numbers'], FILTER_VALIDATE_BOOLEAN)
             : ($defaults['show_line_numbers'] ?? true);
-        
-        $settings['copy_button'] = isset($settings['copy_button']) 
-            ? filter_var($settings['copy_button'], FILTER_VALIDATE_BOOLEAN) 
+
+        $settings['copy_button'] = isset($settings['copy_button'])
+            ? filter_var($settings['copy_button'], FILTER_VALIDATE_BOOLEAN)
             : ($defaults['copy_button'] ?? true);
-        
-        $settings['show_language_badge'] = isset($settings['show_language_badge']) 
-            ? filter_var($settings['show_language_badge'], FILTER_VALIDATE_BOOLEAN) 
+
+        $settings['show_language_badge'] = isset($settings['show_language_badge'])
+            ? filter_var($settings['show_language_badge'], FILTER_VALIDATE_BOOLEAN)
             : ($defaults['show_language_badge'] ?? true);
-        
+
         if (!isset($settings['theme']) || !in_array($settings['theme'], ['default', 'dark', 'material', 'github', 'coy', 'okaidia', 'tomorrow', 'twilight'])) {
             $settings['theme'] = $defaults['theme'] ?? 'default';
         }
-        
+
         if (!isset($settings['custom_class'])) {
             $settings['custom_class'] = $defaults['custom_class'] ?? '';
         }
-        
+
         return $settings;
     }
 
@@ -469,30 +469,30 @@ class CodeBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']['code'])) {
             $content['code'] = $_POST['content']['code'];
         }
-        
+
         if (isset($content['code']) && function_exists('get_magic_quotes_gpc') && get_magic_quotes_gpc()) {
             $content['code'] = stripslashes($content['code']);
         }
-        
+
         if (isset($_POST['content']['language'])) {
             $allowedLanguages = [
-                'javascript', 'typescript', 'php', 'html', 'css', 'scss', 
-                'python', 'java', 'cpp', 'csharp', 'sql', 'json', 'xml', 
+                'javascript', 'typescript', 'php', 'html', 'css', 'scss',
+                'python', 'java', 'cpp', 'csharp', 'sql', 'json', 'xml',
                 'bash', 'markdown', 'yaml', 'dockerfile', 'nginx', 'plaintext'
             ];
-            $content['language'] = in_array($_POST['content']['language'], $allowedLanguages) 
-                ? $_POST['content']['language'] 
+            $content['language'] = in_array($_POST['content']['language'], $allowedLanguages)
+                ? $_POST['content']['language']
                 : 'plaintext';
         }
-        
+
         if (isset($_POST['content']['filename'])) {
             $content['filename'] = trim($_POST['content']['filename']);
         }
-        
+
         if (!isset($content['code'])) {
             $content['code'] = LANG_POSTBLOCK_CODE_DEFAULT_CODE;
         }
@@ -516,7 +516,7 @@ class CodeBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         $language = 'plaintext';
         if (preg_match('/class="[^"]*language-([^"\s]+)/', $html, $langMatches)) {
             $language = $langMatches[1];
@@ -540,7 +540,7 @@ class CodeBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $code = $content['code'] ?? '';
         $language = $content['language'] ?? 'javascript';
         $filename = $content['filename'] ?? '';
@@ -554,10 +554,10 @@ class CodeBlock extends BasePostBlock {
 
         $decodedCode = html_entity_decode($code, ENT_QUOTES, 'UTF-8');
         $decodedCode = stripslashes($decodedCode);
-        
+
         $languageNames = [
             'javascript' => 'JavaScript',
-            'typescript' => 'TypeScript', 
+            'typescript' => 'TypeScript',
             'php' => 'PHP',
             'html' => 'HTML',
             'css' => 'CSS',
@@ -597,7 +597,7 @@ class CodeBlock extends BasePostBlock {
                 </button>
             </div>';
         }
-        
+
         $languageBadgeHtml = '';
         if ($showLanguageBadge) {
             $languageBadgeHtml = '<span class="code-language">' . htmlspecialchars($languageName) . '</span>';
@@ -605,7 +605,7 @@ class CodeBlock extends BasePostBlock {
 
         $lineNumbersClass = $showLineNumbers ? 'line-numbers' : '';
         $filenameHtml = $filename ? '<span class="code-filename">' . htmlspecialchars($filename) . '</span>' : '';
-        
+
         $presetClass = '';
         if ($presetId) {
             $presetClass = 'preset-' . (int)$presetId;
@@ -613,9 +613,9 @@ class CodeBlock extends BasePostBlock {
                 $presetClass .= ' preset-' . preg_replace('/[^a-z0-9_-]/i', '-', strtolower($presetName));
             }
         }
-        
+
         $finalCustomClass = trim($customClass . ' ' . $presetClass);
-        
+
         $result = $template;
         $replacements = [
             '{code}' => htmlspecialchars($decodedCode, ENT_QUOTES, 'UTF-8'),
@@ -631,11 +631,11 @@ class CodeBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $placeholder => $value) {
             $result = str_replace($placeholder, $value, $result);
         }
-        
+
         return $result;
     }
 
@@ -669,7 +669,7 @@ class CodeBlock extends BasePostBlock {
     public function validateAndNormalizeContent($content): array {
         if (is_string($content)) {
             $decoded = json_decode($content, true);
-            
+
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 $result = $decoded;
                 if (isset($result['code'])) {
@@ -685,23 +685,23 @@ class CodeBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         if (!is_array($content)) {
             return ['code' => LANG_POSTBLOCK_CODE_DEFAULT_CODE, 'language' => 'javascript', 'filename' => ''];
         }
-        
+
         if (isset($content['code'])) {
             $content['code'] = html_entity_decode($content['code'], ENT_QUOTES, 'UTF-8');
             $content['code'] = stripslashes($content['code']);
         }
-        
+
         if (!isset($content['language'])) {
             $content['language'] = 'javascript';
         }
         if (!isset($content['filename'])) {
             $content['filename'] = '';
         }
-        
+
         return $content;
     }
 

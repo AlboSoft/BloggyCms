@@ -1,14 +1,7 @@
 <?php
 
-/**
-* Класс для безопасной загрузки и управления отдельными файлами
-* @package Core
-*/
 class FileUpload {
 
-    /**
-    * Строгое соответствие проверенного серверного MIME-типа каноническому расширению
-    */
     private const MIME_TO_EXT = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',
@@ -24,9 +17,6 @@ class FileUpload {
         'application/x-zip-compressed' => 'zip',
     ];
 
-    /**
-    * Какие расширения соответствуют каким допустимым серверным MIME
-    */
     private const EXT_TO_MIMES = [
         'jpg' => ['image/jpeg'],
         'jpeg' => ['image/jpeg'],
@@ -40,18 +30,12 @@ class FileUpload {
         'zip' => ['application/zip', 'application/x-zip-compressed'],
     ];
 
-    /**
-    * Запрещённые исполняемые расширения
-    */
     private const FORBIDDEN_EXTENSIONS = [
         'php', 'phtml', 'phar', 'php3', 'php4', 'php5', 'php7', 'php8', 'phps',
         'cgi', 'pl', 'py', 'sh', 'bash', 'shtml', 'htaccess', 'htpasswd',
         'asp', 'aspx', 'jsp', 'exe', 'bat', 'cmd', 'svg', 'html', 'htm', 'js'
     ];
 
-    /**
-    * Определяет реальный MIME-тип файла по его содержимому через finfo
-    */
     public static function detectMimeType(string $tmpPath): string {
         if ($tmpPath === '' || !is_file($tmpPath)) {
             return '';
@@ -75,10 +59,6 @@ class FileUpload {
         return '';
     }
 
-    /**
-    * Проверяет, что временный файл действительно является корректным растровым изображением,
-    * и возвращает безопасное расширение (jpg/png/gif/webp/ico), вычисленное по содержимому, а не имени файла.
-    */
     public static function verifyImageAndGetExtension(string $tmpPath, array $allowedMimes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp']): ?string {
         $mime = self::detectMimeType($tmpPath);
         if ($mime === '' || !in_array($mime, $allowedMimes, true)) {
@@ -91,10 +71,6 @@ class FileUpload {
         return self::MIME_TO_EXT[$mime] ?? null;
     }
 
-    /**
-    * Безопасная загрузка изображения: проверка размера, реального MIME и структуры изображения,
-    * генерация имени без точек из клиентского расширения.
-    */
     public static function uploadImage(
         array $file,
         string $uploadDir,
@@ -140,15 +116,6 @@ class FileUpload {
         return $fileName;
     }
 
-    /**
-    * Загружает файл в указанную директорию и возвращает имя файла
-    * @param array $file Данные файла из $_FILES
-    * @param string $uploadDir Директория для загрузки
-    * @param array $allowedTypes Разрешенные расширения (например ['jpg', 'png'])
-    * @param int $maxSize Максимальный размер в КБ (по умолчанию 2048 = 2MB)
-    * @return string Имя загруженного файла
-    * @throws Exception При ошибках загрузки или валидации
-    */
     public static function upload($file, $uploadDir, $allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'webp'], $maxSize = 2048) {
         if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             throw new Exception(sprintf(LANG_HELPER_FILEUPLOAD_UPLOAD_ERROR, self::getUploadError($file['error'] ?? -1)));
@@ -207,9 +174,6 @@ class FileUpload {
         return $fileName;
     }
 
-    /**
-    * Загружает изображение для блока поста
-    */
     public static function uploadBlockImage($file, $subfolder = 'blocks') {
         $subfolder = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$subfolder) ?: 'blocks';
         $uploadDir = UPLOADS_PATH . '/images/' . $subfolder;
@@ -234,9 +198,6 @@ class FileUpload {
         return self::delete($filePath);
     }
 
-    /**
-    * Очищает основу имени файла
-    */
     public static function sanitizeStem(string $stem): string {
         $stem = preg_replace('/[^a-zA-Z0-9_-]/', '_', $stem);
         $stem = preg_replace('/_{2,}/', '_', (string)$stem);
@@ -257,9 +218,6 @@ class FileUpload {
         return $errors[$errorCode] ?? LANG_HELPER_FILEUPLOAD_ERROR_UNKNOWN;
     }
 
-    /**
-    * Проверяет, является ли файл настоящим ZIP-архивом по содержимому (MIME + сигнатура PK)
-    */
     public static function isZip($filePath) {
         if (!file_exists($filePath) || !is_file($filePath)) {
             return false;

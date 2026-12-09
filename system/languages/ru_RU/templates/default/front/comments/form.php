@@ -26,3 +26,4 @@ define('LANG_TEMPLATE_COMMENT_FORM_REPLY_SUBMIT_BTN', 'Отправить отв
 define('LANG_TEMPLATE_COMMENT_FORM_MODERATION_TITLE', 'Модерация комментариев');
 define('LANG_TEMPLATE_COMMENT_FORM_MODERATION_TEXT', 'Все комментарии проходят проверку модератором перед публикацией. Обычно это занимает не более 10 минут.');
 define('LANG_TEMPLATE_COMMENT_FORM_CANCEL_REPLY_BTN', 'Отменить ответ');
+define('LANG_TEMPLATE_COMMENT_FORM_BANNED', 'Ваш аккаунт заблокирован — комментирование недоступно');

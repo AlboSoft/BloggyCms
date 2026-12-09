@@ -5,7 +5,7 @@ class PostSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_POSTS_SETTINGS_FIELDSET_HOME_PAGE, [
-                'icon' => 'bi bi-house-door',
+                'icon' => 'house-door',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::select('homepage_type', [
@@ -34,8 +34,63 @@ class PostSettings {
                     ])
                 ]
             ]),
+            new \Fieldset(LANG_CONTROLLER_POSTS_SETTINGS_FIELDSET_REACTIONS, [
+                'icon' => 'emoji-smile',
+                'columns' => '12',
+                'fields' => [
+                    \FieldFactory::checkbox('enable_reactions', [
+                        'title' => LANG_CONTROLLER_POSTS_SETTINGS_ENABLE_REACTIONS,
+                        'hint' => LANG_CONTROLLER_POSTS_SETTINGS_ENABLE_REACTIONS_HINT,
+                        'default' => false,
+                        'switch' => true,
+                    ]),
+                    \FieldFactory::checkbox('reactions_allow_guests', [
+                        'title' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_ALLOW_GUESTS,
+                        'hint' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_ALLOW_GUESTS_HINT,
+                        'default' => false,
+                        'switch' => true,
+                        'show' => 'field:enable_reactions',
+                    ]),
+                    \FieldFactory::checkbox('reactions_custom_set', [
+                        'title' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_CUSTOM_SET,
+                        'hint' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_CUSTOM_SET_HINT,
+                        'default' => false,
+                        'switch' => true,
+                        'show' => 'field:enable_reactions',
+                    ]),
+                    \FieldFactory::repeater('reactions_list', [
+                        'title' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_LIST,
+                        'hint' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_LIST_HINT,
+                        'show' => 'field:reactions_custom_set',
+                        'repeater_columns' => 3,
+                        'fields' => [
+                            [
+                                'name' => 'icon',
+                                'title' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_ICON,
+                                'hint' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_ICON_HINT,
+                                'type' => 'string',
+                                'placeholder' => '👍'
+                            ],
+                            [
+                                'name' => 'title',
+                                'title' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_TITLE,
+                                'hint' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_TITLE_HINT,
+                                'type' => 'string'
+                            ]
+                        ]
+                    ]),
+                    \FieldFactory::alert('reactions_info', [
+                        'title' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_INFO_TITLE,
+                        'hint' => LANG_CONTROLLER_POSTS_SETTINGS_REACTIONS_INFO_HINT,
+                        'type' => 'info',
+                        'icon' => 'info-circle',
+                        'full_width' => true,
+                        'show' => 'field:enable_reactions'
+                    ])
+                ]
+            ]),
             new \Fieldset(LANG_CONTROLLER_POSTS_SETTINGS_FIELDSET_ADULT_CONTENT, [
-                'icon' => 'bi bi-18-plus',
+                'icon' => '18-plus',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::select('adult_content_action', [
@@ -62,18 +117,11 @@ class PostSettings {
                         'default' => true,
                         'switch' => true,
                         'show' => 'field:adult_content_action = age_check'
-                    ]),
-                    \FieldFactory::alert('adult_info', [
-                        'title' => LANG_CONTROLLER_POSTS_SETTINGS_ADULT_INFO_TITLE,
-                        'hint' => LANG_CONTROLLER_POSTS_SETTINGS_ADULT_INFO_HINT,
-                        'type' => 'warning',
-                        'icon' => 'info-circle',
-                        'full_width' => true
                     ])
                 ]
             ]),
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

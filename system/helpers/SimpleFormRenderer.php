@@ -1,23 +1,17 @@
 <?php
 
 if (!function_exists('render_simple_form')) {
-    /**
-    * Рендерит админскую CRUD-форму на основе AdminForm
-    * @param AdminForm|string $form Экземпляр формы или имя класса
-    * @param array $currentData Текущие данные для заполнения формы
-    * @param array $options Дополнительные опции
-    * @return string HTML формы
-    */
+
     function render_simple_form($form, array $currentData = [], array $options = []) {
         if (is_string($form)) {
             $db = Database::getInstance();
             $form = new $form($db);
         }
-        
+
         if (!($form instanceof AdminForm)) {
             return '<!-- Invalid form object. Expected AdminForm instance. -->';
         }
-        
+
         $options = array_merge([
             'method' => 'POST',
             'enctype' => 'multipart/form-data',
@@ -27,9 +21,9 @@ if (!function_exists('render_simple_form')) {
             'cancel_url' => null,
             'cancel_text' => LANG_HELPER_SIMPLE_FORM_CANCEL
         ], $options);
-        
+
         $formId = $options['id'] ?: 'form_' . md5(get_class($form));
-        
+
         ob_start();
         ?>
         <form method="<?php echo htmlspecialchars($options['method']); ?>" 

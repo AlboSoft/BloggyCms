@@ -1,7 +1,4 @@
-/**
- * VideoBlock Styles
- * Минималистичный деловой видео-плеер
- */
+
 
 .post-block-video {
     margin: 2rem 0;
@@ -37,7 +34,6 @@
     border: none;
 }
 
-/* Подпись */
 .post-block-video .video-caption {
     margin-top: 8px;
     padding: 0;
@@ -57,22 +53,20 @@
     font-size: 12px;
 }
 
-/* Темная тема */
 @media (prefers-color-scheme: dark) {
     .post-block-video .video-container {
         border-color: #404040;
     }
-    
+
     .post-block-video .video-caption {
         color: #909090;
     }
-    
+
     .post-block-video .video-caption i {
         color: #707070;
     }
 }
 
-/* Адаптивность */
 @media (max-width: 768px) {
     .post-block-video {
         margin: 1.5rem 0;

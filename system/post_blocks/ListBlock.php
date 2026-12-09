@@ -1,6 +1,6 @@
 <?php
 class ListBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_LIST_NAME;
     }
@@ -14,7 +14,7 @@ class ListBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-list-ul';
+        return 'list-ul';
     }
 
     public function getCategory(): string {
@@ -32,14 +32,14 @@ class ListBlock extends BasePostBlock {
 
     public function getContentForm($currentContent = []): string {
         $currentContent = $this->validateAndNormalizeContent($currentContent);
-        
+
         $listType = $currentContent['list_type'] ?? 'ul';
         $items = $currentContent['items'] ?? [['text' => '']];
-        
+
         if (!is_array($items)) {
             $items = [['text' => (string)$items]];
         }
-        
+
         ob_start();
         ?>
         <div class="mb-4">
@@ -59,7 +59,7 @@ class ListBlock extends BasePostBlock {
                             <div class="row align-items-center">
                                 <div class="col-1 text-center">
                                     <span class="list-item-handle text-muted">
-                                        <i class="bi bi-grip-vertical"></i>
+                                        <?php echo bloggy_icon('bs', 'grip-vertical', null, 'currentColor'); ?>
                                     </span>
                                 </div>
                                 <div class="col-9">
@@ -71,7 +71,7 @@ class ListBlock extends BasePostBlock {
                                 </div>
                                 <div class="col-2 text-end">
                                     <button type="button" class="btn btn-danger btn-sm remove-list-item" <?= count($items) === 1 ? 'disabled' : '' ?>>
-                                        <i class="bi bi-trash"></i>
+                                        <?php echo bloggy_icon('bs', 'trash', null, 'currentColor'); ?>
                                     </button>
                                 </div>
                             </div>
@@ -81,7 +81,7 @@ class ListBlock extends BasePostBlock {
             </div>
             
             <button type="button" class="btn btn-secondary mt-2" id="add-list-item">
-                <i class="bi bi-plus"></i> <?php echo LANG_POSTBLOCK_LIST_ADD_ITEM_BTN; ?>
+                <?php echo bloggy_icon('bs', 'plus', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_LIST_ADD_ITEM_BTN; ?>
             </button>
         </div>
         <?php
@@ -90,7 +90,7 @@ class ListBlock extends BasePostBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $currentSettings = $this->validateAndNormalizeSettings($currentSettings);
-        
+
         $customClass = $currentSettings['custom_class'] ?? '';
 
         ob_start();
@@ -118,7 +118,7 @@ class ListBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $listType = $content['list_type'] ?? 'ul';
         $items = $content['items'] ?? [];
         $customClass = $settings['custom_class'] ?? '';
@@ -136,17 +136,17 @@ class ListBlock extends BasePostBlock {
                 $presetClass .= ' preset-' . preg_replace('/[^a-z0-9_-]/i', '-', strtolower($presetName));
             }
         }
-        
+
         $result = $template;
         $result = str_replace('{list_type}', $listType, $result);
         $result = str_replace('{custom_class}', $customClass . ' ' . $presetClass, $result);
-        
+
         if (strpos($result, '{list_items}') !== false && strpos($result, '{/list_items}') !== false) {
             $itemsHtml = '';
-            
+
             preg_match('/\{list_items\}(.*?)\{\/list_items\}/s', $result, $itemTemplateMatch);
             $itemTemplate = $itemTemplateMatch[1] ?? '<li>{item_text}</li>';
-            
+
             foreach ($items as $index => $item) {
                 $text = '';
                 if (is_array($item)) {
@@ -154,16 +154,16 @@ class ListBlock extends BasePostBlock {
                 } else {
                     $text = (string)$item;
                 }
-                
+
                 if (!empty($text)) {
                     $itemHtml = str_replace('{item_text}', html($text), $itemTemplate);
                     $itemsHtml .= $itemHtml;
                 }
             }
-            
+
             $result = preg_replace('/\{list_items\}.*?\{\/list_items\}/s', $itemsHtml, $result);
         }
-        
+
         $result = str_replace('{preset_id}', $presetId ? html($presetId) : '', $result);
         $result = str_replace('{preset_name}', $presetName ? html($presetName) : '', $result);
         $result = str_replace('{block_type}', $this->getSystemName(), $result);
@@ -176,9 +176,9 @@ class ListBlock extends BasePostBlock {
         if (preg_match('/<(ul|ol)[^>]*>(.*?)<\/\1>/s', $html, $listMatches)) {
             $listType = $listMatches[1];
             $listContent = $listMatches[2];
-            
+
             preg_match_all('/<li[^>]*>(.*?)<\/li>/s', $listContent, $itemMatches);
-            
+
             $items = [];
             foreach ($itemMatches[1] as $itemContent) {
                 $text = trim(strip_tags($itemContent));
@@ -186,7 +186,7 @@ class ListBlock extends BasePostBlock {
                     $items[] = ['text' => $text];
                 }
             }
-            
+
             if (!empty($items)) {
                 return [
                     'list_type' => $listType,
@@ -194,7 +194,7 @@ class ListBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         return null;
     }
 
@@ -234,18 +234,18 @@ class ListBlock extends BasePostBlock {
     }
 
     public function validateAndNormalizeContent($content): array {
-        
+
         if (is_string($content)) {
             $decoded = json_decode($content, true);
             $result = is_array($decoded) ? $decoded : ['text' => $content];
             return $result;
         }
-        
+
         if (!is_array($content)) {
             $result = ['text' => (string)$content];
             return $result;
         }
-        
+
         if (isset($content['items'])) {
             if (!is_array($content['items'])) {
                 $content['items'] = [['text' => (string)$content['items']]];
@@ -270,7 +270,7 @@ class ListBlock extends BasePostBlock {
                 $content['items'] = $normalizedItems;
             }
         }
-        
+
         return $content;
     }
 
@@ -279,11 +279,11 @@ class ListBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 
@@ -291,12 +291,12 @@ class ListBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['list_type'])) {
                 $content['list_type'] = $_POST['content']['list_type'];
             }
-            
+
             if (isset($_POST['content']['items']) && is_array($_POST['content']['items'])) {
                 $items = [];
                 foreach ($_POST['content']['items'] as $itemText) {
@@ -310,11 +310,11 @@ class ListBlock extends BasePostBlock {
                 $content['items'] = $items;
             }
         }
-        
+
         if (!isset($content['list_type'])) {
             $content['list_type'] = 'ul';
         }
-        
+
         if (!isset($content['items']) || !is_array($content['items'])) {
             $content['items'] = [['text' => '']];
         }
@@ -326,11 +326,11 @@ class ListBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
             $settings = array_merge($settings, $_POST['settings']);
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }
@@ -341,20 +341,20 @@ class ListBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $listType = $content['list_type'] ?? 'ul';
         $items = $content['items'] ?? [];
         $customClass = $settings['custom_class'] ?? '';
-        
+
         $validItems = array_filter($items, function($item) {
             if (is_array($item)) {
                 return !empty(trim($item['text'] ?? ''));
             }
             return !empty(trim((string)$item));
         });
-        
+
         $itemCount = count($validItems);
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-ListBlock full-content-preview">
@@ -362,7 +362,7 @@ class ListBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-list-ul"></i>
+                            <?php echo bloggy_icon('bs', 'list-ul', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -381,7 +381,7 @@ class ListBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -393,7 +393,7 @@ class ListBlock extends BasePostBlock {
                                 <<?= $listType ?> class="list-preview-items mb-0 ps-0" style="list-style: <?= $listType === 'ol' ? 'decimal' : 'disc' ?> inside;">
                                     <?php 
                                     $previewItems = array_slice($validItems, 0, 5);
-                                    foreach ($previewItems as $index => $item) { 
+                                    foreach ($previewItems as $index => $item) {
                                         $text = '';
                                         if (is_array($item)) {
                                             $text = $item['text'] ?? '';
@@ -419,13 +419,13 @@ class ListBlock extends BasePostBlock {
                                 <div class="row">
                                     <div class="col-6">
                                         <div>
-                                            <i class="bi bi-<?= $listType === 'ol' ? '123' : 'dot' ?> me-1"></i>
+                                            <?= bloggy_icon('bs', $listType === 'ol' ? '123' : 'dot', '1em', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_POSTBLOCK_LIST_PREVIEW_INFO_TYPE; ?> <strong><?= $listType === 'ol' ? LANG_POSTBLOCK_LIST_PREVIEW_ORDERED : LANG_POSTBLOCK_LIST_PREVIEW_UNORDERED ?></strong>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <?php if ($customClass) { ?>
-                                            <div><i class="bi bi-tag me-1"></i><?php echo LANG_POSTBLOCK_LIST_PREVIEW_INFO_CLASS; ?> <strong><?= html($customClass) ?></strong></div>
+                                            <div><?php echo bloggy_icon('bs', 'tag', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_LIST_PREVIEW_INFO_CLASS; ?> <strong><?= html($customClass) ?></strong></div>
                                         <?php } ?>
                                     </div>
                                 </div>
@@ -433,14 +433,14 @@ class ListBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-list-ul"></i>
+                            <?php echo bloggy_icon('bs', 'list-ul', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_LIST_PREVIEW_EMPTY_TEXT; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
                                 <?php echo bloggy_icon('bs', 'plus-circle', '16', '#000', 'me-1'); ?> <?php echo LANG_POSTBLOCK_LIST_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_LIST_PREVIEW_INFO_TEXT; ?>
                             </div>
                         </div>

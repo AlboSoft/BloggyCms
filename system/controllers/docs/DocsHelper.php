@@ -4,16 +4,10 @@ namespace docs;
 
 class DocsHelper {
 
-    /**
-    * Возвращает базовый путь к папке документации
-    */
     public static function getDocsPath() {
         return ROOT_PATH . '/docs';
     }
 
-    /**
-    * Возвращает структурированное дерево всех разделов и документов
-    */
     public static function getStructure() {
         $base = self::getDocsPath();
         $sections = [
@@ -67,9 +61,6 @@ class DocsHelper {
         return $sections;
     }
 
-    /**
-    * Извлекает первый H1 заголовок из Markdown файла
-    */
     public static function getFileTitle($filePath, $fallback = '') {
         if (!file_exists($filePath)) return $fallback;
         $content = file_get_contents($filePath);
@@ -79,9 +70,6 @@ class DocsHelper {
         return $fallback;
     }
 
-    /**
-    * Сопоставление раздела админки (или контроллера) с файлом документации
-    */
     public static function getDocFileForSection($section) {
         $section = strtolower(trim((string)$section, '/'));
 
@@ -118,9 +106,6 @@ class DocsHelper {
         return $map[$section] ?? 'README.md';
     }
 
-    /**
-    * Безопасное получение и рендеринг документа
-    */
     public static function loadDocument($docKey) {
         $base = self::getDocsPath();
         $docKey = trim((string)$docKey, '/');
@@ -157,9 +142,6 @@ class DocsHelper {
         ];
     }
 
-    /**
-    * Полноценный Markdown парсер в чистый HTML
-    */
     public static function renderMarkdown($text) {
         $text = str_replace(["\r\n", "\r"], "\n", $text);
         $codeBlocks = [];

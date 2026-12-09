@@ -5,7 +5,7 @@ class NotificationsSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_FIELDSET_COMMENTS, [
-                'icon' => 'bi bi-palette',
+                'icon' => 'palette',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::select('variables', [
@@ -18,9 +18,9 @@ class NotificationsSettings {
                     ]),
                 ]
             ]),
-            
+
             new \Fieldset(LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_FIELDSET_ERRORS, [
-                'icon' => 'bi bi-bug',
+                'icon' => 'bug',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('notify_on_new_error', [
@@ -29,7 +29,7 @@ class NotificationsSettings {
                         'default' => true,
                         'switch' => true
                     ]),
-                    
+
                     \FieldFactory::select('notify_on_error_types', [
                         'title' => LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_ERRORS_TYPES,
                         'hint' => LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_ERRORS_TYPES_HINT,
@@ -46,7 +46,7 @@ class NotificationsSettings {
                         ],
                         'show' => 'field:notify_on_new_error'
                     ]),
-                    
+
                     \FieldFactory::checkbox('notify_only_unfixed', [
                         'title' => LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_ERRORS_ONLY_UNFIXED,
                         'hint' => LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_ERRORS_ONLY_UNFIXED_HINT,
@@ -54,7 +54,7 @@ class NotificationsSettings {
                         'switch' => true,
                         'show' => 'field:notify_on_new_error'
                     ]),
-                    
+
                     \FieldFactory::number('error_notification_throttle', [
                         'title' => LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_ERRORS_THROTTLE,
                         'hint' => LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_ERRORS_THROTTLE_HINT,
@@ -67,7 +67,7 @@ class NotificationsSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_NOTIFICATIONS_SETTINGS_FIELDSET_USERS, [
-                'icon' => 'bi bi-people',
+                'icon' => 'people',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('notify_on_user_registration', [
@@ -79,7 +79,7 @@ class NotificationsSettings {
                 ]
             ]),
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

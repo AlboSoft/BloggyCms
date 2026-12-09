@@ -1,14 +1,7 @@
 <?php
 
-/**
-* Middleware для проверки доступа к административной панели
-*/
 class AdminAuthMiddleware extends Middleware {
 
-    /**
-    * Основной метод обработки middleware (цепочка Middleware)
-    * @return bool
-    */
     public function handle(): bool {
         $currentUri = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
@@ -33,19 +26,11 @@ class AdminAuthMiddleware extends Middleware {
         return true;
     }
 
-    /**
-    * Обратная совместимость со статическим вызовом
-    * @param array $routeParams
-    * @return bool
-    */
     public static function check(array $routeParams = []): bool {
         $instance = new self(null, $routeParams);
         return $instance->handle();
     }
 
-    /**
-    * Убирает путь подкаталога BASE_URL из URI запроса
-    */
     public static function stripBasePath(string $uri): string {
         $baseUrl = defined('BASE_URL') ? (string)BASE_URL : '';
         if ($baseUrl !== '') {
@@ -57,10 +42,6 @@ class AdminAuthMiddleware extends Middleware {
         return $uri === '' ? '/' : $uri;
     }
 
-    /**
-    * Проверка доступа администратора
-    * @return bool
-    */
     private function checkAdminAccess(): bool {
         $isAjax = self::isAjaxRequest();
         $authRequiredMsg = defined('LANG_CORE_ADMINAUTHMIDDLEWARE_ERROR_AUTH_REQUIRED')
@@ -88,7 +69,6 @@ class AdminAuthMiddleware extends Middleware {
             return false;
         }
 
-        // Глобальная CSRF-защита всех изменяющих состояние запросов в админ-панели
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
         if (in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
             if (class_exists('CsrfToken') && !\CsrfToken::verifyRequest()) {

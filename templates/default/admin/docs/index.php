@@ -44,11 +44,11 @@
                                     <span><?php echo html($secData['title']); ?></span>
                                 </div>
                                 <ul class="list-unstyled mb-0 ps-2 docs-nav-list">
-                                    <?php foreach ($secData['files'] as $fileItem) { 
+                                    <?php foreach ($secData['files'] as $fileItem) {
                                         $isActive = ($fileItem['key'] === $currentDoc);
                                     ?>
                                         <li class="docs-nav-item mb-1">
-                                            <a href="<?php echo ADMIN_URL; ?>/docs?doc=<?php echo rawurlencode($fileItem['key']); ?>" 
+                                            <a href="<?php echo ADMIN_URL; ?>/docs?doc=<?php echo rawurlencode($fileItem['key']); ?>"
                                                class="docs-nav-link d-flex align-items-center py-1 px-2 rounded <?php echo $isActive ? 'active' : ''; ?>"
                                                data-doc="<?php echo html($fileItem['key']); ?>"
                                                title="<?php echo html($fileItem['title']); ?>">

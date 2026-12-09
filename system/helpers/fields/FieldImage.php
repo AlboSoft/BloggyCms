@@ -1,29 +1,19 @@
 <?php
 
-/**
-* Поле типа "изображение" для системы полей
-* @package Fields
-* @extends Field
-*/
 class FieldImage extends Field {
-    
-    /**
-    * Рендерит HTML-код поля для загрузки изображения 
-    * @param mixed $currentValue Текущее значение поля (имя файла)
-    * @return string HTML-код поля
-    */
+
     public function render($currentValue = null) {
         $value = $currentValue !== null ? $currentValue : $this->options['default'];
         $uploadPath = $this->options['upload_path'] ?? 'uploads/';
-        
+
         $previewUrl = $value ? BASE_URL . '/' . $uploadPath . $value : '';
-        
+
         $isAdminMode = $this->options['admin_mode'] ?? false;
-        
+
         $fileFieldName = $this->name . '_file';
         $hiddenFieldName = $isAdminMode ? $this->name : "settings[{$this->name}]";
         $removeFieldName = $isAdminMode ? "remove_{$this->name}" : "remove_{$this->name}";
-        
+
         ob_start();
         ?>
         <div class="image-field" data-image-upload-group>

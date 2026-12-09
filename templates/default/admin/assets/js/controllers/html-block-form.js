@@ -21,7 +21,7 @@ function initAceEditors() {
 function initCssEditor() {
     const cssEditorElement = document.getElementById('inline-css-editor');
     if (!cssEditorElement) return;
-    
+
     window.inlineCssEditor = ace.edit("inline-css-editor", {
         theme: "ace/theme/monokai",
         mode: "ace/mode/css",
@@ -33,19 +33,19 @@ function initCssEditor() {
         minLines: 8,
         maxLines: 20
     });
-    
+
     const inlineCssField = document.getElementById('inline_css');
     if (inlineCssField) {
         window.inlineCssEditor.setValue(inlineCssField.value || '', -1);
     }
-    
+
     configureAceEditor(window.inlineCssEditor, false);
 }
 
 function initJsEditor() {
     const jsEditorElement = document.getElementById('inline-js-editor');
     if (!jsEditorElement) return;
-    
+
     window.inlineJsEditor = ace.edit("inline-js-editor", {
         theme: "ace/theme/monokai",
         mode: "ace/mode/javascript",
@@ -57,19 +57,19 @@ function initJsEditor() {
         minLines: 8,
         maxLines: 20
     });
-    
+
     const inlineJsField = document.getElementById('inline_js');
     if (inlineJsField) {
         window.inlineJsEditor.setValue(inlineJsField.value || '', -1);
     }
-    
+
     configureAceEditor(window.inlineJsEditor, false);
 }
 
 function initHtmlEditor() {
     const htmlEditorElement = document.getElementById('default-block-html-editor');
     if (!htmlEditorElement) return;
-    
+
     window.defaultBlockHtmlEditor = ace.edit("default-block-html-editor", {
         theme: "ace/theme/monokai",
         mode: "ace/mode/html",
@@ -84,23 +84,23 @@ function initHtmlEditor() {
         enableLiveAutocompletion: true,
         enableSnippets: true
     });
-    
+
     window.defaultBlockHtmlEditor.session.setUseWrapMode(true);
-    
+
     const htmlTextarea = document.getElementById('default-block-html');
     if (htmlTextarea) {
         window.defaultBlockHtmlEditor.setValue(htmlTextarea.value || '', -1);
         window.defaultBlockHtmlEditor.session.getUndoManager().reset();
     }
-    
+
     configureAceEditor(window.defaultBlockHtmlEditor, true);
-    
+
     window.htmlEditor = window.defaultBlockHtmlEditor;
 }
 
 function configureAceEditor(editor, enableCompletions = false) {
     if (!editor) return;
-    
+
     editor.setOptions({
         enableBasicAutocompletion: enableCompletions,
         enableLiveAutocompletion: enableCompletions,
@@ -108,7 +108,7 @@ function configureAceEditor(editor, enableCompletions = false) {
         behavioursEnabled: true,
         wrapBehavioursEnabled: true
     });
-    
+
     editor.session.setUseWrapMode(true);
     editor.session.setTabSize(4);
     editor.session.setUseSoftTabs(true);
@@ -121,11 +121,11 @@ function initFragmentHandlers() {
     const fragmentSelect = document.getElementById('selected_fragment');
     const fragmentShortcodes = document.getElementById('fragment-shortcodes');
     const shortcodesList = document.getElementById('shortcodes-list');
-    
+
     if (!useFragmentCheckbox) return;
-    
+
     let currentShortcode = '';
-    
+
     function loadFragments() {
         const adminUrl = window.ADMIN_URL || '/admin';
         fetch(`${adminUrl}/html-blocks/get-fragments`)
@@ -134,7 +134,7 @@ function initFragmentHandlers() {
                 if (data.success && fragmentSelect) {
                     const selectedValue = fragmentSelect.getAttribute('data-selected') || '';
                     fragmentSelect.innerHTML = '<option value="">' + (lang === 'ru' ? '-- Выберите фрагмент --' : '-- Select fragment --') + '</option>';
-                    
+
                     data.fragments.forEach(fragment => {
                         const option = document.createElement('option');
                         option.value = fragment.system_name;
@@ -144,7 +144,7 @@ function initFragmentHandlers() {
                         }
                         fragmentSelect.appendChild(option);
                     });
-                    
+
                     if (selectedValue) {
                         updateShortcodeDisplay(selectedValue);
                         loadFragmentShortcodes(selectedValue);
@@ -154,11 +154,11 @@ function initFragmentHandlers() {
             })
             .catch(error => console.error('Error loading fragments:', error));
     }
-    
+
     function updateShortcodeDisplay(systemName) {
         currentShortcode = `{${systemName}}`;
     }
-    
+
     function loadFragmentShortcodes(systemName) {
         const adminUrl = window.ADMIN_URL || '/admin';
         fetch(`${adminUrl}/html-blocks/get-fragments`)
@@ -172,25 +172,25 @@ function initFragmentHandlers() {
                             const totalShortcodes = 2 + (fragment.entry_template_enabled ? 1 : 0) + (fragment.fields.length * 2);
                             badge.textContent = totalShortcodes;
                         }
-                        
+
                         let html = `
                             <div class="mb-3">
                                 <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                                     <span class="badge bg-primary px-3 py-2">${lang === 'ru' ? 'Базовые' : 'Basic'}</span>
                         `;
-                        
+
                         const baseShortcodes = [
                             { code: fragment.shortcode_simple, desc: (lang === 'ru' ? 'Простой вывод всех записей' : 'Simple output of all posts') },
                             { code: fragment.shortcode_loop, desc: (lang === 'ru' ? 'Кастомный цикл по записям' : 'Custom posts loop') }
                         ];
-                        
+
                         if (fragment.entry_template_enabled) {
                             baseShortcodes.push({
                                 code: fragment.entry_url_shortcode,
                                 desc: (lang === 'ru' ? 'Ссылка на страницу записи (внутри цикла)' : 'Entry page URL (inside the loop)')
                             });
                         }
-                        
+
                         baseShortcodes.forEach(item => {
                             html += `
                                 <div class="shortcode-item d-inline-flex align-items-center bg-white rounded border px-2 py-1">
@@ -206,9 +206,9 @@ function initFragmentHandlers() {
                                 </div>
                             `;
                         });
-                        
+
                         html += `</div>`;
-                        
+
                         if (fragment.fields.length > 0) {
                             html += `
                                 <div class="mt-3">
@@ -217,7 +217,7 @@ function initFragmentHandlers() {
                                     </div>
                                     <div class="d-flex flex-wrap gap-2">
                             `;
-                            
+
                             fragment.fields.forEach(field => {
                                 html += `
                                     <div class="field-shortcodes-group d-inline-flex flex-column bg-white rounded border p-2" style="min-width: 180px;">
@@ -252,12 +252,12 @@ function initFragmentHandlers() {
                                     </div>
                                 `;
                             });
-                            
+
                             html += `</div></div>`;
                         }
-                        
+
                         shortcodesList.innerHTML = html;
-                        
+
                         document.querySelectorAll('.copy-shortcode').forEach(btn => {
                             btn.addEventListener('click', function(e) {
                                 e.preventDefault();
@@ -267,7 +267,7 @@ function initFragmentHandlers() {
                                 return false;
                             });
                         });
-                        
+
                         document.querySelectorAll('.insert-shortcode').forEach(btn => {
                             btn.addEventListener('click', function(e) {
                                 e.preventDefault();
@@ -282,7 +282,7 @@ function initFragmentHandlers() {
             })
             .catch(error => console.error('Error loading fragment shortcodes:', error));
     }
-    
+
     function copyToClipboard(text, button) {
         navigator.clipboard.writeText(text).then(() => {
             const originalHtml = button.innerHTML;
@@ -294,7 +294,7 @@ function initFragmentHandlers() {
             console.error('Failed to copy:', err);
         });
     }
-    
+
     function insertIntoEditor(shortcode) {
         if (window.htmlEditor) {
             window.htmlEditor.insert(shortcode);
@@ -304,7 +304,7 @@ function initFragmentHandlers() {
             console.warn('Editor not available');
         }
     }
-    
+
     useFragmentCheckbox.addEventListener('change', function() {
         if (fragmentSelector) {
             fragmentSelector.style.display = this.checked ? 'block' : 'none';
@@ -313,7 +313,7 @@ function initFragmentHandlers() {
             fragmentShortcodes.style.display = 'none';
         }
     });
-    
+
     if (fragmentSelect) {
         fragmentSelect.addEventListener('change', function() {
             if (this.value) {
@@ -334,7 +334,7 @@ function initFragmentHandlers() {
             }
         });
     }
-    
+
     loadFragments();
 }
 
@@ -347,7 +347,7 @@ function initAssetHandlers() {
 function addAssetRow(type) {
     const container = document.getElementById(`${type}-files-container`);
     if (!container) return;
-    
+
     const newRow = document.createElement('div');
     newRow.className = `input-group mb-2 ${type}-file-row`;
     newRow.innerHTML = `
@@ -367,12 +367,12 @@ function addAssetRow(type) {
         </button>
     `;
     container.appendChild(newRow);
-    
+
     const selectBtn = newRow.querySelector('.select-asset-btn');
     if (selectBtn) {
         selectBtn.addEventListener('click', handleAssetSelectClick);
     }
-    
+
     attachRemoveHandlers();
     initTooltips();
 }
@@ -389,9 +389,9 @@ function handleRemoveAsset(e) {
     const type = button.getAttribute('data-type');
     const row = button.closest(`.${type}-file-row`);
     const container = document.getElementById(`${type}-files-container`);
-    
+
     if (!row || !container) return;
-    
+
     if (container.querySelectorAll(`.${type}-file-row`).length > 1) {
         row.remove();
     } else {
@@ -409,11 +409,11 @@ function initAssetSelector() {
     if (modalElement) {
         assetSelectorModal = new bootstrap.Modal(modalElement);
     }
-    
+
     document.querySelectorAll('.select-asset-btn').forEach(btn => {
         btn.addEventListener('click', handleAssetSelectClick);
     });
-    
+
     const manualPathBtn = document.getElementById('asset-manual-path');
     if (manualPathBtn) {
         manualPathBtn.addEventListener('click', () => {
@@ -425,7 +425,7 @@ function initAssetSelector() {
             }
         });
     }
-    
+
     const filesList = document.getElementById('asset-files-list');
     if (filesList) {
         filesList.addEventListener('click', handleFileSelect);
@@ -440,48 +440,48 @@ function handleAssetSelectClick(e) {
     const typeDisplay = document.getElementById('asset-type-display');
     const blockTypeDisplay = document.getElementById('asset-block-type');
     const modalTitle = document.getElementById('asset-modal-title');
-    
+
     if (typeDisplay) typeDisplay.value = currentAssetType.toUpperCase();
     if (blockTypeDisplay) blockTypeDisplay.value = blockType;
     if (modalTitle) {
         modalTitle.textContent = lang === 'ru' ? `Выберите ${currentAssetType.toUpperCase()} файл для блока ${blockType}` : `Select ${currentAssetType.toUpperCase()} file for block ${blockType}`;
     }
-    
+
     if (assetSelectorModal) {
         assetSelectorModal.show();
     }
-    
+
     loadAssetFiles(blockType, currentAssetType);
 }
 
 async function loadAssetFiles(blockType, assetType) {
     const filesList = document.getElementById('asset-files-list');
     const noFilesAlert = document.getElementById('asset-no-files');
-    
+
     if (!filesList) return;
-    
+
     filesList.innerHTML = `
         <div class="text-center py-4">
             <div class="spinner-border text-primary" role="status"></div>
             <p class="mt-2 text-muted">${lang === 'ru' ? 'Загрузка файлов...' : 'Loading files...'}</p>
         </div>
     `;
-    
+
     if (noFilesAlert) {
         noFilesAlert.style.display = 'none';
     }
-    
+
     try {
         const adminUrl = window.ADMIN_URL || '/admin';
         const response = await fetch(`${adminUrl}/html-blocks/get-block-assets?block_type=${encodeURIComponent(blockType)}&asset_type=${assetType}`);
         const data = await response.json();
-        
+
         if (data.success && data.files && data.files.length > 0) {
             if (noFilesAlert) {
                 noFilesAlert.style.display = 'none';
             }
             filesList.innerHTML = '';
-            
+
             data.files.forEach(file => {
                 const item = document.createElement('button');
                 item.type = 'button';
@@ -530,9 +530,9 @@ async function loadAssetFiles(blockType, assetType) {
 function handleFileSelect(e) {
     const item = e.target.closest('[data-file-path]');
     if (!item) return;
-    
+
     const filePath = item.getAttribute('data-file-path');
-    
+
     if (currentAssetInput) {
         currentAssetInput.value = filePath;
         currentAssetInput.classList.add('border-success');
@@ -540,7 +540,7 @@ function handleFileSelect(e) {
             currentAssetInput.classList.remove('border-success');
         }, 2000);
     }
-    
+
     if (assetSelectorModal) {
         assetSelectorModal.hide();
     }
@@ -549,7 +549,7 @@ function handleFileSelect(e) {
 function initFormSubmit() {
     const form = document.getElementById("blockForm");
     if (!form) return;
-    
+
     form.addEventListener("submit", function(e) {
         saveEditorValues();
     });
@@ -562,14 +562,14 @@ function saveEditorValues() {
             inlineCssField.value = window.inlineCssEditor.getValue();
         }
     }
-    
+
     if (window.inlineJsEditor) {
         const inlineJsField = document.getElementById('inline_js');
         if (inlineJsField) {
             inlineJsField.value = window.inlineJsEditor.getValue();
         }
     }
-    
+
     if (window.defaultBlockHtmlEditor) {
         const defaultBlockHtmlField = document.getElementById('default-block-html');
         if (defaultBlockHtmlField) {

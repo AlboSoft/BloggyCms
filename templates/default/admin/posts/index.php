@@ -1,3 +1,4 @@
+<?php $pendingCount = $pendingCount ?? 0; ?>
 <div class="container-fluid p-0">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">
@@ -17,6 +18,12 @@
                 <?php echo bloggy_icon('bs', 'folder', '20', '#2c2c2c', 'me-2'); ?>
                 <?php echo LANG_TEMPLATE_POSTS_INDEX_CATEGORIES_BTN; ?>
             </a>
+            <?php if (!empty($pendingCount)) { ?>
+                <a href="<?php echo ADMIN_URL; ?>/posts?status=pending" class="btn btn-outline-info me-2">
+                    <?php echo bloggy_icon('bs', 'hourglass-split', '16', 'currentColor', 'me-1'); ?>
+                    <?php echo sprintf(LANG_TEMPLATE_POSTS_INDEX_MODERATION_QUEUE, (int)$pendingCount); ?>
+                </a>
+            <?php } ?>
             <a href="<?php echo ADMIN_URL; ?>/posts/create" class="btn btn-primary">
                 <?php echo bloggy_icon('bs', 'plus-lg', '16', '#fff', 'me-2'); ?>
                 <?php echo LANG_TEMPLATE_POSTS_INDEX_CREATE_BTN; ?>
@@ -40,7 +47,7 @@
                         <option value=""><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_ALL_CATEGORIES; ?></option>
                         <?php 
                         $selectedCategory = $_GET['category'] ?? '';
-                        foreach ($allCategories as $cat) { 
+                        foreach ($allCategories as $cat) {
                         ?>
                             <option value="<?php echo $cat['id']; ?>" <?php echo $selectedCategory == $cat['id'] ? 'selected' : ''; ?>>
                                 <?php echo html($cat['name']); ?>
@@ -54,6 +61,8 @@
                         <option value=""><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_ALL_STATUSES; ?></option>
                         <option value="published" <?php echo ($_GET['status'] ?? '') == 'published' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_PUBLISHED; ?></option>
                         <option value="draft" <?php echo ($_GET['status'] ?? '') == 'draft' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_DRAFT; ?></option>
+                        <option value="pending" <?php echo ($_GET['status'] ?? '') == 'pending' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_PENDING; ?></option>
+                        <option value="rejected" <?php echo ($_GET['status'] ?? '') == 'rejected' ? 'selected' : ''; ?>><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_REJECTED; ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
@@ -66,19 +75,19 @@
                 </div>
                 <div class="col-md-2" id="dayCreateDateContainer" style="<?php echo ($_GET['create_mode'] ?? '') == 'day' ? '' : 'display: none;'; ?>">
                     <label class="form-label"><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_CREATE_DATE_LABEL; ?></label>
-                    <input type="date" name="create_date" class="form-control" 
+                    <input type="date" name="create_date" class="form-control"
                         value="<?php echo html($_GET['create_date'] ?? ''); ?>">
                 </div>
                 <div class="col-md-4" id="periodCreateDateContainer" style="<?php echo ($_GET['create_mode'] ?? '') == 'period' ? '' : 'display: none;'; ?>">
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label"><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_CREATE_DATE_FROM; ?></label>
-                            <input type="date" name="create_date_from" class="form-control" 
+                            <input type="date" name="create_date_from" class="form-control"
                                 value="<?php echo html($_GET['create_date_from'] ?? ''); ?>">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><?php echo LANG_TEMPLATE_POSTS_INDEX_FILTER_CREATE_DATE_TO; ?></label>
-                            <input type="date" name="create_date_to" class="form-control" 
+                            <input type="date" name="create_date_to" class="form-control"
                                 value="<?php echo html($_GET['create_date_to'] ?? ''); ?>">
                         </div>
                     </div>
@@ -128,12 +137,12 @@
                                 <td>
                                     <div class="d-flex align-items-center">
                                         <?php if ($post['featured_image']) { ?>
-                                            <img src="<?php echo BASE_URL; ?>/uploads/images/<?php echo $post['featured_image']; ?>" 
-                                                 class="rounded me-2" 
+                                            <img src="<?php echo BASE_URL; ?>/uploads/images/<?php echo $post['featured_image']; ?>"
+                                                 class="rounded me-2"
                                                  style="width: 40px; height: 40px; object-fit: cover;"
                                                  alt="<?php echo html($post['title']); ?>">
                                         <?php } else { ?>
-                                            <div class="rounded me-2 d-flex align-items-center justify-content-center bg-light" 
+                                            <div class="rounded me-2 d-flex align-items-center justify-content-center bg-light"
                                                  style="width: 40px; height: 40px;">
                                                 <?php echo bloggy_icon('bs', 'image', '20', '#6C6C6C'); ?>
                                             </div>
@@ -163,8 +172,17 @@
                                     <?php } ?>
                                 </td>
                                 <td>
-                                    <span class="badge bg-<?php echo $post['status'] === 'published' ? 'success' : 'warning'; ?>">
-                                        <?php echo $post['status'] === 'published' ? LANG_TEMPLATE_POSTS_INDEX_STATUS_PUBLISHED : LANG_TEMPLATE_POSTS_INDEX_STATUS_DRAFT; ?>
+                                    <?php
+                                    $statusMap = [
+                                        'published' => ['class' => 'success', 'label' => LANG_TEMPLATE_POSTS_INDEX_STATUS_PUBLISHED],
+                                        'draft' => ['class' => 'warning', 'label' => LANG_TEMPLATE_POSTS_INDEX_STATUS_DRAFT],
+                                        'pending' => ['class' => 'info', 'label' => LANG_TEMPLATE_POSTS_INDEX_STATUS_PENDING],
+                                        'rejected' => ['class' => 'danger', 'label' => LANG_TEMPLATE_POSTS_INDEX_STATUS_REJECTED],
+                                    ];
+                                    $statusInfo = $statusMap[$post['status']] ?? $statusMap['draft'];
+                                    ?>
+                                    <span class="badge bg-<?php echo $statusInfo['class']; ?>">
+                                        <?php echo $statusInfo['label']; ?>
                                     </span>
                                 </td>
                                 <td>
@@ -190,6 +208,19 @@
                                     </small>
                                 </td>
                                 <td>
+                                    <?php if ($post['status'] === 'pending') { ?>
+                                        <form method="post" action="<?php echo ADMIN_URL; ?>/posts/moderate/<?php echo (int)$post['id']; ?>"
+                                              class="d-flex gap-1 mb-1"
+                                              onsubmit="if (document.activeElement && document.activeElement.value === 'reject') { var reason = prompt('<?php echo html(LANG_TEMPLATE_POSTS_INDEX_MODERATION_REASON_PROMPT); ?>'); if (reason === null) { return false; } this.reason.value = reason; } return true;">
+                                            <input type="hidden" name="reason" value="">
+                                            <button type="submit" name="moderation_action" value="approve" class="btn btn-success btn-sm" title="<?php echo LANG_TEMPLATE_POSTS_INDEX_MODERATION_APPROVE; ?>">
+                                                <?php echo bloggy_icon('bs', 'check-lg', '14', '#fff'); ?>
+                                            </button>
+                                            <button type="submit" name="moderation_action" value="reject" class="btn btn-outline-danger btn-sm" title="<?php echo LANG_TEMPLATE_POSTS_INDEX_MODERATION_REJECT; ?>">
+                                                <?php echo bloggy_icon('bs', 'x-lg', '14', 'currentColor'); ?>
+                                            </button>
+                                        </form>
+                                    <?php } ?>
                                     <?php echo admin_action_group([
                                         ['type' => 'view', 'url' => BASE_URL . '/post/' . $post['slug'], 'target' => '_blank', 'title' => LANG_TEMPLATE_POSTS_INDEX_ACTION_VIEW_TITLE],
                                         $post['status'] === 'published'

@@ -2,21 +2,12 @@
 
 namespace postblocks\actions;
 
-/**
-* Действие удаления пресета постблока
-* @package postblocks\actions
-* @extends PostBlockAction
-*/
 class AdminPresetDelete extends PostBlockAction {
-    
-    /**
-    * Метод выполнения удаления пресета
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
 
             $presetId = $_POST['preset_id'] ?? 0;

@@ -26,3 +26,4 @@ define('LANG_TEMPLATE_COMMENT_FORM_REPLY_SUBMIT_BTN', 'Submit reply');
 define('LANG_TEMPLATE_COMMENT_FORM_MODERATION_TITLE', 'Comment Moderation');
 define('LANG_TEMPLATE_COMMENT_FORM_MODERATION_TEXT', 'All comments are reviewed by a moderator before publication. This usually takes no more than 10 minutes.');
 define('LANG_TEMPLATE_COMMENT_FORM_CANCEL_REPLY_BTN', 'Cancel reply');
+define('LANG_TEMPLATE_COMMENT_FORM_BANNED', 'Your account is banned — commenting is disabled');

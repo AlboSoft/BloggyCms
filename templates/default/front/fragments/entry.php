@@ -1,7 +1,5 @@
 <?php
-/**
-* Template Name: Запись фрагмента
-*/
+
 ?>
 <div class="tg-page">
     <div class="tg-container">

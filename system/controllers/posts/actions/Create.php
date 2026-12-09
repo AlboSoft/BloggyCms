@@ -2,22 +2,14 @@
 
 namespace posts\actions;
 
-/**
-* Действие создания нового поста в административной панели
-* @package posts\actions
-*/
 class Create extends PostAction {
-    
-    /**
-    * Метод выполнения создания поста
-    * @return void
-    */
+
     public function execute() {
 
         $this->addBreadcrumb(LANG_ACTION_POSTS_CREATE_BREADCRUMB_DASHBOARD, ADMIN_URL);
         $this->addBreadcrumb(LANG_ACTION_POSTS_CREATE_BREADCRUMB_POSTS, ADMIN_URL . '/posts');
         $this->addBreadcrumb(LANG_ACTION_POSTS_CREATE_BREADCRUMB_CREATE);
-        
+
         try {
             $categories = $this->categoryModel->getAll();
             $tags = $this->tagModel->getAll();
@@ -37,15 +29,6 @@ class Create extends PostAction {
         }
     }
 
-    /**
-    * Обрабатывает POST-запрос на создание поста
-    * @param array $categories Список категорий
-    * @param array $tags Список тегов
-    * @param int $maxTags Максимальное количество тегов
-    * @param bool $hasCategories Флаг наличия категорий
-    * @throws \Exception При ошибках валидации
-    * @return void
-    */
     private function handlePostRequest($categories, $tags, $maxTags, $hasCategories) {
         $this->validateRequiredFields($maxTags, $hasCategories);
         $submittedBlocks = $this->getSubmittedBlocks();
@@ -55,23 +38,16 @@ class Create extends PostAction {
         $this->processPostBlocks($postId, $submittedBlocks);
         $this->processPostTags($postId);
         $this->processCustomFields($postId);
-        
+
         \Notification::success(LANG_ACTION_POSTS_CREATE_SUCCESS);
         $this->redirect(ADMIN_URL . '/posts');
     }
 
-    /**
-    * Валидирует обязательные поля формы
-    * @param int $maxTags Максимальное количество тегов
-    * @param bool $hasCategories Флаг наличия категорий
-    * @throws \Exception При ошибках валидации
-    * @return void
-    */
     private function validateRequiredFields($maxTags, $hasCategories) {
         if (empty($_POST['title'])) {
             throw new \Exception(LANG_ACTION_POSTS_CREATE_ERROR_TITLE_REQUIRED);
         }
-        
+
         if ($hasCategories && empty($_POST['category_id'])) {
             throw new \Exception(LANG_ACTION_POSTS_CREATE_ERROR_CATEGORY_REQUIRED);
         }
@@ -89,26 +65,21 @@ class Create extends PostAction {
             $publishDate = $_POST['publish_date'];
             $selectedDate = new \DateTime($publishDate);
             $currentDate = new \DateTime();
-            
+
             if ($selectedDate > $currentDate) {
                 throw new \Exception(LANG_ACTION_POSTS_CREATE_ERROR_FUTURE_DATE);
             }
         }
     }
 
-    /**
-    * Подготавливает данные поста из POST-запроса 
-    * @return array Массив с данными поста
-    * @throws \Exception При ошибке загрузки изображения
-    */
     private function preparePostData() {
         $categoryId = null;
         if (isset($_POST['category_id']) && $_POST['category_id'] !== '' && $_POST['category_id'] !== 'NULL') {
             $categoryId = $_POST['category_id'];
         }
-        
+
         $commentsDisabled = !empty($_POST['disable_comments']) || !empty($_POST['allow_comments']);
-        
+
         $postData = [
             'title' => $_POST['title'],
             'short_description' => $_POST['short_description'] ?? null,
@@ -137,11 +108,6 @@ class Create extends PostAction {
         return $postData;
     }
 
-    /**
-    * Обрабатывает загрузку главного изображения
-    * @return string|null Путь к изображению или null
-    * @throws \Exception При ошибке загрузки
-    */
     private function processFeaturedImage() {
         if (!empty($_POST['uploaded_image_path'])) {
             $candidate = basename((string)$_POST['uploaded_image_path']);
@@ -161,12 +127,6 @@ class Create extends PostAction {
         return null;
     }
 
-    /**
-    * Обрабатывает и сохраняет блоки поста
-    * @param int $postId ID созданного поста
-    * @param array $blocksData Данные блоков (передаются из родительского вызова)
-    * @return void
-    */
     protected function processPostBlocks($postId, $blocksData = []) {
         if (empty($blocksData) && !empty($_POST['post_blocks'])) {
             $decodedData = json_decode($_POST['post_blocks'], true);
@@ -174,17 +134,12 @@ class Create extends PostAction {
                 $blocksData = $decodedData;
             }
         }
-        
+
         if (!empty($blocksData)) {
             parent::processPostBlocks($postId, $blocksData);
         }
     }
 
-    /**
-    * Обрабатывает и сохраняет теги поста 
-    * @param int $postId ID созданного поста
-    * @return void
-    */
     private function processPostTags($postId) {
         if (!empty($_POST['tags_json'])) {
             $tags = json_decode($_POST['tags_json'], true);
@@ -199,12 +154,6 @@ class Create extends PostAction {
         }
     }
 
-    /**
-    * Обрабатывает и сохраняет пользовательские поля 
-    * @param int $postId ID созданного поста
-    * @throws \Exception При ошибках валидации
-    * @return void
-    */
     private function processCustomFields($postId) {
         $fieldModel = new \FieldModel($this->db);
         $fieldManager = new \FieldManager($this->db);
@@ -220,46 +169,31 @@ class Create extends PostAction {
         }
     }
 
-    /**
-    * Валидирует пользовательские поля
-    * @param array $customFields Массив полей
-    * @param \FieldModel $fieldModel Модель полей
-    * @param \FieldManager $fieldManager Менеджер полей
-    * @return array Массив ошибок валидации
-    */
     private function validateCustomFields($customFields, $fieldModel, $fieldManager) {
         $errors = [];
-        
+
         foreach ($customFields as $field) {
             $currentValue = $fieldModel->getFieldValue('post', 0, $field['system_name']);
             $validationResult = $fieldManager->validateFieldValue($field, $currentValue, $_POST, $_FILES);
-            
+
             if (!$validationResult['is_valid']) {
                 $errors[] = $validationResult['message'];
             }
         }
-        
+
         return $errors;
     }
 
-    /**
-    * Сохраняет одно пользовательское поле
-    * @param array $field Данные поля
-    * @param int $postId ID поста
-    * @param \FieldModel $fieldModel Модель полей
-    * @param \FieldManager $fieldManager Менеджер полей
-    * @return void
-    */
     private function saveCustomField($field, $postId, $fieldModel, $fieldManager) {
         try {
             $value = $fieldManager->processFieldValue($field, $_POST, $_FILES);
-            
+
             if ($value !== null) {
                 $config = is_array($field['config']) ? $field['config'] : json_decode($field['config'] ?? '{}', true);
                 $fieldModel->saveFieldValue(
-                    $field['id'], 
-                    'post', 
-                    $postId, 
+                    $field['id'],
+                    'post',
+                    $postId,
                     $value,
                     $field['type'],
                     $config
@@ -270,14 +204,6 @@ class Create extends PostAction {
         }
     }
 
-    /**
-    * Отображает форму создания поста
-    * @param array $categories Список категорий
-    * @param array $tags Список тегов
-    * @param int $maxTags Максимальное количество тегов
-    * @param bool $hasCategories Флаг наличия категорий
-    * @return void
-    */
     private function renderCreateForm($categories, $tags, $maxTags, $hasCategories) {
         $this->render('admin/posts/create', [
             'categories' => $categories,
@@ -289,10 +215,6 @@ class Create extends PostAction {
         ]);
     }
 
-    /**
-    * Извлекает блоки из отправленной формы до создания записи.
-    * @return array
-    */
     private function getSubmittedBlocks() {
         $blocks = json_decode($_POST['post_blocks'] ?? '[]', true);
         if (!is_array($blocks)) {
@@ -301,18 +223,9 @@ class Create extends PostAction {
         return $blocks;
     }
 
-    /**
-    * Обрабатывает ошибку при создании поста
-    * @param \Exception $e Исключение
-    * @param array $categories Список категорий
-    * @param array $tags Список тегов
-    * @param int $maxTags Максимальное количество тегов
-    * @param bool $hasCategories Флаг наличия категорий
-    * @return void
-    */
     private function handleError($e, $categories, $tags, $maxTags, $hasCategories) {
         \Notification::error($e->getMessage());
-        
+
         $submittedBlocks = json_decode($_POST['post_blocks'] ?? '[]', true);
         $this->render('admin/posts/create', [
             'categories' => $categories,

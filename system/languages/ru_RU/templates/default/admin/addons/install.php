@@ -23,3 +23,7 @@ define('LANG_TEMPLATE_ADDONS_INSTALL_PACKAGE_DESCRIPTION', 'Описание:');
 define('LANG_TEMPLATE_ADDONS_INSTALL_READY_STATUS', 'Готов к установке');
 define('LANG_TEMPLATE_ADDONS_INSTALL_UPLOADING', 'Загрузка...');
 define('LANG_TEMPLATE_ADDONS_INSTALL_INSTALL_BTN', 'Установить');
+define('LANG_TEMPLATE_ADDONS_INSTALL_CORE_TITLE', 'Обновление ядра движка');
+define('LANG_TEMPLATE_ADDONS_INSTALL_CORE_DESC', 'Пакет заменит файлы самого движка (system/core/, system/helpers/, templates/default/ и др.). Перед заменой автоматически создаётся резервная копия в system/backups/, при ошибке изменения откатываются. Настройки сайта (system/config/config.php, system/config/database.php), загрузки и ваша тема не затрагиваются.');
+define('LANG_TEMPLATE_ADDONS_INSTALL_CORE_CONFIRM', 'Я понимаю, что будет обновлён код движка, и сделал резервную копию сайта');
+define('LANG_TEMPLATE_ADDONS_INSTALL_TYPE_CORE', 'Обновление ядра');

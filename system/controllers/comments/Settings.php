@@ -5,7 +5,7 @@ class CommentsSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_COMMENTS_SETTINGS_FIELDSET_GENERAL, [
-                'icon' => 'bi bi-palette',
+                'icon' => 'palette',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::number('max_depth', [
@@ -67,7 +67,7 @@ class CommentsSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_COMMENTS_SETTINGS_FIELDSET_SPAM, [
-                'icon' => 'bi bi-shield-check',
+                'icon' => 'shield-check',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::checkbox('enable_captcha', [
@@ -99,7 +99,7 @@ class CommentsSettings {
             ]),
 
             new \Fieldset(LANG_CONTROLLER_COMMENTS_SETTINGS_FIELDSET_HEADERS, [
-                'icon' => 'bi bi-input-cursor-text',
+                'icon' => 'input-cursor-text',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::string('z17', [
@@ -178,7 +178,7 @@ class CommentsSettings {
                 ]
             ]),
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

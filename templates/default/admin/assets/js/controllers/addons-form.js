@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function() {
             input.addEventListener('input', function() {
                 textInput.value = this.value;
             });
-            
+
             textInput.addEventListener('input', function() {
                 if (this.value.match(/^#[0-9A-Fa-f]{6}$/)) {
                     input.value = this.value;

@@ -2,10 +2,6 @@
 
 namespace categories\actions;
 
-/**
-* Действие загрузки изображения для категории
-* @package categories\actions
-*/
 class UploadImage extends CategoryAction {
 
     public function execute() {

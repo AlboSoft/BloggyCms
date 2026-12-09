@@ -14,3 +14,6 @@ define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_PASSWORD_TITLE', 'Commenting unavai
 define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_PASSWORD_TEXT', 'This post is password protected.');
 define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_AUTHOR_TITLE', 'Commenting disabled');
 define('LANG_TEMPLATE_POST_COMMENTS_DISABLED_AUTHOR_TEXT', 'The author has disabled commenting.');
+define('LANG_TEMPLATE_POST_REACTIONS_TITLE', 'Reactions');
+define('LANG_TEMPLATE_POST_VIEWS_TITLE', 'Views');
+define('LANG_TEMPLATE_POST_ADULT_TITLE', 'Adult content');

@@ -2,24 +2,15 @@
 
 namespace postblocks\actions;
 
-/**
-* Рендерит демо-образец постблока (с применением шаблона, пресета или глобального шаблона типа) для предпросмотра в административной панели.
-* @package postblocks\actions
-* @extends PostBlockAction
-*/
 class AdminRenderSample extends PostBlockAction {
-    
-    /**
-    * Метод выполнения рендера демо-образца
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
             $input = json_decode(file_get_contents('php://input'), true);
-            
+
             if (!is_array($input)) {
                 $input = $_POST;
             }

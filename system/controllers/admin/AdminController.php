@@ -6,24 +6,20 @@ class AdminController extends Controller {
 
     protected $controllerInfo = [
         'name' => LANG_CONTROLLER_ADMIN_MANIFEST_NAME,
-        'author' => 'BloggyCMS', 
+        'author' => 'BloggyCMS',
         'version' => '1.0.0',
         'has_settings' => true,
         'description' => LANG_CONTROLLER_ADMIN_MANIFEST_DESCRIPTION
     ];
-    
-    /**
-    * Конструктор контроллера администратора
-    * @param Database $db Объект подключения к базе данных
-    */
+
     public function __construct($db) {
         parent::__construct($db);
         $this->userModel = new UserModel($db);
 
         $this->initAdminBreadcrumbs();
-        
+
         $currentAction = $this->getCurrentAction();
-        
+
         if ($currentAction !== 'login') {
             if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
                 Notification::error(LANG_CONTROLLER_ADMIN_ACCESS_DENIED);
@@ -33,37 +29,25 @@ class AdminController extends Controller {
         }
     }
 
-    /**
-     * Проверка AJAX запроса
-     * @return bool
-     */
     private function isAjaxRequest() {
-        return isset($_SERVER['HTTP_X_REQUESTED_WITH']) 
+        return isset($_SERVER['HTTP_X_REQUESTED_WITH'])
             && strtolower($_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
     }
 
-    /**
-    * Определяет текущее действие из URI
-    * @return string Название текущего действия или пустая строка
-    */
     private function getCurrentAction() {
         $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
         $pathParts = explode('/', trim($uri, '/'));
-        
+
         if (count($pathParts) >= 2 && $pathParts[0] === 'admin') {
             return $pathParts[1];
         }
-        
+
         return '';
     }
-    
-    /**
-    * Главная страница панели управления
-    * @throws Exception При ошибках
-    */
+
     public function indexAction() {
         $this->pageTitle = 'Bloggy';
-        
+
         try {
             $stats = [
                 'posts' => $this->db->fetch("SELECT COUNT(*) as count FROM posts")['count'],
@@ -74,14 +58,14 @@ class AdminController extends Controller {
                 'users' => $this->db->fetch("SELECT COUNT(*) as count FROM users")['count'],
                 'content_blocks' => $this->db->fetch("SELECT COUNT(*) as count FROM html_block_types")['count']
             ];
-            
+
             $stats = Event::filter('admin.dashboard.stats', $stats, [
                 'db' => $this->db,
                 'controller' => $this
             ]);
-            
+
             $count_posts = SettingsHelper::get('controller_admin', 'count_posts', 4);
-            
+
             $recentPosts = $this->db->fetchAll("SELECT * FROM posts WHERE status = 'published' ORDER BY created_at DESC LIMIT $count_posts");
             $popularPosts = $this->db->fetchAll("SELECT * FROM posts WHERE status = 'published' AND views > 0 ORDER BY views DESC LIMIT $count_posts");
             $commentedPosts = $this->db->fetchAll("
@@ -99,7 +83,7 @@ class AdminController extends Controller {
             $draftPosts = $this->db->fetchAll("SELECT * FROM posts WHERE status = 'draft' ORDER BY created_at DESC LIMIT $count_posts");
             $recentSearches = [];
             $popularSearches = [];
-            
+
             try {
                 $searchModel = new SearchModel($this->db);
                 $recentSearches = $searchModel->getRecentSearchQueries(5);
@@ -107,7 +91,7 @@ class AdminController extends Controller {
             } catch (Exception $e) {
                 Notification::warning(LANG_CONTROLLER_ADMIN_SEARCH_LOAD_ERROR);
             }
-            
+
             $this->render('admin/dashboard', [
                 'stats' => $stats,
                 'recentPosts' => $recentPosts,
@@ -119,16 +103,13 @@ class AdminController extends Controller {
                 'hasQuickActions' => $this->hasQuickActions(),
                 'menuCounters' => $this->getMenuCounters()
             ]);
-            
+
         } catch (Exception $e) {
             Notification::error(LANG_CONTROLLER_ADMIN_DASHBOARD_LOAD_ERROR);
             $this->redirect(ADMIN_URL);
         }
     }
-    
-    /**
-    * Страница аутентификации администратора
-    */
+
     public function loginAction() {
         if (isset($_SESSION['user_id'])) {
             Notification::info(LANG_CONTROLLER_ADMIN_ALREADY_AUTH);
@@ -169,10 +150,7 @@ class AdminController extends Controller {
             $this->render('admin/login', ['csrf_token' => \CsrfToken::generate('admin_login')]);
         }
     }
-    
-    /**
-    * Завершение сессии администратора
-    */
+
     public function logoutAction() {
         try {
             $username = $_SESSION['username'] ?? LANG_CONTROLLER_ADMIN_USER;
@@ -184,15 +162,12 @@ class AdminController extends Controller {
         $this->redirect(ADMIN_URL . '/login');
     }
 
-    /**
-    * Проверка активных быстрых действий
-    */
     public function hasQuickActions() {
         $actions = [
             'add_post', 'add_page', 'add_category', 'add_tag',
             'add_user', 'add_content_block', 'add_field', 'add_form'
         ];
-        
+
         foreach ($actions as $action) {
             if (SettingsHelper::get('controller_admin', $action, false)) {
                 return true;
@@ -201,9 +176,6 @@ class AdminController extends Controller {
         return false;
     }
 
-    /**
-    * Удаление папки install (AJAX)
-    */
     public function deleteInstallFolderAction() {
         header('Content-Type: application/json');
 
@@ -216,9 +188,9 @@ class AdminController extends Controller {
             echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
             exit;
         }
-        
+
         $installPath = dirname(dirname(__DIR__)) . '/install';
-        
+
         if (!is_dir($installPath)) {
             $installPath = ROOT_PATH . '/install';
         }
@@ -228,21 +200,21 @@ class AdminController extends Controller {
         if (!is_dir($installPath)) {
             $installPath = BASE_PATH . '/install';
         }
-        
+
         error_log("[DEBUG] Trying to delete install folder at: " . $installPath);
-        
+
         if (!is_dir($installPath)) {
             echo json_encode(['success' => false, 'message' => sprintf(LANG_CONTROLLER_ADMIN_INSTALL_NOT_FOUND, $installPath)]);
             exit;
         }
-        
+
         if (!is_writable(dirname($installPath))) {
             echo json_encode(['success' => false, 'message' => LANG_CONTROLLER_ADMIN_INSTALL_NOT_WRITABLE]);
             exit;
         }
-        
+
         $result = $this->deleteDirectory($installPath);
-        
+
         if ($result) {
             $_SESSION['toast'] = [
                 'type' => 'success',
@@ -255,29 +227,24 @@ class AdminController extends Controller {
         exit;
     }
 
-    /**
-    * Рекурсивное удаление директории с расширенной обработкой ошибок
-    * @param string $dir
-    * @return bool
-    */
     private function deleteDirectory($dir) {
         if (!file_exists($dir)) {
             return true;
         }
-        
+
         if (!is_dir($dir)) {
             return unlink($dir);
         }
-        
+
         $files = array_diff(@scandir($dir) ?: [], ['.', '..']);
-        
+
         foreach ($files as $file) {
             $path = $dir . '/' . $file;
-            
+
             if (in_array($file, ['.htaccess', '.gitignore', 'index.html'])) {
                 @chmod($path, 0777);
             }
-            
+
             if (is_dir($path)) {
                 if (!$this->deleteDirectory($path)) {
                     error_log("[DEBUG] Failed to delete directory: " . $path);
@@ -291,24 +258,21 @@ class AdminController extends Controller {
                 }
             }
         }
-        
+
         @chmod($dir, 0777);
-        
+
         return @rmdir($dir);
     }
 
-    /**
-    * Действие проверки обновлений
-    */
     public function checkUpdatesAction() {
-        
+
         $this->addBreadcrumb(LANG_CONTROLLER_ADMIN_BREADCRUMB_DASHBOARD, ADMIN_URL);
         $this->addBreadcrumb(LANG_CONTROLLER_ADMIN_UPDATES_BREADCRUMB);
-        
+
         $this->pageTitle = LANG_CONTROLLER_ADMIN_UPDATES_TITLE;
-        
+
         $updateResult = VersionHelper::checkUpdates();
-        
+
         $this->render('admin/updates/index', [
             'update_result' => $updateResult,
             'current_version' => VersionHelper::getVersion(),
@@ -319,13 +283,9 @@ class AdminController extends Controller {
         ]);
     }
 
-    /**
-    * Получает счетчики для отображения в главном меню
-    * @return array
-    */
     private function getMenuCounters() {
         $counters = [];
-        
+
         if (SettingsHelper::get('controller_admin', 'show_menu_counters', false)) {
             try {
                 $counters = [
@@ -341,18 +301,13 @@ class AdminController extends Controller {
                 return [];
             }
         }
-        
+
         return $counters;
     }
 
-    /**
-    * Статический метод для получения счетчиков меню (для использования в layout)
-    * @param Database $db
-    * @return array
-    */
     public static function getMenuCountersStatic($db) {
         $counters = [];
-        
+
         if (SettingsHelper::get('controller_admin', 'show_menu_counters', false)) {
             try {
                 $counters = [
@@ -368,7 +323,7 @@ class AdminController extends Controller {
                 return [];
             }
         }
-        
+
         return $counters;
     }
 

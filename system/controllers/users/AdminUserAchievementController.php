@@ -1,92 +1,50 @@
 <?php
 
-/**
-* Контроллер управления достижениями пользователей в административной панели
-* @package Controllers
-*/
 class AdminUserAchievementController extends Controller {
-    
+
     private $userModel;
-    
-    /**
-    * Конструктор контроллера
-    * @param object $db Подключение к базе данных
-    */
+
     public function __construct($db) {
         parent::__construct($db);
         $this->userModel = new UserModel($db);
     }
-    
-    /**
-    * Отображает список всех достижений в административной панели
-    * @return void
-    */
+
     public function indexAction() {
         $action = new \users\actions\achievements\AdminAchievementIndex($this->db);
         $action->setController($this);
         return $action->execute();
     }
-    
-    /**
-    * Отображает форму создания нового достижения
-    * @return void
-    */
+
     public function createAction() {
         $action = new \users\actions\achievements\AdminAchievementCreate($this->db);
         $action->setController($this);
         return $action->execute();
     }
-    
-    /**
-    * Отображает форму редактирования существующего достижения
-    * @param int $id ID достижения
-    * @return void
-    */
+
     public function editAction($id) {
         $action = new \users\actions\achievements\AdminAchievementEdit($this->db, ['id' => $id]);
         $action->setController($this);
         return $action->execute();
     }
-    
-    /**
-    * Удаляет достижение 
-    * @param int $id ID достижения
-    * @return void
-    */
+
     public function deleteAction($id) {
         $action = new \users\actions\achievements\AdminAchievementDelete($this->db, ['id' => $id]);
         $action->setController($this);
         return $action->execute();
     }
-    
-    /**
-    * Переключает статус активности достижения (вкл/выкл)
-    * @param int $id ID достижения
-    * @return void
-    */
+
     public function toggleAction($id) {
         $action = new \users\actions\achievements\AdminAchievementToggle($this->db, ['id' => $id]);
         $action->setController($this);
         return $action->execute();
     }
-    
-    /**
-    * Отображает форму назначения достижений пользователю
-    * @param int $userId ID пользователя
-    * @return void
-    */
+
     public function assignAction($userId) {
         $action = new \users\actions\achievements\AdminAchievementAssign($this->db, ['user_id' => $userId]);
         $action->setController($this);
         return $action->execute();
     }
-    
-    /**
-    * Отменяет назначение достижения пользователю 
-    * @param int $userId ID пользователя
-    * @param int $achievementId ID достижения
-    * @return void
-*/
+
     public function unassignAction($userId, $achievementId) {
         $action = new \users\actions\achievements\AdminAchievementUnassign($this->db, [
             'user_id' => $userId,
@@ -96,11 +54,6 @@ class AdminUserAchievementController extends Controller {
         return $action->execute();
     }
 
-    /**
-    * Быстрое назначение достижения пользователю (AJAX)
-    * @param int $userId ID пользователя
-    * @return void
-    */
     public function quickAssignAction($userId) {
         $action = new \users\actions\achievements\AdminQuickAssignAchievement($this->db, ['user_id' => $userId]);
         $action->setController($this);

@@ -1,80 +1,44 @@
 <?php
 
-/**
-* Контроллер управления группами пользователей в административной панели
-* @package Controllers
-*/
 class AdminUserGroupController extends Controller {
-    
+
     private $userModel;
-    
-    /**
-    * Конструктор контроллера 
-    * @param object $db Подключение к базе данных
-    */
+
     public function __construct($db) {
         parent::__construct($db);
         $this->userModel = new UserModel($db);
     }
 
-    /**
-    * Отображает список всех групп пользователей 
-    * @return void
-    */
     public function indexAction() {
         $action = new \users\actions\groups\AdminGroupIndex($this->db);
         $action->setController($this);
         return $action->execute();
     }
 
-    /**
-    * Отображает форму создания новой группы
-    * @return void
-    */
     public function createAction() {
         $action = new \users\actions\groups\AdminGroupCreate($this->db);
         $action->setController($this);
         return $action->execute();
     }
 
-    /**
-    * Отображает форму редактирования существующей группы
-    * @param int $id ID группы
-    * @return void
-    */
     public function editAction($id) {
         $action = new \users\actions\groups\AdminGroupEdit($this->db, ['id' => $id]);
         $action->setController($this);
         return $action->execute();
     }
 
-    /**
-    * Удаляет группу пользователей
-    * @param int $id ID группы
-    * @return void
-    */
     public function deleteAction($id) {
         $action = new \users\actions\groups\AdminGroupDelete($this->db, ['id' => $id]);
         $action->setController($this);
         return $action->execute();
     }
 
-    /**
-    * Управление правами доступа для группы 
-    * @param int $id ID группы
-    * @return void
-    */
     public function permissionsAction($id) {
         $action = new \users\actions\groups\AdminGroupPermissions($this->db, ['id' => $id]);
         $action->setController($this);
         return $action->execute();
     }
 
-    /**
-    * Управление группами конкретного пользователя 
-    * @param int $userId ID пользователя
-    * @return void
-    */
     public function manageUserGroupsAction($userId) {
         $action = new \users\actions\groups\AdminManageUserGroups($this->db, ['id' => $userId]);
         $action->setController($this);

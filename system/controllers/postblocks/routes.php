@@ -1,5 +1,16 @@
 <?php
 return [
+
+    'post-blocks/get-block-blueprint' => ['controller' => 'AdminPostBlock', 'action' => 'getBlockBlueprint'],
+    'post-blocks/get-default-content' => ['controller' => 'AdminPostBlock', 'action' => 'getDefaultContent'],
+    'post-blocks/get-default-settings' => ['controller' => 'AdminPostBlock', 'action' => 'getDefaultSettings'],
+    'post-blocks/get-settings-form' => ['controller' => 'AdminPostBlock', 'action' => 'getSettingsForm'],
+    'post-blocks/get-presets' => ['controller' => 'AdminPostBlock', 'action' => 'getPresets'],
+    'post-blocks/get-preview' => ['controller' => 'AdminPostBlock', 'action' => 'adminGetPreview'],
+    'post-blocks/get-previews' => ['controller' => 'AdminPostBlock', 'action' => 'adminGetPreviews'],
+    'post-blocks/render-sample' => ['controller' => 'AdminPostBlock', 'action' => 'renderSample'],
+    'post-blocks/upload-block-files' => ['controller' => 'AdminPostBlock', 'action' => 'uploadBlockFiles'],
+
     'admin/post-blocks' => ['controller' => 'AdminPostBlock', 'action' => 'adminIndex', 'admin' => true],
     'admin/post-blocks/edit/{system_name}' => ['controller' => 'AdminPostBlock', 'action' => 'edit', 'admin' => true],
     'admin/post-blocks/edit' => ['controller' => 'AdminPostBlock', 'action' => 'edit', 'admin' => true],

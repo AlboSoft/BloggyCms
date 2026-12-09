@@ -56,6 +56,38 @@ admin_inline_js('initReviewsTable();');
 
 ---
 
+## Иконки: `bloggy_icon()` и `bloggyIcon()`
+
+Единый источник иконок — SVG-спрайты `templates/default/admin/icons/*.svg` (`bs.svg`, `brands.svg`, `regular.svg`, `solid.svg`, `emoji.svg`, `icomoon.svg`). Шрифтовых наборов (Bootstrap Icons и подобных) в движке нет.
+
+```php
+<?php
+// PHP: набор, имя иконки, размер, цвет, css-класс
+echo bloggy_icon('bs', 'bell', 20);
+echo bloggy_icon('bs', 'rocket-takeoff', 24, '#ff6b35', 'me-2');
+
+// Старые записи из базы ('bi bi-bell' или 'bi-bell') тоже понимает
+echo bloggy_icon('bs', 'bi bi-bell', 16);
+```
+
+```javascript
+// JS-двойник: та же разметка, тот же спрайт
+bloggyIcon('bell');                            // 1em, currentColor
+bloggyIcon('bell', '20');                      // 20×20
+bloggyIcon('bell', '1em', '#000', 'me-1');     // цвет и класс
+```
+
+| Что | Где |
+|---|---|
+| Библиотека JS | `templates/default/admin/assets/js/bloggy-icons.js` (подключается в обоих `layout.php`) |
+| Спрайты | `templates/default/admin/icons/<набор>.svg` |
+| PHP-функция | `system/helpers/Text.php` (`bloggy_icon`, `bloggy_icons_html`) |
+
+> [!NOTE]
+> Общие для фронта и админки ассеты живут в `templates/default/admin/assets/` — как фавикон и спрайты иконок. Отдельного каталога `templates/default/assets/` в структуре движка нет: не создавайте его, чтобы тема оставалась переносимой.
+
+---
+
 ## Полный список функций (`system/helpers/assets.php`)
 
 | Группа | Функции |

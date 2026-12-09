@@ -2,9 +2,6 @@
 
 namespace html_blocks\actions;
 
-/**
-* Действие выбора типа HTML-блока при создании.
-*/
 class AdminSelectType extends HtmlBlockAction {
 
     public function execute() {
@@ -20,7 +17,7 @@ class AdminSelectType extends HtmlBlockAction {
                 'name' => LANG_ACTION_HTMLBLOCKS_ADMINSELECTTYPE_DEFAULT_BLOCK_NAME,
                 'system_name' => 'DefaultBlock',
                 'description' => LANG_ACTION_HTMLBLOCKS_ADMINSELECTTYPE_DEFAULT_BLOCK_DESC,
-                'icon' => 'bi bi-code-slash',
+                'icon' => 'code-slash',
                 'author' => 'BloggyCMS',
                 'version' => '1.0.0',
                 'author_website' => '',

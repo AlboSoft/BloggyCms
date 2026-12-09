@@ -67,7 +67,7 @@ $eyeIcon = bloggy_icon('bs', 'eye', '16 16', 'currentColor', 'me-1');
                 <?php } ?>
             </div>
         <?php } ?>
-        
+
         <?php if(!empty($posts)) { ?>
             <div class="posts-grid cols-<?php echo $columns; ?>">
                 <?php foreach($posts as $post) {
@@ -99,37 +99,37 @@ $eyeIcon = bloggy_icon('bs', 'eye', '16 16', 'currentColor', 'me-1');
                             <?php } ?>
                         </div>
                     <?php } ?>
-                    
+
                     <div class="post-content">
                         <?php if(!empty($settings['show_category']) && !empty($categoryName)) { ?>
                             <div class="post-category"><?php echo $categoryName; ?></div>
                         <?php } ?>
-                        
+
                         <h3 class="post-title">
                             <a href="<?php echo $postUrl; ?>">
                                 <?php echo $postTitle; ?>
                             </a>
                         </h3>
-                        
+
                         <?php if(!empty($settings['show_excerpt']) && !empty($postExcerpt)) { ?>
                             <div class="post-excerpt">
                                 <?php echo $postExcerpt; ?>
                             </div>
                         <?php } ?>
-                        
+
                         <div class="post-meta">
                             <?php if(!empty($settings['show_date']) && !empty($postDate)) { ?>
                                 <span class="post-date">
                                     <?php echo $calendarIcon . $postDate; ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if(!empty($settings['show_views'])) { ?>
                                 <span class="post-views">
                                     <?php echo $eyeIcon . $views; ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if(!empty($settings['show_author']) && !empty($authorName)) { ?>
                                 <span class="post-author">
                                     <?php echo $userIcon . $authorName; ?>

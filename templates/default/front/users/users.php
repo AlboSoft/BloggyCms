@@ -1,78 +1,43 @@
 <?php
-/**
-* Template Name: Страница списка пользователей
-*/
 
 front_css('templates/default/front/assets/css/users.css');
 
-$totalPosts = 0;
 $canViewAdminStats = isset($_SESSION['is_admin']) && $_SESSION['is_admin'];
 $onlineCount = (int)($online_count ?? 0);
 $totalUsers = (int)($total_users ?? 0);
 
+$totalPosts = 0;
 if (!empty($users)) {
-    foreach ($users as $user) {
-        $totalPosts += (int)($user['posts_count'] ?? 0);
+    foreach ($users as $listUser) {
+        $totalPosts += (int)($listUser['posts_count'] ?? 0);
     }
 }
 ?>
 
 <div class="tg-page members-page">
     <div class="tg-container">
-        <header class="members-hero">
-            <div class="members-hero__main">
-                <div class="members-hero__icon" aria-hidden="true">
-                    <?php echo bloggy_icon('bs', 'people-fill', '30', 'currentColor'); ?>
-                </div>
-                <div class="members-hero__content">
-                    <h1 class="members-hero__title"><?php echo LANG_TEMPLATE_USERS_TITLE; ?></h1>
-                    <p class="members-hero__description">
-                        <span class="members-hero__online"><?php echo $onlineCount; ?></span>
-                        <?php echo plural($onlineCount, [LANG_TEMPLATE_USERS_ONLINE_1, LANG_TEMPLATE_USERS_ONLINE_2, LANG_TEMPLATE_USERS_ONLINE_3]); ?>
-                        <?php echo LANG_TEMPLATE_USERS_OUT_OF; ?>
-                        <strong><?php echo $totalUsers; ?></strong>
-                        <?php echo plural($totalUsers, [LANG_TEMPLATE_USERS_MEMBER_1, LANG_TEMPLATE_USERS_MEMBER_2, LANG_TEMPLATE_USERS_MEMBER_3]); ?>
-                    </p>
-                </div>
+
+        <header class="members-head">
+            <div>
+                <h1 class="members-head__title"><?php echo LANG_TEMPLATE_USERS_TITLE; ?></h1>
+                <p class="members-head__subtitle">
+                    <strong><?php echo $totalUsers; ?></strong>
+                    <?php echo plural($totalUsers, [LANG_TEMPLATE_USERS_MEMBER_1, LANG_TEMPLATE_USERS_MEMBER_2, LANG_TEMPLATE_USERS_MEMBER_3]); ?>
+                    <span class="members-head__dot">·</span>
+                    <span class="members-head__online">
+                        <strong><?php echo $onlineCount; ?></strong>
+                        <?php echo LANG_TEMPLATE_USERS_ONLINE_SHORT; ?>
+                    </span>
+                </p>
             </div>
 
-            <div class="members-hero__stats">
-                <div class="members-summary">
-                    <span class="members-summary__icon members-summary__icon--members" aria-hidden="true">
-                        <?php echo bloggy_icon('bs', 'people', '20', 'currentColor'); ?>
-                    </span>
-                    <span class="members-summary__content">
-                        <strong class="members-summary__value"><?php echo $totalUsers; ?></strong>
-                        <span class="members-summary__label">
-                            <?php echo plural($totalUsers, [LANG_TEMPLATE_USERS_MEMBER_1, LANG_TEMPLATE_USERS_MEMBER_2, LANG_TEMPLATE_USERS_MEMBER_3]); ?>
-                        </span>
-                    </span>
+            <?php if ($canViewAdminStats) { ?>
+                <div class="members-head__stat">
+                    <?php echo bloggy_icon('bs', 'file-earmark-text', '14', 'currentColor'); ?>
+                    <strong><?php echo $totalPosts; ?></strong>
+                    <?php echo plural($totalPosts, [LANG_TEMPLATE_USERS_POST_1, LANG_TEMPLATE_USERS_POST_2, LANG_TEMPLATE_USERS_POST_3]); ?>
                 </div>
-                <div class="members-summary">
-                    <span class="members-summary__icon members-summary__icon--online" aria-hidden="true">
-                        <?php echo bloggy_icon('bs', 'broadcast', '20', 'currentColor'); ?>
-                    </span>
-                    <span class="members-summary__content">
-                        <strong class="members-summary__value"><?php echo $onlineCount; ?></strong>
-                        <span class="members-summary__label">
-                            <?php echo plural($onlineCount, [LANG_TEMPLATE_USERS_ONLINE_1, LANG_TEMPLATE_USERS_ONLINE_2, LANG_TEMPLATE_USERS_ONLINE_3]); ?>
-                        </span>
-                    </span>
-                </div>
-                <?php if ($canViewAdminStats) { ?>
-                    <div class="members-summary">
-                        <span class="members-summary__icon members-summary__icon--posts" aria-hidden="true">
-                            <?php echo bloggy_icon('bs', 'file-earmark-text', '20', 'currentColor'); ?>
-                        </span>
-                        <span class="members-summary__content">
-                            <strong class="members-summary__value"><?php echo $totalPosts; ?></strong>
-                            <span class="members-summary__label">
-                                <?php echo plural($totalPosts, [LANG_TEMPLATE_USERS_POST_1, LANG_TEMPLATE_USERS_POST_2, LANG_TEMPLATE_USERS_POST_3]); ?>
-                            </span>
-                        </span>
-                    </div>
-                <?php } ?>
-            </div>
+            <?php } ?>
         </header>
 
         <?php if (!empty($users)) { ?>
@@ -83,153 +48,128 @@ if (!empty($users)) {
                     $profileUrl = BASE_URL . '/profile/' . rawurlencode($username);
                     $isOnline = !empty($user['is_online']);
                     $isUserAdmin = !empty($user['is_admin']) || (($user['role'] ?? null) === 'admin');
+                    $isBanned = !empty($showBanned) && ($user['status'] ?? 'active') === 'banned';
                     $commentsCount = (int)($user['comments_count'] ?? 0);
                     $achievementsCount = (int)($user['unlocked_achievements_count'] ?? 0);
                     $postsCount = (int)($user['posts_count'] ?? 0);
                     $avatarInitial = $username !== '' ? mb_strtoupper(mb_substr($username, 0, 1)) : '?';
+                    $lastVisitDate = !empty($user['last_activity_formatted']) ? $user['last_activity_formatted'] : '';
+
                     $presenceTitle = $isOnline
                         ? LANG_TEMPLATE_USERS_ONLINE_TITLE
                         : (!empty($user['last_activity_human'])
                             ? sprintf(LANG_TEMPLATE_USERS_WAS_ONLINE, $user['last_activity_human'])
                             : LANG_TEMPLATE_USERS_NO_ACTIVITY);
+
+                    if (!$isOnline && $lastVisitDate !== '') {
+                        $presenceTitle .= ' · ' . $lastVisitDate;
+                    }
                 ?>
-                    <li class="member-card<?php echo $isOnline ? ' member-card--online' : ''; ?>">
-                        <div class="member-card__body">
-                            <div class="member-card__identity">
-                                <a href="<?php echo html($profileUrl); ?>" class="member-card__avatar-link" aria-label="<?php echo html($displayName); ?>">
-                                    <?php if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') { ?>
-                                        <img class="member-card__avatar"
-                                             src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo html($user['avatar']); ?>"
-                                             alt="<?php echo html($displayName); ?>"
-                                             loading="lazy">
-                                    <?php } else { ?>
-                                        <span class="member-card__avatar member-card__avatar--placeholder" aria-hidden="true">
-                                            <?php echo html($avatarInitial); ?>
-                                        </span>
-                                    <?php } ?>
-                                    <span class="member-card__presence<?php echo $isOnline ? ' is-online' : ''; ?>"
-                                          title="<?php echo html($presenceTitle); ?>"
-                                          aria-hidden="true"></span>
-                                </a>
-
-                                <div class="member-card__info">
-                                    <div class="member-card__name-row">
-                                        <h2 class="member-card__name">
-                                            <a href="<?php echo html($profileUrl); ?>"><?php echo html($displayName); ?></a>
-                                        </h2>
-                                        <?php if ($isOnline) { ?>
-                                            <span class="member-card__online-badge">
-                                                <span class="member-card__online-dot" aria-hidden="true"></span>
-                                                <?php echo LANG_TEMPLATE_USERS_ONLINE_BADGE; ?>
-                                            </span>
-                                        <?php } ?>
-                                    </div>
-                                    <a class="member-card__username" href="<?php echo html($profileUrl); ?>">@<?php echo html($username); ?></a>
-                                </div>
-                            </div>
-
-                            <div class="member-card__details">
-                                <?php if (!empty($user['bio'])) { ?>
-                                    <p class="member-card__bio">
-                                        <?php echo html(truncate_text(strip_tags($user['bio']), 140)); ?>
-                                    </p>
+                    <li>
+                        <div class="member">
+                            <a href="<?php echo html($profileUrl); ?>" class="member__avatar-link"
+                               aria-label="<?php echo html($displayName); ?>">
+                                <?php if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') { ?>
+                                    <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo html($user['avatar']); ?>"
+                                         alt="<?php echo html($displayName); ?>" loading="lazy">
+                                <?php } else { ?>
+                                    <span class="member__avatar-placeholder" aria-hidden="true"><?php echo html($avatarInitial); ?></span>
                                 <?php } ?>
+                                <span class="member__presence<?php echo $isOnline ? ' is-online' : ''; ?>"
+                                      title="<?php echo html($presenceTitle); ?>" aria-hidden="true"></span>
+                            </a>
 
-                                <div class="member-card__badges">
-                                    <?php if (!empty($user['groups'])) { ?>
-                                        <?php foreach (array_slice($user['groups'], 0, 2) as $group) { ?>
-                                            <span class="member-card__group">
-                                                <?php echo bloggy_icon('bs', 'people-fill', '11', 'currentColor'); ?>
-                                                <?php echo html($group['name']); ?>
-                                            </span>
-                                        <?php } ?>
-                                        <?php if (count($user['groups']) > 2) { ?>
-                                            <span class="member-card__group member-card__group--more" title="<?php echo html(implode(', ', array_column(array_slice($user['groups'], 2), 'name'))); ?>">
-                                                +<?php echo count($user['groups']) - 2; ?>
-                                            </span>
-                                        <?php } ?>
+                            <div class="member__main">
+                                <div class="member__name-row">
+                                    <h2 class="member__name">
+                                        <a href="<?php echo html($profileUrl); ?>"><?php echo html($displayName); ?></a>
+                                    </h2>
+
+                                    <?php if ($isUserAdmin) { ?>
+                                        <span class="member__badge member__badge--admin"><?php echo LANG_TEMPLATE_USERS_ADMIN_BADGE; ?></span>
                                     <?php } ?>
-
-                                    <?php if ($showLastAchievement && !empty($user['last_achievement'])) { ?>
-                                        <span class="member-card__achievement"
-                                              title="<?php echo html($user['last_achievement']['tooltip_text'] ?? $user['last_achievement']['name']); ?>"
-                                              data-bs-toggle="tooltip">
-                                            <?php if (!empty($user['last_achievement']['image'])) { ?>
-                                                <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo html($user['last_achievement']['image']); ?>"
-                                                     alt=""
-                                                     loading="lazy">
-                                            <?php } else { ?>
-                                                <?php
-                                                $iconName = str_replace('bi-', '', $user['last_achievement']['icon'] ?? 'trophy');
-                                                echo bloggy_icon('bs', $iconName, '13', 'currentColor');
-                                                ?>
-                                            <?php } ?>
-                                            <span><?php echo html($user['last_achievement']['name']); ?></span>
-                                        </span>
-                                    <?php } ?>
-                                </div>
-                            </div>
-
-                            <div class="member-card__stats">
-                                <?php if ($canViewAdminStats || $isUserAdmin) { ?>
-                                    <div class="member-stat">
-                                        <span class="member-stat__icon" aria-hidden="true">
-                                            <?php echo bloggy_icon('bs', 'file-earmark-text', '17', 'currentColor'); ?>
-                                        </span>
-                                        <span class="member-stat__content">
-                                            <strong class="member-stat__value"><?php echo $postsCount; ?></strong>
-                                            <span class="member-stat__label">
-                                                <?php echo plural($postsCount, [LANG_TEMPLATE_USERS_POST_1, LANG_TEMPLATE_USERS_POST_2, LANG_TEMPLATE_USERS_POST_3]); ?>
-                                            </span>
-                                        </span>
-                                    </div>
-                                <?php } ?>
-                                <div class="member-stat">
-                                    <span class="member-stat__icon" aria-hidden="true">
-                                        <?php echo bloggy_icon('bs', 'chat-square-text', '17', 'currentColor'); ?>
-                                    </span>
-                                    <span class="member-stat__content">
-                                        <strong class="member-stat__value"><?php echo $commentsCount; ?></strong>
-                                        <span class="member-stat__label"><?php echo LANG_TEMPLATE_USERS_COMMENT_LABEL; ?></span>
-                                    </span>
-                                </div>
-                                <div class="member-stat">
-                                    <span class="member-stat__icon member-stat__icon--achievement" aria-hidden="true">
-                                        <?php echo bloggy_icon('bs', 'trophy', '17', 'currentColor'); ?>
-                                    </span>
-                                    <span class="member-stat__content">
-                                        <strong class="member-stat__value"><?php echo $achievementsCount; ?></strong>
-                                        <span class="member-stat__label">
-                                            <?php echo plural($achievementsCount, [LANG_TEMPLATE_USERS_ACHIEVEMENT_1, LANG_TEMPLATE_USERS_ACHIEVEMENT_2, LANG_TEMPLATE_USERS_ACHIEVEMENT_3]); ?>
-                                        </span>
-                                    </span>
-                                </div>
-                            </div>
-
-                            <div class="member-card__aside">
-                                <div class="member-card__activity<?php echo $isOnline ? ' is-online' : ''; ?>">
                                     <?php if ($isOnline) { ?>
-                                        <?php echo bloggy_icon('bs', 'record-fill', '9', 'currentColor'); ?>
-                                        <span><?php echo LANG_TEMPLATE_USERS_ONLINE_BADGE; ?></span>
-                                    <?php } elseif (!empty($user['last_activity_human'])) { ?>
-                                        <?php echo bloggy_icon('bs', 'clock-history', '14', 'currentColor'); ?>
-                                        <span><?php echo sprintf(LANG_TEMPLATE_USERS_WAS_ONLINE, $user['last_activity_human']); ?></span>
-                                    <?php } else { ?>
-                                        <?php echo bloggy_icon('bs', 'clock-history', '14', 'currentColor'); ?>
-                                        <span><?php echo LANG_TEMPLATE_USERS_NO_ACTIVITY; ?></span>
+                                        <span class="member__badge member__badge--online"><?php echo LANG_TEMPLATE_USERS_ONLINE_BADGE; ?></span>
+                                    <?php } ?>
+                                    <?php if ($isBanned) { ?>
+                                        <span class="member__badge member__badge--banned">
+                                            <?php echo bloggy_icon('bs', 'slash-circle', '10', 'currentColor'); ?>
+                                            <?php echo LANG_TEMPLATE_USERS_BANNED_BADGE; ?>
+                                        </span>
                                     <?php } ?>
                                 </div>
-                                <?php if (!empty($user['registration_days'])) { ?>
-                                    <div class="member-card__registration">
-                                        <?php echo bloggy_icon('bs', 'calendar3', '13', 'currentColor'); ?>
-                                        <span><?php echo sprintf(LANG_TEMPLATE_USERS_DAYS, (int)$user['registration_days']); ?></span>
+
+                                <div class="member__meta">
+                                    <a class="member__handle" href="<?php echo html($profileUrl); ?>">@<?php echo html($username); ?></a>
+                                    <span class="member__meta-sep">·</span>
+                                    <span class="member__activity<?php echo $isOnline ? ' is-online' : ''; ?>"
+                                          <?php echo $lastVisitDate !== '' ? 'title="' . html($lastVisitDate) . '"' : ''; ?>>
+                                        <?php echo bloggy_icon('bs', 'clock-history', '13', 'currentColor'); ?>
+                                        <?php if ($isOnline) { ?>
+                                            <?php echo LANG_TEMPLATE_USERS_ONLINE_TITLE; ?>
+                                        <?php } elseif (!empty($user['last_activity_human'])) { ?>
+                                            <?php echo sprintf(LANG_TEMPLATE_USERS_WAS_ONLINE, $user['last_activity_human']); ?>
+                                        <?php } else { ?>
+                                            <?php echo LANG_TEMPLATE_USERS_NO_ACTIVITY; ?>
+                                        <?php } ?>
+                                    </span>
+                                </div>
+
+                                <?php if (!empty($user['bio'])) { ?>
+                                    <p class="member__bio"><?php echo html(truncate_text(strip_tags($user['bio']), 160)); ?></p>
+                                <?php } ?>
+
+                                <?php if (!empty($user['groups']) || ($showLastAchievement && !empty($user['last_achievement']))) { ?>
+                                    <div class="member__groups">
+                                        <?php if (!empty($user['groups'])) { ?>
+                                            <?php foreach (array_slice($user['groups'], 0, 2) as $group) { ?>
+                                                <span class="member__badge">
+                                                    <?php echo bloggy_icon('bs', 'people-fill', '10', 'currentColor'); ?>
+                                                    <?php echo html($group['name']); ?>
+                                                </span>
+                                            <?php } ?>
+                                            <?php if (count($user['groups']) > 2) { ?>
+                                                <span class="member__badge"
+                                                      title="<?php echo html(implode(', ', array_column(array_slice($user['groups'], 2), 'name'))); ?>">
+                                                    +<?php echo count($user['groups']) - 2; ?>
+                                                </span>
+                                            <?php } ?>
+                                        <?php } ?>
+
+                                        <?php if ($showLastAchievement && !empty($user['last_achievement'])) { ?>
+                                            <span class="member__badge"
+                                                  title="<?php echo html($user['last_achievement']['tooltip_text'] ?? $user['last_achievement']['name']); ?>">
+                                                <?php
+                                                $achIcon = str_replace('bi-', '', $user['last_achievement']['icon'] ?? 'trophy');
+                                                echo bloggy_icon('bs', $achIcon, '11', 'currentColor');
+                                                ?>
+                                                <?php echo html($user['last_achievement']['name']); ?>
+                                            </span>
+                                        <?php } ?>
                                     </div>
                                 <?php } ?>
-                                <a href="<?php echo html($profileUrl); ?>" class="member-card__profile-link">
-                                    <?php echo LANG_TEMPLATE_USERS_PROFILE_BTN; ?>
-                                    <?php echo bloggy_icon('bs', 'arrow-right', '15', 'currentColor'); ?>
-                                </a>
                             </div>
+
+                            <div class="member__stats">
+                                <div class="member__stat" title="<?php echo LANG_TEMPLATE_USERS_POST_LABEL; ?>">
+                                    <span class="member__stat-value"><?php echo $postsCount; ?></span>
+                                    <span class="member__stat-label"><?php echo plural($postsCount, [LANG_TEMPLATE_USERS_POST_1, LANG_TEMPLATE_USERS_POST_2, LANG_TEMPLATE_USERS_POST_3]); ?></span>
+                                </div>
+                                <div class="member__stat" title="<?php echo LANG_TEMPLATE_USERS_COMMENT_LABEL; ?>">
+                                    <span class="member__stat-value"><?php echo $commentsCount; ?></span>
+                                    <span class="member__stat-label"><?php echo LANG_TEMPLATE_USERS_COMMENTS_SHORT; ?></span>
+                                </div>
+                                <div class="member__stat member__stat--achievement" title="<?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_LABEL; ?>">
+                                    <span class="member__stat-value"><?php echo $achievementsCount; ?></span>
+                                    <span class="member__stat-label"><?php echo plural($achievementsCount, [LANG_TEMPLATE_USERS_ACHIEVEMENT_1, LANG_TEMPLATE_USERS_ACHIEVEMENT_2, LANG_TEMPLATE_USERS_ACHIEVEMENT_3]); ?></span>
+                                </div>
+                            </div>
+
+                            <a href="<?php echo html($profileUrl); ?>" class="member__go"
+                               title="<?php echo LANG_TEMPLATE_USERS_PROFILE_BTN; ?>"
+                               aria-label="<?php echo LANG_TEMPLATE_USERS_PROFILE_BTN; ?>">
+                                <?php echo bloggy_icon('bs', 'chevron-right', '18', 'currentColor'); ?>
+                            </a>
                         </div>
                     </li>
                 <?php } ?>
@@ -237,13 +177,13 @@ if (!empty($users)) {
         <?php } else { ?>
             <div class="members-empty">
                 <div class="members-empty__icon" aria-hidden="true">
-                    <?php echo bloggy_icon('bs', 'people', '52', 'currentColor'); ?>
+                    <?php echo bloggy_icon('bs', 'people', '30', 'currentColor'); ?>
                 </div>
                 <h2 class="members-empty__title"><?php echo LANG_TEMPLATE_USERS_EMPTY_TITLE; ?></h2>
                 <p class="members-empty__text"><?php echo LANG_TEMPLATE_USERS_EMPTY_TEXT; ?></p>
                 <?php if (!isset($_SESSION['user_id'])) { ?>
                     <a href="<?php echo BASE_URL; ?>/register" class="members-empty__button">
-                        <?php echo bloggy_icon('bs', 'person-plus', '17', 'currentColor'); ?>
+                        <?php echo bloggy_icon('bs', 'person-plus', '16', 'currentColor'); ?>
                         <?php echo LANG_TEMPLATE_USERS_REGISTER_BTN; ?>
                     </a>
                 <?php } ?>

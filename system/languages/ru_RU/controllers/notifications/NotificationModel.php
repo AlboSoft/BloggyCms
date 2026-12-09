@@ -1,0 +1,28 @@
+<?php
+define('LANG_NOTIFICATIONMODEL_UNKNOWN_POST', 'неизвестный пост');
+define('LANG_NOTIFICATIONMODEL_COMMENT_TITLE', 'Комментарий');
+define('LANG_NOTIFICATIONMODEL_COMMENT_PENDING_TITLE', 'Комментарий отправлен на модерацию');
+define('LANG_NOTIFICATIONMODEL_COMMENT_PENDING_MESSAGE', 'Ваш комментарий к посту «%s» ожидает проверки модератором.');
+define('LANG_NOTIFICATIONMODEL_COMMENT_APPROVED_TITLE', 'Комментарий опубликован');
+define('LANG_NOTIFICATIONMODEL_COMMENT_APPROVED_MESSAGE', 'Ваш комментарий к посту «%s» опубликован.');
+define('LANG_NOTIFICATIONMODEL_COMMENT_REJECTED_TITLE', 'Комментарий отклонён');
+define('LANG_NOTIFICATIONMODEL_COMMENT_REJECTED_MESSAGE', 'Ваш комментарий к посту «%s» отклонён модератором.');
+define('LANG_NOTIFICATIONMODEL_ACHIEVEMENT_TITLE', 'Новое достижение');
+define('LANG_NOTIFICATIONMODEL_ACHIEVEMENT_MESSAGE', 'Вы получили достижение «%s».');
+define('LANG_NOTIFICATIONMODEL_BAN_TITLE', 'Аккаунт заблокирован');
+define('LANG_NOTIFICATIONMODEL_BAN_MESSAGE_UNTIL', 'Ваш аккаунт заблокирован до %s. Комментирование и реакции недоступны.');
+define('LANG_NOTIFICATIONMODEL_BAN_MESSAGE_FOREVER', 'Ваш аккаунт заблокирован бессрочно. Комментирование и реакции недоступны.');
+define('LANG_NOTIFICATIONMODEL_GUEST_NAME', 'Гость');
+define('LANG_NOTIFICATIONMODEL_POST_COMMENT_TITLE', 'Новый комментарий к вашему посту');
+define('LANG_NOTIFICATIONMODEL_POST_COMMENT_MESSAGE', '%s оставил(а) комментарий к посту «%s».');
+define('LANG_NOTIFICATIONMODEL_POST_LIKE_TITLE', 'Ваш пост получил лайк');
+define('LANG_NOTIFICATIONMODEL_POST_LIKE_MESSAGE', 'Пост «%s» оценили. Всего лайков: %d.');
+define('LANG_NOTIFICATIONMODEL_POST_PENDING_TITLE', 'Пост на модерации');
+define('LANG_NOTIFICATIONMODEL_POST_PENDING_MESSAGE', 'Ваш пост «%s» отправлен на модерацию. Мы сообщим о результате.');
+define('LANG_NOTIFICATIONMODEL_POST_REVIEW_TITLE', 'Новый пост на модерации');
+define('LANG_NOTIFICATIONMODEL_POST_REVIEW_MESSAGE', 'Пост «%s» от %s ожидает проверки.');
+define('LANG_NOTIFICATIONMODEL_POST_APPROVED_TITLE', 'Пост опубликован');
+define('LANG_NOTIFICATIONMODEL_POST_APPROVED_MESSAGE', 'Ваш пост «%s» прошёл модерацию и опубликован.');
+define('LANG_NOTIFICATIONMODEL_POST_REJECTED_TITLE', 'Пост отклонён');
+define('LANG_NOTIFICATIONMODEL_POST_REJECTED_MESSAGE', 'Ваш пост «%s» отклонён модератором.');
+define('LANG_NOTIFICATIONMODEL_POST_REJECTED_REASON', 'Причина: %s');

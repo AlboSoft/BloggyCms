@@ -30,7 +30,7 @@ class CalloutBlock extends BasePostBlock
     public function getName(): string        { return 'Врезка'; }
     public function getSystemName(): string  { return 'CalloutBlock'; }
     public function getDescription(): string { return 'Выделенное сообщение с иконкой.'; }
-    public function getIcon(): string        { return 'bi bi-megaphone'; }
+    public function getIcon(): string        { return 'megaphone'; }
     public function getCategory(): string    { return 'text'; }
 
     public function getDefaultContent(): array
@@ -143,7 +143,7 @@ class CalloutBlock extends BasePostBlock
 
 | Метод | Что даёт |
 |---|---|
-| `getIcon(): string` | Иконка (Bootstrap Icons, например `bi bi-image`) |
+| `getIcon(): string` | Имя иконки из спрайта `templates/default/admin/icons/bs.svg` (например `image`); выводится через `bloggy_icon('bs', ...)` |
 | `getAuthor()`, `getVersion()` | Метаданные блока |
 | `getCategory(): string` | Группа в палитре блоков (`text`, `media`, `layout`, …) |
 | `getDefaultContent(): array` | Значения по умолчанию для содержимого |

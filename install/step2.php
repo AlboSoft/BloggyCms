@@ -118,7 +118,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         try {
             $dsn = "mysql:host={$dbConfig['host']};port={$portInt};charset=utf8mb4";
             $pdo = new PDO($dsn, $dbConfig['user'], $dbConfig['pass'], [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, 
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_TIMEOUT => 5
             ]);
 
@@ -130,7 +130,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("SELECT COUNT(*) as table_count FROM information_schema.tables WHERE table_schema = ?");
                 $stmt->execute([$dbConfig['name']]);
                 $result = $stmt->fetch(PDO::FETCH_ASSOC);
-                
+
                 if ($result['table_count'] > 0) {
                     $errors[] = $t['db_empty_required'] . " (" . $result['table_count'] . " " . ($current_lang == 'ru' ? 'таблиц найдено' : 'tables found') . ")";
                 } else {
@@ -146,17 +146,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         $pdo->exec("CREATE INDEX idx_test ON `{$testTable}` (test_col)");
                         $pdo->exec("DROP INDEX idx_test ON `{$testTable}`");
                         $pdo->exec("DROP TABLE `{$testTable}`");
-                        
+
                         $_SESSION['db_connected'] = true;
                         $_SESSION['install_step'] = 3;
                         header('Location: index.php');
                         exit;
-                        
+
                     } catch (PDOException $e) {
                         try {
                             $pdo->exec("DROP TABLE IF EXISTS `{$testTable}`");
                         } catch (Exception $ignored) {}
-                        
+
                         $errorMsg = $e->getMessage();
                         if (strpos($errorMsg, 'CREATE command denied') !== false) {
                             $errors[] = ($current_lang == 'ru' ? 'Недостаточно прав: требуется CREATE' : 'Insufficient privileges: CREATE required');
@@ -247,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <?php echo $t['install_demo']; ?>
                 </span>
             </label>
-            <div class="form-hint" style="margin-top: 8px;"> 
+            <div class="form-hint" style="margin-top: 8px;">
                 <?php echo $t['install_demo_desc']; ?>
             </div>
         </div>
@@ -270,11 +270,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     document.querySelectorAll('.password-toggle').forEach(btn => btn.addEventListener('click', function() {
         const input = this.previousElementSibling;
         const icon = this.querySelector('svg use');
-        if (input.type === 'password') { 
-            input.type = 'text'; 
+        if (input.type === 'password') {
+            input.type = 'text';
             if (icon) icon.setAttribute('href', '../templates/default/admin/icons/bs.svg#eye-slash');
-        } else { 
-            input.type = 'password'; 
+        } else {
+            input.type = 'password';
             if (icon) icon.setAttribute('href', '../templates/default/admin/icons/bs.svg#eye');
         }
     }));
@@ -285,31 +285,4 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         btn.innerHTML = '<span class="spinner"></span> <?php echo $t['checking']; ?>...';
     });
 
-    document.getElementById('test-connection')?.addEventListener('click', function() {
-        const form = document.getElementById('db-form');
-        const formData = new FormData(form);
-        
-        this.disabled = true;
-        this.innerHTML = '<span class="spinner"></span> <?php echo $t['checking']; ?>...';
-        
-        fetch('ajax/test-connection.php', {
-            method: 'POST',
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                alert('<?php echo $t['connection_success']; ?>');
-            } else {
-                alert('<?php echo $t['connection_error']; ?>: ' + data.message);
-            }
-        })
-        .catch(error => {
-            alert('<?php echo $t['connection_error']; ?>: ' + error);
-        })
-        .finally(() => {
-            this.disabled = false;
-            this.innerHTML = '<?php echo icon('bs', 'plug', '16'); ?> <?php echo $t['test_btn']; ?>';
-        });
-    });
 </script>

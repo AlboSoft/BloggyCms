@@ -54,7 +54,7 @@
                     </p>
                 <?php } ?>
             <?php } ?>
-            
+
             <div class="mt-4 pt-3 border-top">
                 <div class="row justify-content-center">
                     <div class="col-md-6">
@@ -77,7 +77,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="mt-4">
                 <a href="<?php echo ADMIN_URL; ?>/check-updates?force=1" class="btn btn-primary">
                     <?php echo bloggy_icon('bs', 'arrow-repeat', '16', '#ffffff', 'me-2'); ?>

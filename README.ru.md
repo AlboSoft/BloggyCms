@@ -295,7 +295,7 @@ class CalloutBlock extends BasePostBlock
     public function getName(): string        { return 'Callout'; }
     public function getSystemName(): string  { return 'CalloutBlock'; }
     public function getDescription(): string { return 'Заметка с выделением и ссылкой.'; }
-    public function getIcon(): string        { return 'bi bi-megaphone'; }
+    public function getIcon(): string        { return 'megaphone'; }
 
     public function getSettingsForm($currentSettings = []): string
     {

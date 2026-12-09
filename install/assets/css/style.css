@@ -66,7 +66,7 @@ body {
 .sidebar-bg {
     position: absolute;
     inset: 0;
-    background: 
+    background:
         radial-gradient(ellipse at 20% 80%, rgba(255, 255, 255, 0.15) 0%, transparent 50%),
         radial-gradient(ellipse at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
     pointer-events: none;
@@ -508,43 +508,71 @@ h3 i {
 }
 
 .password-strength {
-    margin-top: 8px;
+    margin-top: 10px;
 }
 
 .strength-meter {
-    height: 4px;
-    background: var(--border);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-bottom: 6px;
+    display: flex;
+    align-items: stretch;
+    gap: 6px;
+    height: 8px;
+    margin-bottom: 8px;
 }
 
-.strength-bar {
+.strength-segment {
+    flex: 1 1 0;
     height: 100%;
-    border-radius: 2px;
-    transition: all 0.3s;
-    width: 0;
+    border-radius: 999px;
+    background: var(--border, #e2e8f0);
+    transition: background-color 0.25s ease, transform 0.25s ease;
 }
 
-.strength-bar.weak {
-    background: var(--error);
-    width: 33%;
+.strength-segment.is-filled {
+    transform: scaleY(1.12);
 }
 
-.strength-bar.medium {
-    background: var(--warning);
-    width: 66%;
-}
-
-.strength-bar.strong {
-    background: var(--success);
-    width: 100%;
-}
+.password-strength[data-level="1"] .strength-segment.is-filled { background: #ef4444; }
+.password-strength[data-level="2"] .strength-segment.is-filled { background: #f97316; }
+.password-strength[data-level="3"] .strength-segment.is-filled { background: #f59e0b; }
+.password-strength[data-level="4"] .strength-segment.is-filled { background: #10b981; }
 
 .strength-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 10px;
+    row-gap: 2px;
     font-size: 0.8rem;
+    line-height: 1.4;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.strength-text__label {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+.strength-text__label:empty {
+    display: none;
+}
+
+.password-strength[data-level="1"] .strength-text__label { color: #ef4444; }
+.password-strength[data-level="2"] .strength-text__label { color: #f97316; }
+.password-strength[data-level="3"] .strength-text__label { color: #f59e0b; }
+.password-strength[data-level="4"] .strength-text__label { color: #10b981; }
+
+.strength-text__hint {
+    flex: 1 1 auto;
+    min-width: 0;
     color: var(--text-muted);
     font-weight: 500;
+    font-size: 0.75rem;
+}
+
+.password-strength:not([data-level="0"]) .strength-text__hint {
+    display: none;
 }
 
 .btn {
@@ -700,36 +728,36 @@ h3 i {
         grid-template-columns: 1fr;
         max-width: 500px;
     }
-    
+
     .install-sidebar {
         padding: 36px 28px;
         min-height: auto;
     }
-    
+
     .logo-block {
         margin-bottom: 32px;
     }
-    
+
     .welcome-text {
         margin-bottom: 28px;
     }
-    
+
     .steps-list {
         flex-direction: row;
         flex-wrap: wrap;
         justify-content: center;
         gap: 12px;
     }
-    
+
     .step-item {
         flex: 1;
         min-width: 200px;
     }
-    
+
     .sidebar-footer {
         display: none;
     }
-    
+
     .install-form-panel {
         padding: 40px 32px;
     }
@@ -739,20 +767,20 @@ h3 i {
     .form-row {
         grid-template-columns: 1fr;
     }
-    
+
     .summary-grid {
         grid-template-columns: 1fr;
     }
-    
+
     .flex-between {
         flex-direction: column;
         gap: 16px;
     }
-    
+
     .btn {
         width: 100%;
     }
-    
+
     h2 {
         font-size: 1.5rem;
     }
@@ -762,15 +790,15 @@ h3 i {
     .install-page {
         padding: 12px;
     }
-    
+
     .install-form-panel {
         padding: 32px 24px;
     }
-    
+
     .steps-list {
         flex-direction: column;
     }
-    
+
     .step-item {
         min-width: 100%;
     }
@@ -889,29 +917,15 @@ h3 i {
     line-height: 1;
 }
 
-.password-strength {
-    margin-top: 0.5rem;
-    position: relative;
-    z-index: 1;
-}
-
-.strength-meter {
-    height: 4px;
-    background: var(--tg-light-gray);
-    border-radius: 2px;
-    overflow: hidden;
-    margin-bottom: 0.5rem;
-}
-
 .strength-bar {
     height: 100%;
     transition: all 0.3s ease;
     width: 0;
 }
 
-.strength-bar.weak { background: var(--tg-error); width: 33.33%; }
+.strength-bar.weak { background: var(--error, #ef4444); width: 33.33%; }
 .strength-bar.medium { background: #F39C12; width: 66.66%; }
-.strength-bar.strong { background: var(--tg-success); width: 100%; }
+.strength-bar.strong { background: var(--success, #22c55e); width: 100%; }
 
 .form-input.error {
     border-color: var(--tg-error) !important;
@@ -1014,4 +1028,110 @@ input:checked + .toggle-switch .toggle-slider:before {
 
 input:focus + .toggle-switch .toggle-slider {
     box-shadow: 0 0 2px #3498db;
+}
+
+.install-notifications {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: min(360px, calc(100vw - 32px));
+    pointer-events: none;
+}
+
+.install-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px 14px 14px 16px;
+    background: #ffffff;
+    border: 1px solid var(--border, #e2e8f0);
+    border-left: 4px solid #3498db;
+    border-radius: 12px;
+    box-shadow: 0 18px 40px -18px rgba(15, 23, 42, 0.35), 0 6px 16px -8px rgba(15, 23, 42, 0.18);
+    color: var(--text-primary, #0f172a);
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+    transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.install-toast.is-visible {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+}
+
+.install-toast.is-hiding {
+    opacity: 0;
+    transform: translateX(24px) scale(0.98);
+}
+
+.install-toast--success { border-left-color: #10b981; }
+.install-toast--error { border-left-color: #ef4444; }
+.install-toast--warning { border-left-color: #f59e0b; }
+.install-toast--info { border-left-color: #3498db; }
+
+.install-toast__icon {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: rgba(52, 152, 219, 0.12);
+    color: #3498db;
+}
+
+.install-toast--success .install-toast__icon { background: rgba(16, 185, 129, 0.12); color: #10b981; }
+.install-toast--error .install-toast__icon { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+.install-toast--warning .install-toast__icon { background: rgba(245, 158, 11, 0.14); color: #f59e0b; }
+
+.install-toast__body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.install-toast__title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 2px;
+}
+
+.install-toast__text {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    color: var(--text-muted, #64748b);
+    word-break: break-word;
+}
+
+.install-toast__close {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text-muted, #64748b);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.install-toast__close:hover {
+    background: var(--surface-alt, #f1f5f9);
+    color: var(--text-primary, #0f172a);
+}
+
+@media (max-width: 480px) {
+    .install-notifications {
+        left: 16px;
+        right: 16px;
+        width: auto;
+    }
 }

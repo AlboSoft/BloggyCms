@@ -10,14 +10,14 @@
 
         <?php if (isset($error) && !empty($error)) { ?>
             <div class="login-alert login-alert-error" role="alert">
-                <i class="bi bi-exclamation-circle"></i>
+                <?php echo bloggy_icon('bs', 'exclamation-circle', null, 'currentColor'); ?>
                 <span><?php echo html($error); ?></span>
             </div>
         <?php } ?>
 
         <?php if (isset($currentAttempts) && $currentAttempts > 0) { ?>
             <div class="login-alert login-alert-warning" role="alert">
-                <i class="bi bi-exclamation-triangle"></i>
+                <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor'); ?>
                 <span><?php echo LANG_LOGIN_ATTEMPT_TEXT; ?> <?php echo (int)$currentAttempts; ?> <?php echo LANG_LOGIN_OF_TEXT; ?> <?php echo (int)$maxAttempts; ?></span>
             </div>
         <?php } ?>
@@ -37,7 +37,7 @@
                            autocomplete="username"
                            value="<?php echo html($username ?? ''); ?>"
                            <?php echo empty($username) ? 'autofocus' : ''; ?>>
-                    <span class="login-input-icon"><i class="bi bi-person"></i></span>
+                    <span class="login-input-icon"><?php echo bloggy_icon('bs', 'person', null, 'currentColor'); ?></span>
                 </div>
             </div>
 
@@ -51,7 +51,7 @@
                            placeholder="<?php echo LANG_LOGIN_PASSWORD_PLACEHOLDER; ?>"
                            required
                            autocomplete="current-password">
-                    <span class="login-input-icon"><i class="bi bi-lock"></i></span>
+                    <span class="login-input-icon"><?php echo bloggy_icon('bs', 'lock', null, 'currentColor'); ?></span>
                 </div>
             </div>
 
@@ -72,13 +72,13 @@
                                required
                                autocomplete="off"
                                autofocus>
-                        <span class="login-input-icon"><i class="bi bi-chat-dots"></i></span>
+                        <span class="login-input-icon"><?php echo bloggy_icon('bs', 'chat-dots', null, 'currentColor'); ?></span>
                     </div>
                 </div>
             <?php } ?>
 
             <button type="submit" class="login-submit">
-                <i class="bi bi-box-arrow-in-right"></i>
+                <?php echo bloggy_icon('bs', 'box-arrow-in-right', null, 'currentColor'); ?>
                 <?php echo (isset($showQuestion) && $showQuestion) ? LANG_LOGIN_CONTINUE_BUTTON : LANG_LOGIN_SUBMIT_BUTTON; ?>
             </button>
         </form>

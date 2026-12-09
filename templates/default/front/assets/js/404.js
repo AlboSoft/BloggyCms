@@ -274,7 +274,7 @@ function activateKonami() {
     const msg = document.getElementById('messageText');
     subtitle.textContent = lang === 'ru' ? '🌀 ПОРТАЛ АКТИВИРОВАН 🌀' : '🌀 PORTAL ACTIVATED 🌀';
     subtitle.style.color = '#1764CE';
-    msg.textContent = lang === 'ru' 
+    msg.textContent = lang === 'ru'
         ? 'Вы разблокировали секрет! Но страница всё равно не найдена... Зато красиво!'
         : 'You unlocked the secret! But the page is still not found... At least it\'s beautiful!';
     msg.style.color = 'rgba(23,100,206,0.6)';

@@ -1,31 +1,20 @@
 <?php
 namespace auth\actions;
 
-/**
-* Действие для входа пользователя в систему (фронтенд)
-*/
 class Login extends AuthAction {
-    
+
     private $loginAttemptModel;
 
-    /**
-    * Конструктор действия входа пользователя
-    * @param \Database $db Объект подключения к базе данных
-    * @param array $params Дополнительные параметры маршрутизации
-    */
     public function __construct($db, $params = []) {
         parent::__construct($db, $params);
         $this->loginAttemptModel = new \LoginAttemptModel($db);
     }
 
-    /**
-    * Основной метод выполнения процесса входа пользователя 
-    */
     public function execute() {
         try {
             $this->addBreadcrumb(LANG_ACTION_AUTH_LOGIN_BREADCRUMB_HOME, BASE_URL);
             $this->addBreadcrumb(LANG_ACTION_AUTH_LOGIN_BREADCRUMB_LOGIN);
-            
+
             $this->pageTitle = LANG_ACTION_AUTH_LOGIN_PAGE_TITLE;
 
             if ($this->loginAttemptModel->isBlocked()) {
@@ -54,20 +43,25 @@ class Login extends AuthAction {
                 }
 
                 $newAttempts = $this->loginAttemptModel->incrementAttempt(null, $maxAttempts, $blockTime);
-                
+
                 if ($newAttempts['is_blocked']) {
                     $this->showBlockedPage();
                     return;
                 }
 
                 $user = $this->userModel->authenticateByEmail($_POST['email'], $_POST['password']);
-                
+
                 if (!$user) {
                     throw new \Exception(sprintf(LANG_ACTION_AUTH_LOGIN_INVALID_CREDENTIALS, $newAttempts['attempts'], $maxAttempts));
                 }
 
                 if ($user['status'] !== 'active') {
-                    throw new \Exception(LANG_ACTION_AUTH_LOGIN_ACCOUNT_BLOCKED);
+                    $ban = class_exists('UserBanHelper') ? \UserBanHelper::getActiveBan((int)$user['id']) : null;
+                    $loginAllowed = !empty($ban['allow_login']);
+
+                    if (!$loginAllowed) {
+                        throw new \Exception($this->buildBanMessage($ban));
+                    }
                 }
 
                 $this->loginAttemptModel->resetAttempts();
@@ -82,7 +76,7 @@ class Login extends AuthAction {
 
                 if (!empty($_POST['remember_me'])) {
                     $cookieLifetime = 86400 * 30;
-                    
+
                     session_set_cookie_params([
                         'lifetime' => $cookieLifetime,
                         'path' => '/',
@@ -91,9 +85,9 @@ class Login extends AuthAction {
                         'httponly' => true,
                         'samesite' => 'Lax'
                     ]);
-                    
+
                     session_regenerate_id(true);
-                    
+
                     setcookie(
                         session_name(),
                         session_id(),
@@ -133,7 +127,7 @@ class Login extends AuthAction {
 
         } catch (\Exception $e) {
             \Notification::error($e->getMessage());
-            
+
             $this->render('front/auth/login', [
                 'email' => $_POST['email'] ?? '',
                 'csrf_token' => $this->generateCsrfToken(),
@@ -143,12 +137,7 @@ class Login extends AuthAction {
             ]);
         }
     }
-    
-    /**
-    * Обновление времени последнего входа пользователя в системе 
-    * @param int $userId Идентификатор пользователя
-    * @return void
-    */
+
     private function updateUserLastLogin($userId) {
         try {
             $this->userModel->update($userId, [
@@ -156,23 +145,14 @@ class Login extends AuthAction {
             ]);
         } catch (\Exception $e) {}
     }
-    
-    /**
-    * Обновление времени последней активности пользователя
-    * @param int $userId Идентификатор пользователя
-    * @return void
-    */
+
     private function updateUserActivity($userId) {
         try {
             $activityManager = \UserActivityManager::getInstance($this->db);
             $activityManager->touch($userId);
         } catch (\Exception $e) {}
     }
-    
-    /**
-    * Получение настроек авторизации для фронтенда из конфигурации
-    * @return array Настройки авторизации для фронтенда
-    */
+
     private function getFrontAuthSettings() {
         return [
             'count_auth' => \SettingsHelper::get('controller_auth', 'count_auth', 5),
@@ -183,43 +163,56 @@ class Login extends AuthAction {
             'disable_register_reason' => \SettingsHelper::get('controller_auth', 'disable_register_reason', LANG_ACTION_AUTH_LOGIN_REGISTER_DISABLED_DEFAULT)
         ];
     }
-    
-    /**
-    * Определение URL для редиректа после успешного входа пользователя
-    * @param array $user Данные аутентифицированного пользователя
-    * @param string $redirectOption Настройка редиректа из конфигурации
-    * @return string URL для перенаправления
-    */
+
     private function getRedirectUrl($user, $redirectOption) {
         if (isset($_SESSION['redirect_url'])) {
             return $_SESSION['redirect_url'];
         }
-        
+
         switch ($redirectOption) {
             case 'show_profile':
                 return BASE_URL . '/profile/' . $user['username'];
-                
+
             case 'show_index':
             default:
                 return BASE_URL;
         }
     }
 
-    /**
-    * Отображение страницы с информацией о временной блокировке входа
-    */
+    private function buildBanMessage($ban) {
+        if (empty($ban)) {
+            return LANG_ACTION_AUTH_LOGIN_ACCOUNT_BLOCKED;
+        }
+
+        $period = !empty($ban['expires_at'])
+            ? sprintf(LANG_ACTION_AUTH_LOGIN_BANNED_UNTIL, date('d.m.Y H:i', strtotime($ban['expires_at'])))
+            : LANG_ACTION_AUTH_LOGIN_BANNED_FOREVER;
+
+        $reason = trim(preg_replace('/\s+/u', ' ', (string)($ban['reason'] ?? '')));
+
+        if (mb_strlen($reason) > 300) {
+            $reason = mb_substr($reason, 0, 300) . '…';
+        }
+
+        if ($reason === '') {
+            return sprintf(LANG_ACTION_AUTH_LOGIN_BANNED_NO_REASON, $period);
+        }
+
+        return sprintf(LANG_ACTION_AUTH_LOGIN_BANNED_WITH_REASON, $reason, $period);
+    }
+
     private function showBlockedPage() {
         $this->clearBreadcrumbs();
         $this->addBreadcrumb(LANG_ACTION_AUTH_LOGIN_BREADCRUMB_HOME, BASE_URL);
         $this->addBreadcrumb(LANG_ACTION_AUTH_LOGIN_BREADCRUMB_LOGIN, BASE_URL . '/login');
         $this->addBreadcrumb(LANG_ACTION_AUTH_LOGIN_BREADCRUMB_BLOCKED);
-        
+
         $this->setPageTitle(LANG_ACTION_AUTH_LOGIN_BLOCKED_TITLE);
-        
+
         $unlockTime = $this->loginAttemptModel->getUnlockTime();
         $remainingTime = $unlockTime - time();
         $remainingMinutes = ceil($remainingTime / 60);
-        
+
         $this->render('front/auth/login_blocked', [
             'unlockTime' => $unlockTime,
             'remainingMinutes' => $remainingMinutes

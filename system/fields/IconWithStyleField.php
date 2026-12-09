@@ -1,50 +1,33 @@
 <?php
 
-/**
-* Поле типа "иконка со стилями" для системы пользовательских полей
-* Объединяет выбор иконки, её цвет и размер в одном компактном поле
-* @package Fields
-*/
 class IconWithStyleField extends BaseField {
-    
+
     private static $assetsLoaded = false;
-    
-    /**
-    * Возвращает тип поля
-    * @return string 'icon_with_style'
-    */
+
     public function getType(): string {
         return 'icon_with_style';
     }
-    
-    /**
-    * Возвращает отображаемое название типа поля
-    * @return string 'Иконка со стилями'
-    */
+
     public function getName(): string {
         return LANG_FIELD_ICONSTYLE_TITLE;
     }
-    
-    /**
-    * Получает список всех доступных иконок через файловую систему
-    * @return array
-    */
+
     private function getAllIconsFromFilesystem() {
         $icons = [];
         $iconsDir = TEMPLATES_PATH . '/default/admin/icons/';
-        
+
         if (!is_dir($iconsDir)) {
             return $icons;
         }
-        
+
         $files = glob($iconsDir . '*.svg') ?: [];
-        
+
         foreach ($files as $file) {
             $set = basename($file, '.svg');
             $content = file_get_contents($file);
-            
+
             preg_match_all('/<symbol\s+id="([^"]+)"/', $content, $matches);
-            
+
             if (!empty($matches[1])) {
                 $icons[$set] = [
                     'name' => $set,
@@ -57,34 +40,24 @@ class IconWithStyleField extends BaseField {
                 ];
             }
         }
-        
+
         return $icons;
     }
-    
-    /**
-    * Загружает ресурсы для выбора иконок
-    */
+
     private function loadIconAssets(): void {
         if (self::$assetsLoaded) {
             return;
         }
-        
+
         admin_js('templates/default/admin/assets/js/controllers/icon-with-style-field.js');
         front_js('templates/default/admin/assets/js/controllers/icon-with-style-field.js');
-        
+
         self::$assetsLoaded = true;
     }
-    
-    /**
-    * Генерирует HTML для редактирования поля в форме
-    * @param mixed $value Текущее значение поля (JSON строка)
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string HTML-код для редактирования
-    */
+
     public function renderInput($value, $entityType, $entityId): string {
         $this->loadIconAssets();
-        
+
         $decodedValue = $this->decodeValue($value);
 
         error_log("IconWithStyleField renderInput - raw value: " . print_r($value, true));
@@ -94,35 +67,35 @@ class IconWithStyleField extends BaseField {
         $iconName = $decodedValue['name'] ?? '';
         $iconColor = $decodedValue['color'] ?? $this->config['default_color'] ?? '#000000';
         $iconSize = $decodedValue['size'] ?? $this->config['default_size'] ?? 24;
-        
+
         $fieldName = 'field_' . ($this->systemName ?? '');
         $pickerId = 'icon-picker-' . $this->systemName . '-' . uniqid();
         $previewId = 'icon-preview-' . $this->systemName . '-' . uniqid();
-        
+
         $previewHtml = $this->getIconPreviewHtml($iconSet, $iconName, $iconColor, $iconSize);
-        
+
         $required = isset($this->config['required']) && $this->config['required'] ? 'required' : '';
-        
+
         $sizeMin = $this->config['size_min'] ?? 8;
         $sizeMax = $this->config['size_max'] ?? 128;
         $sizeStep = $this->config['size_step'] ?? 2;
-        
+
         $allowColor = isset($this->config['allow_color']) ? (bool)$this->config['allow_color'] : true;
         $colorPickerClass = $allowColor ? '' : 'd-none';
         $allowSize = isset($this->config['allow_size']) ? (bool)$this->config['allow_size'] : true;
         $sizeSliderClass = $allowSize ? '' : 'd-none';
-        
+
         $iconColWidth = 12;
         if ($allowColor && $allowSize) {
             $iconColWidth = 4;
         } elseif ($allowColor || $allowSize) {
             $iconColWidth = 6;
         }
-        
+
         $iconsData = $this->getAllIconsFromFilesystem();
         $iconsDataJson = json_encode($iconsData);
         $hasIcons = !empty($iconsData);
-        
+
         ob_start();
         ?>
         <div class="icon-with-style-field mb-3" 
@@ -158,12 +131,12 @@ class IconWithStyleField extends BaseField {
                         </div>
                         <div class="flex-grow-1">
                             <button type="button" class="btn btn-outline-primary btn-sm w-100 select-icon-btn">
-                                <i class="bi bi-images me-1"></i>
+                                <?php echo bloggy_icon('bs', 'images', null, 'currentColor', 'me-1'); ?>
                                 <?= LANG_FIELD_ICONSTYLE_SELECT_BTN ?>
                             </button>
                             <button type="button" class="btn btn-outline-danger btn-sm w-100 mt-1 clear-icon-btn"
                                     style="display: <?= !empty($iconName) ? 'block' : 'none' ?>;">
-                                <i class="bi bi-trash me-1"></i>
+                                <?php echo bloggy_icon('bs', 'trash', null, 'currentColor', 'me-1'); ?>
                                 <?= LANG_FIELD_ICONSTYLE_CLEAR_BTN ?>
                             </button>
                         </div>
@@ -200,64 +173,45 @@ class IconWithStyleField extends BaseField {
         .icon-preview-box svg { max-width: 100%; max-height: 100%; }
         </style>
         <?php
-        
+
         return ob_get_clean();
     }
-    
-    /**
-    * Генерирует HTML для отображения значения поля в детальном просмотре
-    * @param mixed $value Значение поля (JSON строка)
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string HTML-код для отображения
-    */
+
     public function renderDisplay($value, $entityType, $entityId): string {
         $decodedValue = $this->decodeValue($value);
-        
+
         $iconSet = $decodedValue['set'] ?? '';
         $iconName = $decodedValue['name'] ?? '';
         $iconColor = $decodedValue['color'] ?? $this->config['default_color'] ?? '#000000';
         $iconSize = $decodedValue['size'] ?? $this->config['default_size'] ?? 24;
-        
+
         if (empty($iconName) || empty($iconSet)) {
             return '';
         }
-        
+
         return $this->getIconPreviewHtml($iconSet, $iconName, $iconColor, $iconSize);
     }
-    
-    /**
-    * Генерирует HTML для отображения значения поля в списке
-    * @param mixed $value Значение поля (JSON строка)
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string HTML-код для отображения в списке
-    */
+
     public function renderList($value, $entityType, $entityId): string {
         $decodedValue = $this->decodeValue($value);
-        
+
         $iconSet = $decodedValue['set'] ?? '';
         $iconName = $decodedValue['name'] ?? '';
         $iconColor = $decodedValue['color'] ?? $this->config['default_color'] ?? '#000000';
         $iconSize = $decodedValue['size'] ?? 20;
-        
+
         if (empty($iconName) || empty($iconSet)) {
             return '<span class="text-muted">' . LANG_FIELD_ICONSTYLE_EMPTY . '</span>';
         }
-        
+
         return $this->getIconPreviewHtml($iconSet, $iconName, $iconColor, $iconSize);
     }
-    
-    /**
-    * Декодирует значение поля из JSON
-    * @param mixed $value Значение поля
-    * @return array Декодированный массив
-    */
+
     private function decodeValue($value): array {
         if (empty($value)) {
             return [];
         }
-        
+
         if (is_array($value)) {
             if (isset($value['set']) || isset($value['name'])) {
                 return [
@@ -269,7 +223,7 @@ class IconWithStyleField extends BaseField {
             }
             return [];
         }
-        
+
         if (is_string($value)) {
             $decoded = json_decode($value, true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
@@ -280,7 +234,7 @@ class IconWithStyleField extends BaseField {
                     'size' => $decoded['size'] ?? $this->config['default_size'] ?? 24
                 ];
             }
-            
+
             if (!empty($value) && strpos($value, '{') !== 0) {
                 return [
                     'set' => 'bs',
@@ -290,67 +244,49 @@ class IconWithStyleField extends BaseField {
                 ];
             }
         }
-        
+
         return [];
     }
-    
-    /**
-    * Генерирует HTML для превью иконки
-    * @param string $set Набор иконок
-    * @param string $name Имя иконки
-    * @param string $color Цвет иконки
-    * @param int $size Размер иконки в пикселях
-    * @return string HTML-код иконки
-    */
+
     private function getIconPreviewHtml($set, $name, $color, $size): string {
         if (empty($set) || empty($name)) {
             return '<div class="text-muted small text-center">' . LANG_FIELD_ICONSTYLE_NO_ICON . '</div>';
         }
-        
+
         if (function_exists('bloggy_icon')) {
             $svg = bloggy_icon($set, $name, $size . ' ' . $size, $color, 'icon-display');
             return $svg;
         }
-        
+
         return '<div class="text-center text-muted small">' . htmlspecialchars($name) . '</div>';
     }
-    
-    /**
-    * Валидирует значение поля
-    * @param mixed $value Значение для проверки
-    * @return bool true если значение корректно
-    */
+
     public function validate($value): bool {
         if (isset($this->config['required']) && $this->config['required']) {
             if (empty($value)) {
                 return false;
             }
-            
+
             $decoded = $this->decodeValue($value);
             if (empty($decoded['name']) || empty($decoded['set'])) {
                 return false;
             }
         }
-        
+
         return true;
     }
-    
-    /**
-    * Обрабатывает значение перед сохранением
-    * @param mixed $value Исходное значение
-    * @return string JSON строка
-    */
+
     public function processValue($value) {
         if ($value === null || $value === '') {
             return json_encode([]);
         }
-        
+
         if (is_string($value)) {
             $decoded = json_decode($value, true);
             if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
                 return $value;
             }
-            
+
             if (!empty($value) && strpos($value, '{') !== 0) {
                 return json_encode([
                     'set' => 'bs',
@@ -360,31 +296,27 @@ class IconWithStyleField extends BaseField {
                 ], JSON_UNESCAPED_UNICODE);
             }
         }
-        
+
         if (is_array($value)) {
             return json_encode($value, JSON_UNESCAPED_UNICODE);
         }
-        
+
         return json_encode([]);
     }
-    
-    /**
-    * Возвращает HTML-форму для настройки поля в административной панели
-    * @return string HTML-код формы настроек
-    */
+
     public function getSettingsForm(): string {
         $defaultColor = html($this->config['default_color'] ?? '#000000', ENT_QUOTES, 'UTF-8');
         $defaultSize = html($this->config['default_size'] ?? '24', ENT_QUOTES, 'UTF-8');
         $sizeMin = html($this->config['size_min'] ?? '8', ENT_QUOTES, 'UTF-8');
         $sizeMax = html($this->config['size_max'] ?? '128', ENT_QUOTES, 'UTF-8');
         $sizeStep = html($this->config['size_step'] ?? '2', ENT_QUOTES, 'UTF-8');
-        
+
         $allowColor = isset($this->config['allow_color']) ? (bool)$this->config['allow_color'] : true;
         $allowSize = isset($this->config['allow_size']) ? (bool)$this->config['allow_size'] : true;
-        
+
         $allowColorChecked = $allowColor ? 'checked' : '';
         $allowSizeChecked = $allowSize ? 'checked' : '';
-        
+
         return "
             <div class='row'>
                 <div class='col-md-6'>
@@ -451,54 +383,44 @@ class IconWithStyleField extends BaseField {
             </div>
         ";
     }
-    
-    /**
-    * Возвращает шорткод для поля
-    * @return string Имя шорткода
-    */
+
     public function getShortcode(): string {
         $systemName = $this->getSystemName();
         $entityType = $this->getEntityType();
-        
+
         $shortcodeName = $entityType . '_' . $systemName;
-        
+
         if (class_exists('Shortcodes')) {
             Shortcodes::add($shortcodeName, function($attrs) use ($systemName, $entityType) {
                 return $this->renderShortcode($attrs);
             });
         }
-        
+
         return $shortcodeName;
     }
-    
-    /**
-    * Форматирует значение для шорткода
-    * @param mixed $value Значение поля
-    * @param array $attrs Атрибуты шорткода
-    * @return string Отформатированное значение
-    */
+
     protected function formatShortcodeValue($value, $attrs): string {
         $decoded = $this->decodeValue($value);
-        
+
         $iconSet = $decoded['set'] ?? '';
         $iconName = $decoded['name'] ?? '';
         $iconColor = $decoded['color'] ?? $this->config['default_color'] ?? '#000000';
         $iconSize = $decoded['size'] ?? $this->config['default_size'] ?? 24;
-        
+
         if (isset($attrs['color'])) $iconColor = $attrs['color'];
         if (isset($attrs['size'])) $iconSize = (int)$attrs['size'];
         if (isset($attrs['set'])) $iconSet = $attrs['set'];
-        
+
         if (empty($iconName) || empty($iconSet)) return '';
-        
+
         if (isset($attrs['return']) && $attrs['return'] === 'array') {
             return json_encode(['set' => $iconSet, 'name' => $iconName, 'color' => $iconColor, 'size' => $iconSize]);
         }
-        
+
         if (isset($attrs['return']) && $attrs['return'] === 'css') {
             return "background-image: url('" . BASE_URL . "/templates/default/admin/icons/{$iconSet}.svg#{$iconName}');";
         }
-        
+
         return $this->getIconPreviewHtml($iconSet, $iconName, $iconColor, $iconSize);
     }
 }

@@ -29,3 +29,7 @@ define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_TEMPLATE_HINT', 'Use shortcodes for
 define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_MODAL_CANCEL', 'Cancel');
 define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_DELETE_BTN', 'Delete');
 define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_SAVE_BTN', 'Save');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_ALLOW_FRONTEND', 'Allow using this block when creating posts on the site');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_ALLOW_FRONTEND_HINT', 'When disabled, the block is available in the admin panel only.');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_FRONTEND_GROUPS', 'Allow when creating posts on the site only for groups');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_FRONTEND_GROUPS_HINT', 'If no group is selected, the block is available to all users with the post creation permission.');

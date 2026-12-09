@@ -20,7 +20,7 @@ class ImageBlockAdmin {
         const file = fileInput.files[0];
         const previewContainer = this.container.querySelector('.new-image-preview');
         const previewImage = this.container.querySelector('.preview-image');
-        
+
         if (!file || !previewContainer || !previewImage) return;
         if (!file.type.startsWith('image/')) {
             alert('Пожалуйста, выберите файл изображения');
@@ -35,22 +35,22 @@ class ImageBlockAdmin {
         }
 
         const reader = new FileReader();
-        
+
         reader.onload = (e) => {
             previewImage.src = e.target.result;
             previewContainer.style.display = 'block';
         };
-        
+
         reader.readAsDataURL(file);
     }
 }
 
 document.addEventListener('DOMContentLoaded', function() {
     const containers = document.querySelectorAll('.modal, body');
-    
+
     containers.forEach(container => {
         const hasFileInputs = container.querySelector('.image-file-input');
-        
+
         if (hasFileInputs && !container.hasAttribute('data-image-admin-initialized')) {
             new ImageBlockAdmin(container);
             container.setAttribute('data-image-admin-initialized', 'true');

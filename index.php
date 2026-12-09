@@ -7,8 +7,8 @@ if (session_status() === PHP_SESSION_NONE) {
 define('ROOT_PATH', __DIR__);
 
 set_error_handler(function($errno, $errstr, $errfile, $errline) {
-    if (($errno === E_WARNING || $errno === E_NOTICE) && 
-        (strpos($errstr, 'Undefined constant') !== false || 
+    if (($errno === E_WARNING || $errno === E_NOTICE) &&
+        (strpos($errstr, 'Undefined constant') !== false ||
          strpos($errstr, 'Use of undefined constant') !== false)) {
         error_log("[LANG WARNING] $errstr in $errfile on line $errline");
         return true;
@@ -16,7 +16,7 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
     return false;
 }, E_ALL);
 
-if (!file_exists(ROOT_PATH . '/system/config/config.php') || 
+if (!file_exists(ROOT_PATH . '/system/config/config.php') ||
     !file_exists(ROOT_PATH . '/system/config/database.php')) {
     $scriptDir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '')), '/');
     header('Location: ' . ($scriptDir !== '' ? $scriptDir : '') . '/install/');
@@ -337,18 +337,18 @@ function loadLanguageFiles($dir, &$loadedFiles, &$loadedConstants = []) {
     if (!is_dir($dir)) {
         return;
     }
-    
+
     $items = scandir($dir);
-    
+
     $manifestFiles = [];
     $languageFiles = [];
     $subdirs = [];
-    
+
     foreach ($items as $item) {
         if ($item === '.' || $item === '..') continue;
-        
+
         $fullPath = $dir . '/' . $item;
-        
+
         if (is_dir($fullPath)) {
             $subdirs[] = $fullPath;
         } elseif ($item === 'manifest.php') {
@@ -357,7 +357,7 @@ function loadLanguageFiles($dir, &$loadedFiles, &$loadedConstants = []) {
             $languageFiles[] = $fullPath;
         }
     }
-    
+
     foreach ($manifestFiles as $manifestFile) {
         $realPath = realpath($manifestFile);
         if ($realPath) {
@@ -372,7 +372,7 @@ function loadLanguageFiles($dir, &$loadedFiles, &$loadedConstants = []) {
             }
         }
     }
-    
+
     foreach ($languageFiles as $langFile) {
         $realPath = realpath($langFile);
         if ($realPath) {
@@ -387,7 +387,7 @@ function loadLanguageFiles($dir, &$loadedFiles, &$loadedConstants = []) {
             }
         }
     }
-    
+
     foreach ($subdirs as $subdir) {
         loadLanguageFiles($subdir, $loadedFiles, $loadedConstants);
     }
@@ -451,13 +451,13 @@ foreach ($coreClasses as $className) {
 
 function loadAllHelpers($dir) {
     if (!is_dir($dir)) return;
-    
+
     $files = scandir($dir);
     foreach ($files as $file) {
         if ($file === '.' || $file === '..') continue;
-        
+
         $fullPath = $dir . '/' . $file;
-        
+
         if (is_dir($fullPath)) {
             loadAllHelpers($fullPath);
         } elseif (pathinfo($file, PATHINFO_EXTENSION) === 'php') {
@@ -502,10 +502,10 @@ try {
     if (class_exists('DatabaseRegistry')) {
         DatabaseRegistry::init($db);
     }
-    
+
     $app = new App();
     $app->run();
-    
+
 } catch (Throwable $e) {
     error_log('[BloggyCMS Fatal] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
 

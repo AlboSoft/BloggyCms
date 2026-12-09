@@ -19,7 +19,7 @@ class CookieConsentBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-cookie';
+        return 'cookie';
     }
 
     public function getAuthor(): string {
@@ -40,7 +40,7 @@ class CookieConsentBlock extends BaseHtmlBlock {
         $fieldsets = [];
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_COOKIECONSENT_FIELDSET_MESSAGE, [
-            'icon' => 'bi bi-pencil',
+            'icon' => 'pencil',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::textarea('message', [
@@ -80,7 +80,7 @@ class CookieConsentBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_COOKIECONSENT_FIELDSET_APPEARANCE, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('position', [
@@ -130,7 +130,7 @@ class CookieConsentBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_COOKIECONSENT_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('cookie_name', [

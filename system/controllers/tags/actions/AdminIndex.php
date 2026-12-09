@@ -2,30 +2,22 @@
 
 namespace tags\actions;
 
-/**
-* Действие отображения списка всех тегов в административной панели
-* @package tags\actions
-*/
 class AdminIndex extends TagAction {
-    
-    /**
-    * Метод выполнения отображения списка тегов
-    * @return void
-    */
+
     public function execute() {
 
         $this->addBreadcrumb(LANG_ACTION_TAGS_ADMININDEX_BREADCRUMB_DASHBOARD, ADMIN_URL);
         $this->addBreadcrumb(LANG_ACTION_TAGS_ADMININDEX_BREADCRUMB_TAGS);
-        
+
         try {
             $searchTerm = isset($_GET['search']) ? trim($_GET['search']) : null;
             $hasImage = isset($_GET['has_image']) ? $_GET['has_image'] : null;
             $sort = isset($_GET['sort']) ? $_GET['sort'] : 'name_asc';
-            
+
             $allTags = $this->tagModel->getAll();
             $filteredTags = $this->filterTags($allTags, $searchTerm, $hasImage);
             $sortedTags = $this->sortTags($filteredTags, $sort);
-            
+
             $hints = [
                 LANG_ACTION_TAGS_ADMININDEX_HINT_1,
                 LANG_ACTION_TAGS_ADMININDEX_HINT_2,
@@ -33,7 +25,7 @@ class AdminIndex extends TagAction {
                 LANG_ACTION_TAGS_ADMININDEX_HINT_4,
                 LANG_ACTION_TAGS_ADMININDEX_HINT_5
             ];
-            
+
             $randomHint = $hints[array_rand($hints)];
 
             $settings = [
@@ -62,35 +54,28 @@ class AdminIndex extends TagAction {
                 'currentSort' => $sort,
                 'stats' => $stats
             ]);
-            
+
         } catch (\Exception $e) {
             \Notification::error(LANG_ACTION_TAGS_ADMININDEX_ERROR);
             $this->redirect(ADMIN_URL);
         }
     }
-    
-    /**
-    * Фильтрует теги по поисковому запросу и наличию изображения
-    * @param array $tags Массив всех тегов
-    * @param string|null $searchTerm Поисковый запрос
-    * @param string|null $hasImage Фильтр по наличию изображения ('yes', 'no', null)
-    * @return array Отфильтрованный массив тегов
-    */
+
     private function filterTags($tags, $searchTerm = null, $hasImage = null) {
         $filteredTags = [];
-        
+
         foreach ($tags as $tag) {
             if ($searchTerm !== null && !empty($searchTerm)) {
-                if (stripos($tag['name'], $searchTerm) === false && 
+                if (stripos($tag['name'], $searchTerm) === false &&
                     stripos($tag['slug'], $searchTerm) === false &&
                     stripos($tag['description'] ?? '', $searchTerm) === false) {
                     continue;
                 }
             }
-            
+
             if ($hasImage !== null) {
                 $hasImageValue = !empty($tag['image']);
-                
+
                 if ($hasImage === 'yes' && !$hasImageValue) {
                     continue;
                 }
@@ -98,19 +83,13 @@ class AdminIndex extends TagAction {
                     continue;
                 }
             }
-            
+
             $filteredTags[] = $tag;
         }
-        
+
         return $filteredTags;
     }
-    
-    /**
-    * Сортирует теги по указанному критерию
-    * @param array $tags Массив тегов для сортировки
-    * @param string $sort Критерий сортировки
-    * @return array Отсортированный массив тегов
-    */
+
     private function sortTags($tags, $sort) {
         switch ($sort) {
             case 'name_desc':
@@ -145,7 +124,7 @@ class AdminIndex extends TagAction {
                 });
                 break;
         }
-        
+
         return $tags;
     }
 }

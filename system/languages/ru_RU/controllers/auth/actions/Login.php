@@ -11,3 +11,7 @@ define('LANG_ACTION_AUTH_LOGIN_INVALID_CREDENTIALS', 'Неверный email и�
 define('LANG_ACTION_AUTH_LOGIN_ACCOUNT_BLOCKED', 'Ваш аккаунт заблокирован. Обратитесь к администратору.');
 define('LANG_ACTION_AUTH_LOGIN_WELCOME', 'Добро пожаловать, %s!');
 define('LANG_ACTION_AUTH_LOGIN_REGISTER_DISABLED_DEFAULT', 'Регистрация новых пользователей временно остановлена');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_WITH_REASON', 'Ваш аккаунт заблокирован. Причина: %s. Срок: %s. Обратитесь к администратору сайта.');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_NO_REASON', 'Ваш аккаунт заблокирован. Срок: %s. Обратитесь к администратору сайта.');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_UNTIL', 'до %s');
+define('LANG_ACTION_AUTH_LOGIN_BANNED_FOREVER', 'бессрочно');

@@ -23,3 +23,7 @@ define('LANG_TEMPLATE_ADDONS_INSTALL_PACKAGE_DESCRIPTION', 'Description:');
 define('LANG_TEMPLATE_ADDONS_INSTALL_READY_STATUS', 'Ready to install');
 define('LANG_TEMPLATE_ADDONS_INSTALL_UPLOADING', 'Uploading...');
 define('LANG_TEMPLATE_ADDONS_INSTALL_INSTALL_BTN', 'Install');
+define('LANG_TEMPLATE_ADDONS_INSTALL_CORE_TITLE', 'Engine core update');
+define('LANG_TEMPLATE_ADDONS_INSTALL_CORE_DESC', 'The package will replace engine files (system/core/, system/helpers/, templates/default/ and others). A backup is created in system/backups/ before the replacement and all changes are rolled back on error. Site settings (system/config/config.php, system/config/database.php), uploads and your theme are not affected.');
+define('LANG_TEMPLATE_ADDONS_INSTALL_CORE_CONFIRM', 'I understand that the engine code will be updated and I have backed up the site');
+define('LANG_TEMPLATE_ADDONS_INSTALL_TYPE_CORE', 'Core update');

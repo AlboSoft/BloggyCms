@@ -1,8 +1,5 @@
 <?php
 
-/**
-* Маршрутизатор для обработки URL запросов
-*/
 class Router {
 
     private $routes = [];
@@ -18,11 +15,6 @@ class Router {
         return $this->routeManager;
     }
 
-    /**
-    * Сопоставляет URI с маршрутом
-    * @param string $uri URI для сопоставления
-    * @return array|false Данные маршрута или false
-    */
     public function match($uri) {
         $uri = $this->cleanUri($uri);
 
@@ -78,9 +70,6 @@ class Router {
         return false;
     }
 
-    /**
-    * Очищает URI от базового URL (включая установку в подкаталог, когда BASE_URL — полный URL)
-    */
     private function cleanUri($uri) {
         $uriPath = parse_url((string)$uri, PHP_URL_PATH);
         if ($uriPath !== null && $uriPath !== false) {

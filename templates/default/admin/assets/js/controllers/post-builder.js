@@ -4,7 +4,7 @@
     var LOCALE = (function () {
         try {
             if (typeof lang !== 'undefined' && lang) return String(lang);
-        } catch (e) { /* main.js ещё не загружен */ }
+        } catch (e) {  }
         var meta = document.querySelector('meta[name="admin-language"]');
         return meta && meta.content ? meta.content : 'ru';
     })();
@@ -192,16 +192,16 @@
     };
 
     var CATEGORY_ICONS = {
-        basic: 'bi-box', text: 'bi-type', media: 'bi-image', layout: 'bi-layout-wtf', advanced: 'bi-cpu', other: 'bi-grid'
+        basic: 'box', text: 'type', media: 'image', layout: 'layout-wtf', advanced: 'cpu', other: 'grid'
     };
 
     var QUICK_TEMPLATES = [
-        { id: 'article', icon: 'bi-journal-text', ru: 'Статья', en: 'Article', types: ['HeaderBlock', 'TextBlock', 'ImageBlock', 'TextBlock'] },
-        { id: 'longread', icon: 'bi-book', ru: 'Лонгрид', en: 'Longread', types: ['HeaderBlock', 'TextBlock', 'QuoteBlock', 'TextBlock', 'ListBlock'] },
-        { id: 'review', icon: 'bi-list-check', ru: 'Подборка', en: 'Roundup', types: ['HeaderBlock', 'TextBlock', 'ListBlock', 'ButtonBlock'] },
-        { id: 'media', icon: 'bi-images', ru: 'Галерея', en: 'Gallery', types: ['HeaderBlock', 'GalleryBlock', 'TextBlock'] },
-        { id: 'video', icon: 'bi-play-btn', ru: 'Видео', en: 'Video', types: ['HeaderBlock', 'VideoBlock', 'TextBlock'] },
-        { id: 'faq', icon: 'bi-question-circle', ru: 'FAQ', en: 'FAQ', types: ['HeaderBlock', 'SpoilerBlock', 'SpoilerBlock'] }
+        { id: 'article', icon: 'journal-text', ru: 'Статья', en: 'Article', types: ['HeaderBlock', 'TextBlock', 'ImageBlock', 'TextBlock'] },
+        { id: 'longread', icon: 'book', ru: 'Лонгрид', en: 'Longread', types: ['HeaderBlock', 'TextBlock', 'QuoteBlock', 'TextBlock', 'ListBlock'] },
+        { id: 'review', icon: 'list-check', ru: 'Подборка', en: 'Roundup', types: ['HeaderBlock', 'TextBlock', 'ListBlock', 'ButtonBlock'] },
+        { id: 'media', icon: 'images', ru: 'Галерея', en: 'Gallery', types: ['HeaderBlock', 'GalleryBlock', 'TextBlock'] },
+        { id: 'video', icon: 'play-btn', ru: 'Видео', en: 'Video', types: ['HeaderBlock', 'VideoBlock', 'TextBlock'] },
+        { id: 'faq', icon: 'question-circle', ru: 'FAQ', en: 'FAQ', types: ['HeaderBlock', 'SpoilerBlock', 'SpoilerBlock'] }
     ];
 
     var INLINE_EDITABLE = {
@@ -275,7 +275,7 @@
     function storeRemove(key) {
         try {
             window.localStorage.removeItem(STORE_PREFIX + key);
-        } catch (e) { /* noop */ }
+        } catch (e) {  }
     }
 
     function debounce(fn, wait) {
@@ -388,28 +388,28 @@
                 '<div class="pbe-toolbar" role="toolbar" aria-label="' + escapeHtml(t('blocks')) + '">' +
                     '<div class="pbe-toolbar-group">' +
                         '<button type="button" class="pbe-btn is-primary" data-pbe="add">' +
-                            '<i class="bi bi-plus-lg"></i>' + escapeHtml(t('addBlock')) +
+                            '' + bloggyIcon('plus-lg', '1em', 'currentColor') + '' + escapeHtml(t('addBlock')) +
                         '</button>' +
                         '<div class="pbe-segmented" role="group">' +
-                            '<button type="button" class="pbe-btn is-icon is-active" data-pbe="view" data-view="canvas" title="' + escapeHtml(t('canvas')) + '"><i class="bi bi-columns-gap"></i></button>' +
-                            '<button type="button" class="pbe-btn is-icon" data-pbe="view" data-view="outline" title="' + escapeHtml(t('outline')) + '"><i class="bi bi-list-ul"></i></button>' +
+                            '<button type="button" class="pbe-btn is-icon is-active" data-pbe="view" data-view="canvas" title="' + escapeHtml(t('canvas')) + '">' + bloggyIcon('columns-gap', '1em', 'currentColor') + '</button>' +
+                            '<button type="button" class="pbe-btn is-icon" data-pbe="view" data-view="outline" title="' + escapeHtml(t('outline')) + '">' + bloggyIcon('list-ul', '1em', 'currentColor') + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="pbe-toolbar-group">' +
-                        '<button type="button" class="pbe-btn is-icon" data-pbe="undo" title="' + escapeHtml(t('undo')) + ' (Ctrl+Z)"' + (canUndo ? '' : ' disabled') + '><i class="bi bi-arrow-counterclockwise"></i></button>' +
-                        '<button type="button" class="pbe-btn is-icon" data-pbe="redo" title="' + escapeHtml(t('redo')) + ' (Ctrl+Shift+Z)" disabled><i class="bi bi-arrow-clockwise"></i></button>' +
+                        '<button type="button" class="pbe-btn is-icon" data-pbe="undo" title="' + escapeHtml(t('undo')) + ' (Ctrl+Z)"' + (canUndo ? '' : ' disabled') + '>' + bloggyIcon('arrow-counterclockwise', '1em', 'currentColor') + '</button>' +
+                        '<button type="button" class="pbe-btn is-icon" data-pbe="redo" title="' + escapeHtml(t('redo')) + ' (Ctrl+Shift+Z)" disabled>' + bloggyIcon('arrow-clockwise', '1em', 'currentColor') + '</button>' +
                     '</div>' +
                     '<div class="pbe-toolbar-group">' +
                         '<div class="pbe-search">' +
-                            '<i class="bi bi-search"></i>' +
+                            '' + bloggyIcon('search', '1em', 'currentColor') + '' +
                             '<input type="text" id="pbe-search-input" placeholder="' + escapeHtml(t('search')) + '" autocomplete="off">' +
-                            '<button type="button" class="pbe-search-clear" data-pbe="clear-search" aria-label="' + escapeHtml(t('close')) + '"><i class="bi bi-x"></i></button>' +
+                            '<button type="button" class="pbe-search-clear" data-pbe="clear-search" aria-label="' + escapeHtml(t('close')) + '">' + bloggyIcon('x', '1em', 'currentColor') + '</button>' +
                         '</div>' +
                     '</div>' +
                     '<div class="pbe-toolbar-group is-right">' +
                         '<div class="pbe-meta is-hideable" id="pbe-stats"></div>' +
                         '<span class="pbe-saved-badge" id="pbe-saved"></span>' +
-                        '<button type="button" class="pbe-btn" data-pbe="submit"><i class="bi bi-check2"></i>' + escapeHtml(t('save')) + '</button>' +
+                        '<button type="button" class="pbe-btn" data-pbe="submit">' + bloggyIcon('check2', '1em', 'currentColor') + '' + escapeHtml(t('save')) + '</button>' +
                     '</div>' +
                 '</div>' +
                 '<div id="pbe-notice"></div>';
@@ -423,20 +423,20 @@
             el.setAttribute('aria-label', t('settings'));
             el.innerHTML = '' +
                 '<div class="pbe-inspector-head">' +
-                    '<div class="pbe-inspector-icon" id="pbe-insp-icon"><i class="bi bi-blockquote-left"></i></div>' +
+                    '<div class="pbe-inspector-icon" id="pbe-insp-icon">' + bloggyIcon('blockquote-left', '1em', 'currentColor') + '</div>' +
                     '<div class="pbe-inspector-titles">' +
                         '<div class="pbe-inspector-title" id="pbe-insp-title"></div>' +
                         '<div class="pbe-inspector-sub" id="pbe-insp-sub"></div>' +
                     '</div>' +
-                    '<button type="button" class="pbe-btn is-icon" data-pbe="inspector-close" title="' + escapeHtml(t('close')) + ' (Esc)"><i class="bi bi-x-lg"></i></button>' +
+                    '<button type="button" class="pbe-btn is-icon" data-pbe="inspector-close" title="' + escapeHtml(t('close')) + ' (Esc)">' + bloggyIcon('x-lg', '1em', 'currentColor') + '</button>' +
                 '</div>' +
                 '<div class="pbe-inspector-tabs" id="pbe-insp-tabs"></div>' +
                 '<div class="pbe-inspector-body" id="pbe-insp-body"></div>' +
                 '<div class="pbe-inspector-foot">' +
-                    '<button type="button" class="pbe-btn is-icon" data-pbe="revert" title="' + escapeHtml(t('revert')) + '"><i class="bi bi-arrow-counterclockwise"></i></button>' +
-                    '<button type="button" class="pbe-btn" data-pbe="duplicate-inspector" title="' + escapeHtml(t('duplicate')) + '"><i class="bi bi-files"></i></button>' +
-                    '<button type="button" class="pbe-btn is-icon is-danger" data-pbe="delete-inspector" title="' + escapeHtml(t('remove')) + '"><i class="bi bi-trash3"></i></button>' +
-                    '<button type="button" class="pbe-btn is-primary" id="save-post-block-settings" data-pbe="apply"><i class="bi bi-check2"></i>' + escapeHtml(t('apply')) + '</button>' +
+                    '<button type="button" class="pbe-btn is-icon" data-pbe="revert" title="' + escapeHtml(t('revert')) + '">' + bloggyIcon('arrow-counterclockwise', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-btn" data-pbe="duplicate-inspector" title="' + escapeHtml(t('duplicate')) + '">' + bloggyIcon('files', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-btn is-icon is-danger" data-pbe="delete-inspector" title="' + escapeHtml(t('remove')) + '">' + bloggyIcon('trash3', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-btn is-primary" id="save-post-block-settings" data-pbe="apply">' + bloggyIcon('check2', '1em', 'currentColor') + '' + escapeHtml(t('apply')) + '</button>' +
                 '</div>';
             return el;
         }
@@ -530,7 +530,7 @@
             slot.className = 'pbe-slot';
             slot.dataset.index = String(index);
             slot.innerHTML = '<button type="button" class="pbe-slot-btn" data-pbe="slot" data-index="' + index + '" title="' +
-                escapeHtml(t('insertHere')) + '"><i class="bi bi-plus-lg"></i></button>';
+                escapeHtml(t('insertHere')) + '">' + bloggyIcon('plus-lg', '1em', 'currentColor') + '</button>';
             return slot;
         }
 
@@ -546,7 +546,7 @@
             if (this.selectedId === block.id) el.classList.add('is-selected');
 
             var presetBadge = block.settings && block.settings.preset_id
-                ? '<span class="pbe-badge is-preset"><i class="bi bi-stars"></i>' + escapeHtml(block.settings.preset_name || t('preset')) + '</span>'
+                ? '<span class="pbe-badge is-preset">' + bloggyIcon('stars', '1em', 'currentColor') + '' + escapeHtml(block.settings.preset_name || t('preset')) + '</span>'
                 : '';
             var emptyBadge = this.isBlockEmpty(block)
                 ? '<span class="pbe-badge is-empty">' + escapeHtml(t('emptyBlock')) + '</span>'
@@ -554,18 +554,18 @@
 
             el.innerHTML = '' +
                 '<div class="pbe-block-rail">' +
-                    '<button type="button" class="pbe-rail-btn is-handle" title="' + escapeHtml(t('drag')) + '"><i class="bi bi-grip-vertical"></i></button>' +
-                    '<button type="button" class="pbe-rail-btn" data-pbe="move" data-dir="-1" title="' + escapeHtml(t('moveUp')) + '"><i class="bi bi-arrow-up"></i></button>' +
-                    '<button type="button" class="pbe-rail-btn" data-pbe="move" data-dir="1" title="' + escapeHtml(t('moveDown')) + '"><i class="bi bi-arrow-down"></i></button>' +
+                    '<button type="button" class="pbe-rail-btn is-handle" title="' + escapeHtml(t('drag')) + '">' + bloggyIcon('grip-vertical', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-rail-btn" data-pbe="move" data-dir="-1" title="' + escapeHtml(t('moveUp')) + '">' + bloggyIcon('arrow-up', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-rail-btn" data-pbe="move" data-dir="1" title="' + escapeHtml(t('moveDown')) + '">' + bloggyIcon('arrow-down', '1em', 'currentColor') + '</button>' +
                 '</div>' +
                 '<div class="pbe-block-head">' +
                     '<span class="pbe-block-index">' + (index + 1) + '</span>' +
-                    '<span class="pbe-block-type"><i class="' + escapeHtml(info.icon) + '"></i>' + escapeHtml(info.name) + '</span>' +
+                    '<span class="pbe-block-type">' + bloggyIcon(info.icon, '1em', 'currentColor') + escapeHtml(info.name) + '</span>' +
                     presetBadge + emptyBadge +
                     '<div class="pbe-block-actions">' +
-                        '<button type="button" class="pbe-act" data-pbe="duplicate" title="' + escapeHtml(t('duplicate')) + '"><i class="bi bi-files"></i></button>' +
-                        '<button type="button" class="pbe-act" data-pbe="edit" title="' + escapeHtml(t('settings')) + '"><i class="bi bi-sliders"></i></button>' +
-                        '<button type="button" class="pbe-act is-danger" data-pbe="delete" title="' + escapeHtml(t('remove')) + '"><i class="bi bi-trash3"></i></button>' +
+                        '<button type="button" class="pbe-act" data-pbe="duplicate" title="' + escapeHtml(t('duplicate')) + '">' + bloggyIcon('files', '1em', 'currentColor') + '</button>' +
+                        '<button type="button" class="pbe-act" data-pbe="edit" title="' + escapeHtml(t('settings')) + '">' + bloggyIcon('sliders', '1em', 'currentColor') + '</button>' +
+                        '<button type="button" class="pbe-act is-danger" data-pbe="delete" title="' + escapeHtml(t('remove')) + '">' + bloggyIcon('trash3', '1em', 'currentColor') + '</button>' +
                     '</div>' +
                 '</div>' +
                 '<div class="pbe-block-body" id="preview-' + block.id + '" title="' + escapeHtml(t('inlineEditHint')) + '"></div>';
@@ -584,15 +584,15 @@
             }.bind(this)).slice(0, 5);
 
             wrap.innerHTML = '' +
-                '<div class="pbe-empty-icon"><i class="bi bi-bricks"></i></div>' +
+                '<div class="pbe-empty-icon">' + bloggyIcon('bricks', '1em', 'currentColor') + '</div>' +
                 '<h5>' + escapeHtml(t('emptyTitle')) + '</h5>' +
                 '<p>' + escapeHtml(t('emptyText')) + '</p>' +
-                '<button type="button" class="pbe-btn is-primary" data-pbe="add"><i class="bi bi-plus-lg"></i>' + escapeHtml(t('emptyAdd')) + '</button>' +
+                '<button type="button" class="pbe-btn is-primary" data-pbe="add">' + bloggyIcon('plus-lg', '1em', 'currentColor') + '' + escapeHtml(t('emptyAdd')) + '</button>' +
                 (this.hasBlocks && templates.length ? '<div class="pbe-empty-templates" style="margin-top:18px">' +
                     '<div style="width:100%;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#98a3ae">' + escapeHtml(t('templates')) + '</div>' +
                     templates.map(function (tpl) {
                         return '<button type="button" class="pbe-template-chip" data-pbe="template" data-template="' + tpl.id + '">' +
-                            '<i class="' + tpl.icon + '"></i>' + escapeHtml(LOCALE === 'ru' ? tpl.ru : tpl.en) + '</button>';
+                            bloggyIcon(tpl.icon, '1.1em', 'currentColor') + escapeHtml(LOCALE === 'ru' ? tpl.ru : tpl.en) + '</button>';
                     }).join('') + '</div>' : '');
             return wrap;
         }
@@ -600,7 +600,7 @@
         renderOutline() {
             this.canvas.classList.add('is-outline');
             if (!this.blocks.length) {
-                this.canvas.innerHTML = '<div class="pbe-empty"><div class="pbe-empty-icon"><i class="bi bi-list-ul"></i></div>' +
+                this.canvas.innerHTML = '<div class="pbe-empty"><div class="pbe-empty-icon">' + bloggyIcon('list-ul', '1em', 'currentColor') + '</div>' +
                     '<h5>' + escapeHtml(t('structureEmpty')) + '</h5></div>';
                 return;
             }
@@ -612,15 +612,15 @@
                 var dimmed = this.matches && this.matches.indexOf(block.id) === -1;
                 html += '<div class="pbe-outline-item' + (this.selectedId === block.id ? ' is-selected' : '') + (dimmed ? ' is-dimmed' : '') + '"' +
                     ' data-block-id="' + block.id + '" tabindex="0" role="button">' +
-                    '<i class="bi bi-grip-vertical pbe-outline-handle"></i>' +
-                    '<div class="pbe-outline-icon"><i class="' + escapeHtml(info.icon) + '"></i></div>' +
+                    '' + bloggyIcon('grip-vertical', '1em', 'currentColor', 'pbe-outline-handle') + '' +
+                    '<div class="pbe-outline-icon">' + bloggyIcon(info.icon, '1em', 'currentColor') + '</div>' +
                     '<div class="pbe-outline-text">' +
                         '<div class="pbe-outline-title"><span class="num">' + (index + 1) + '</span>' + escapeHtml(info.name) + '</div>' +
                         '<div class="pbe-outline-excerpt">' + escapeHtml(excerpt || '—') + '</div>' +
                     '</div>' +
-                    '<button type="button" class="pbe-act" data-pbe="edit" title="' + escapeHtml(t('settings')) + '"><i class="bi bi-sliders"></i></button>' +
-                    '<button type="button" class="pbe-act" data-pbe="duplicate" title="' + escapeHtml(t('duplicate')) + '"><i class="bi bi-files"></i></button>' +
-                    '<button type="button" class="pbe-act is-danger" data-pbe="delete" title="' + escapeHtml(t('remove')) + '"><i class="bi bi-trash3"></i></button>' +
+                    '<button type="button" class="pbe-act" data-pbe="edit" title="' + escapeHtml(t('settings')) + '">' + bloggyIcon('sliders', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-act" data-pbe="duplicate" title="' + escapeHtml(t('duplicate')) + '">' + bloggyIcon('files', '1em', 'currentColor') + '</button>' +
+                    '<button type="button" class="pbe-act is-danger" data-pbe="delete" title="' + escapeHtml(t('remove')) + '">' + bloggyIcon('trash3', '1em', 'currentColor') + '</button>' +
                 '</div>';
             }.bind(this));
             html += '</div>';
@@ -671,8 +671,8 @@
             if (!this.savedEl) return;
             this.savedEl.className = 'pbe-saved-badge' + (this.dirty ? ' is-dirty' : '');
             this.savedEl.innerHTML = this.dirty
-                ? '<i class="bi bi-pencil"></i>' + escapeHtml(t('unsaved'))
-                : '<i class="bi bi-check2-circle"></i>' + escapeHtml(t('allSaved'));
+                ? '' + bloggyIcon('pencil', '1em', 'currentColor') + '' + escapeHtml(t('unsaved'))
+                : '' + bloggyIcon('check2-circle', '1em', 'currentColor') + '' + escapeHtml(t('allSaved'));
         }
 
         updateHistoryButtons() {
@@ -685,7 +685,7 @@
 
         blockInfo(type) {
             var info = this.available[type];
-            return info || { name: type, icon: 'bi bi-box', description: '', category: 'other' };
+            return info || { name: type, icon: 'box', description: '', category: 'other' };
         }
 
         isBlockEmpty(block) {
@@ -893,7 +893,8 @@
         }
 
         async api(action, payload) {
-            var response = await fetch(window.ADMIN_URL + '/post-blocks/' + action, {
+            var apiBase = window.POST_EDITOR_API_BASE || window.ADMIN_URL;
+            var response = await fetch(apiBase + '/post-blocks/' + action, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload || {})
@@ -909,7 +910,7 @@
                     this.presetsCache.set(type + ':presets', fast.presets || []);
                     return { content: fast.content || {}, settings: fast.settings || {}, presets: fast.presets || [] };
                 }
-            } catch (e) { /* Запасной путь для более старой версии сервера. */ }
+            } catch (e) {  }
 
             var results = await Promise.all([
                 this.getDefaultContent(type),
@@ -944,7 +945,6 @@
             return presets;
         }
 
-        /** Совместимость со старым API */
         editBlock(blockId) {
             this.select(blockId, { openInspector: true });
             this.scrollToBlock(blockId);
@@ -1061,7 +1061,7 @@
                 }
             } catch (error) {
                 if (key !== this.cacheKey(block) || container.querySelector('.pbe-inline')) return;
-                container.innerHTML = '<div class="pbe-block-error"><i class="bi bi-exclamation-triangle me-1"></i>' +
+                container.innerHTML = '<div class="pbe-block-error">' + bloggyIcon('exclamation-triangle', '1em', 'currentColor', 'me-1') + '' +
                     escapeHtml(t('previewError') + ': ' + error.message) + '</div>';
             }
         }
@@ -1088,7 +1088,7 @@
             this.inspectorSnapshot = JSON.stringify({ content: block.content, settings: block.settings });
             this.inspectorHistoryCaptured = false;
 
-            this.inspector.querySelector('#pbe-insp-icon').innerHTML = '<i class="' + escapeHtml(info.icon) + '"></i>';
+            this.inspector.querySelector('#pbe-insp-icon').innerHTML = bloggyIcon(info.icon, '1.1em', 'currentColor');
             this.inspector.querySelector('#pbe-insp-title').textContent = info.name;
             this.inspector.querySelector('#pbe-insp-sub').textContent = (this.indexOfBlock(blockId) + 1) + ' ' + t('of') + ' ' + this.blocks.length + ' · ' + block.type;
             this.inspector.classList.add('is-open');
@@ -1102,7 +1102,7 @@
                 body.innerHTML = '<div class="pbe-loading"><span class="spinner-border text-primary"></span>' + escapeHtml(t('formLoading')) + '</div>' +
                     '<div class="pbe-skeleton" style="width:90%"></div><div class="pbe-skeleton" style="width:70%"></div><div class="pbe-skeleton" style="width:40%"></div>';
                 try {
-                    var response = await fetch(window.ADMIN_URL + '/post-blocks/get-settings-form', {
+                    var response = await fetch((window.POST_EDITOR_API_BASE || window.ADMIN_URL) + '/post-blocks/get-settings-form', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -1117,7 +1117,7 @@
                     if (this.inspectorBlockId !== blockId) return;
                     this.renderInspectorForm(html, block);
                 } catch (error) {
-                    body.innerHTML = '<div class="pbe-block-error"><i class="bi bi-exclamation-triangle me-1"></i>' +
+                    body.innerHTML = '<div class="pbe-block-error">' + bloggyIcon('exclamation-triangle', '1em', 'currentColor', 'me-1') + '' +
                         escapeHtml(t('formError') + ': ' + error.message) + '</div>';
                 }
             }
@@ -1138,8 +1138,8 @@
             this.applySavedValues(form, block);
 
             var tabs = [];
-            if (contentPane) tabs.push({ id: 'content', pane: contentPane, label: t('content'), icon: 'bi-text-left' });
-            if (settingsPane) tabs.push({ id: 'settings', pane: settingsPane, label: t('settingsTab'), icon: 'bi-gear' });
+            if (contentPane) tabs.push({ id: 'content', pane: contentPane, label: t('content'), icon: 'text-left' });
+            if (settingsPane) tabs.push({ id: 'settings', pane: settingsPane, label: t('settingsTab'), icon: 'gear' });
 
             var presets = await this.getBlockPresets(block.type);
             if (this.inspectorBlockId !== block.id) return;
@@ -1150,7 +1150,7 @@
                 presetPane.id = 'presets-tab-pane';
                 presetPane.innerHTML = this.renderPresetSelector(presets, block);
                 (body.querySelector('.tab-content') || body).appendChild(presetPane);
-                tabs.push({ id: 'presets', pane: presetPane, label: t('presetsTab'), icon: 'bi-stars' });
+                tabs.push({ id: 'presets', pane: presetPane, label: t('presetsTab'), icon: 'stars' });
 
                 var self = this;
                 var presetSelect = presetPane.querySelector('#block-preset-select');
@@ -1172,7 +1172,7 @@
             var tabsEl = this.inspector.querySelector('#pbe-insp-tabs');
             tabsEl.innerHTML = (this.inspectorTabs || []).map(function (tab, index) {
                 return '<button type="button" class="pbe-inspector-tab' + (index === 0 ? ' is-active' : '') + '"' +
-                    ' data-pbe="tab" data-tab="' + tab.id + '"><i class="' + tab.icon + ' me-1"></i>' + escapeHtml(tab.label) + '</button>';
+                    ' data-pbe="tab" data-tab="' + tab.id + '">' + bloggyIcon(tab.icon, '1em', 'currentColor', 'me-1') + escapeHtml(tab.label) + '</button>';
             }).join('');
 
             (this.inspectorTabs || []).forEach(function (tab, index) {
@@ -1200,7 +1200,7 @@
                 '<select class="form-select form-select-sm" id="block-preset-select">' + options + '</select>' +
                 '<div class="form-text">' + escapeHtml(t('presetHint')) + '</div></div>' +
                 '<div class="pbe-preset-sample-wrap">' +
-                    '<div class="pbe-preset-sample-title"><i class="bi bi-tv"></i>' + escapeHtml(t('presetSampleTitle')) + '</div>' +
+                    '<div class="pbe-preset-sample-title">' + bloggyIcon('tv', '1em', 'currentColor') + '' + escapeHtml(t('presetSampleTitle')) + '</div>' +
                     '<div class="pbe-preset-sample" id="pbe-preset-sample">' +
                         '<div class="pbe-preset-sample-hint">' + escapeHtml(t('presetSampleEmpty')) + '</div>' +
                     '</div>' +
@@ -1235,7 +1235,7 @@
                 if (this.inspectorBlockId !== current.id) return;
 
                 var label = data.preset_name ? tf('presetAppliedToSample', data.preset_name) : t('presetSampleMain');
-                box.innerHTML = '<div class="pbe-preset-sample-label"><i class="bi bi-stars me-1"></i>' + escapeHtml(label) + '</div>' +
+                box.innerHTML = '<div class="pbe-preset-sample-label">' + bloggyIcon('stars', '1em', 'currentColor', 'me-1') + '' + escapeHtml(label) + '</div>' +
                     '<div class="pbe-preset-sample-stage">' + (data.html || '') + '</div>';
             } catch (error) {
                 if (this.inspectorBlockId !== current.id) return;
@@ -1316,7 +1316,7 @@
                         editor.setValue(htmlTextarea.value || '', -1);
                         editor.getSession().on('change', function () { htmlTextarea.value = editor.getValue(); });
                         htmlContainer.dataset.pbeAce = '1';
-                    } catch (e) { /* ace не смог инициализироваться — остаётся textarea */ }
+                    } catch (e) {  }
                 }
             }
         }
@@ -1361,12 +1361,12 @@
                 var codeContainer = scope.querySelector('#code-editor-container');
                 var codeTextarea = scope.querySelector('#code-editor-textarea');
                 if (codeContainer && codeTextarea) {
-                    try { codeTextarea.value = window.ace.edit(codeContainer).getValue(); } catch (e) { /* noop */ }
+                    try { codeTextarea.value = window.ace.edit(codeContainer).getValue(); } catch (e) {  }
                 }
                 var htmlContainer = scope.querySelector('#html-editor-container');
                 var htmlTextarea = scope.querySelector('#html-editor-textarea');
                 if (htmlContainer && htmlTextarea) {
-                    try { htmlTextarea.value = window.ace.edit(htmlContainer).getValue(); } catch (e) { /* noop */ }
+                    try { htmlTextarea.value = window.ace.edit(htmlContainer).getValue(); } catch (e) {  }
                 }
             }
         }
@@ -1380,7 +1380,7 @@
 
             var formData = new FormData(form);
             formData.forEach(function (value, key) {
-                // Файлы передаются отдельно в FormData при применении блока.
+
                 if (typeof value !== 'string') return;
                 var group = key.match(/^(content|settings)(?:\[[^\]]*\])+$/);
                 if (!group) return;
@@ -1456,7 +1456,7 @@
                 formData.append('content_json', JSON.stringify(block.content));
                 formData.append('settings_json', JSON.stringify(block.settings));
 
-                var response = await fetch(window.ADMIN_URL + '/post-blocks/upload-block-files', {
+                var response = await fetch((window.POST_EDITOR_API_BASE || window.ADMIN_URL) + '/post-blocks/upload-block-files', {
                     method: 'POST',
                     body: formData
                 });
@@ -1543,7 +1543,7 @@
             toolbar.innerHTML = '<span class="pbe-kbd">Ctrl+Enter</span><small class="text-muted ms-1">' + escapeHtml(t('done')) + '</small>' +
                 '<span class="spacer"></span>' +
                 '<button type="button" class="pbe-btn" data-pbe="inline-cancel">' + escapeHtml(t('cancel')) + '</button>' +
-                '<button type="button" class="pbe-btn is-primary" data-pbe="inline-save"><i class="bi bi-check2"></i>' + escapeHtml(t('done')) + '</button>';
+                '<button type="button" class="pbe-btn is-primary" data-pbe="inline-save">' + bloggyIcon('check2', '1em', 'currentColor') + '' + escapeHtml(t('done')) + '</button>';
 
             container.appendChild(editor);
             container.appendChild(toolbar);
@@ -1621,7 +1621,7 @@
             this.picker.innerHTML = '' +
                 '<div class="pbe-picker-head">' +
                     '<div class="pbe-picker-search">' +
-                        '<i class="bi bi-search"></i>' +
+                        '' + bloggyIcon('search', '1em', 'currentColor') + '' +
                         '<input type="text" id="pbe-picker-input" placeholder="' + escapeHtml(t('pickerPlaceholder')) + '" autocomplete="off">' +
                         '<span class="pbe-kbd">Esc</span>' +
                     '</div>' +
@@ -1723,7 +1723,7 @@
                 '" data-pbe="picker-tab" data-category="all">' + escapeHtml(labels.all) + '</button>' +
                 ordered.map(function (category) {
                     return '<button type="button" class="pbe-picker-tab' + (this.pickerCategory === category ? ' is-active' : '') +
-                        '" data-pbe="picker-tab" data-category="' + category + '"><i class="' + (CATEGORY_ICONS[category] || 'bi-box') + ' me-1"></i>' +
+                        '" data-pbe="picker-tab" data-category="' + category + '">' + bloggyIcon(CATEGORY_ICONS[category] || 'box', '1em', 'currentColor', 'me-1') +
                         escapeHtml(labels[category] || category) + '</button>';
                 }.bind(this)).join('');
 
@@ -1751,7 +1751,7 @@
             if (clipboard && this.available[clipboard.type] && !this.pickerQuery) {
                 var clipInfo = this.available[clipboard.type];
                 html += '<div class="pbe-picker-section"><button type="button" class="pbe-picker-item" data-pbe="picker-paste" style="width:100%">' +
-                    '<i class="bi bi-clipboard"></i><span class="pbe-picker-item-text"><span class="pbe-picker-item-name">' + escapeHtml(t('pasteBlock')) +
+                    '' + bloggyIcon('clipboard', '1em', 'currentColor') + '<span class="pbe-picker-item-text"><span class="pbe-picker-item-name">' + escapeHtml(t('pasteBlock')) +
                     '</span><span class="pbe-picker-item-desc">' + escapeHtml(clipInfo.name) + '</span></span></button></div>';
             }
 
@@ -1774,7 +1774,7 @@
                     html += '<div class="pbe-picker-section"><div class="pbe-picker-section-title">' + escapeHtml(t('templates')) + '</div>' +
                         '<div class="pbe-picker-grid">' + templates.map(function (tpl) {
                             return '<button type="button" class="pbe-picker-item" data-pbe="picker-template" data-template="' + tpl.id + '">' +
-                                '<i class="' + tpl.icon + '"></i><span class="pbe-picker-item-text"><span class="pbe-picker-item-name">' +
+                                bloggyIcon(tpl.icon, '1.2em', 'currentColor') + '<span class="pbe-picker-item-text"><span class="pbe-picker-item-name">' +
                                 escapeHtml(LOCALE === 'ru' ? tpl.ru : tpl.en) + '</span><span class="pbe-picker-item-desc">' +
                                 tpl.types.length + ' ' + escapeHtml(t('blocks')).toLowerCase() + '</span></span></button>';
                         }).join('') + '</div></div>';
@@ -1791,7 +1791,7 @@
 
         renderPickerItem(block, type) {
             return '<button type="button" class="pbe-picker-item" data-pbe="picker-item" data-type="' + escapeHtml(type) + '">' +
-                '<i class="' + escapeHtml(block.icon || 'bi bi-box') + '"></i>' +
+                bloggyIcon(block.icon || 'box', '1.2em', 'currentColor') +
                 '<span class="pbe-picker-item-text">' +
                     '<span class="pbe-picker-item-name">' + escapeHtml(block.name || type) + '</span>' +
                     (block.description ? '<span class="pbe-picker-item-desc">' + escapeHtml(block.description) + '</span>' : '') +
@@ -1883,7 +1883,7 @@
 
             if (!this.noticeEl) return;
             this.noticeEl.innerHTML = '<div class="pbe-notice">' +
-                '<i class="bi bi-clock-history"></i>' +
+                '' + bloggyIcon('clock-history', '1em', 'currentColor') + '' +
                 '<div><strong>' + escapeHtml(t('draftTitle')) + '</strong><br>' + escapeHtml(t('draftText')) + '</div>' +
                 '<span class="spacer"></span>' +
                 '<button type="button" class="pbe-btn" data-pbe="draft-restore">' + escapeHtml(t('draftRestore')) + '</button>' +
@@ -1932,7 +1932,7 @@
         flashSaved() {
             if (!this.savedEl) return;
             this.savedEl.classList.add('is-saved');
-            this.savedEl.innerHTML = '<i class="bi bi-cloud-check"></i>' + escapeHtml(t('saved'));
+            this.savedEl.innerHTML = '' + bloggyIcon('cloud-check', '1em', 'currentColor') + '' + escapeHtml(t('saved'));
             setTimeout(function () { this.updateSavedBadge(); }.bind(this), 1800);
         }
 

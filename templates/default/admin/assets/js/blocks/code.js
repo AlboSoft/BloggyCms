@@ -3,7 +3,7 @@ class CodeBlockAdmin {
         this.container = container;
         this.editor = null;
         this.textarea = null;
-        
+
         this.init();
     }
 
@@ -16,7 +16,7 @@ class CodeBlockAdmin {
     initAceEditor() {
         const editorContainer = this.container.querySelector('#code-editor-container');
         this.textarea = this.container.querySelector('#code-editor-textarea');
-        
+
         if (!editorContainer || !this.textarea) {
             console.warn('Code editor container not found');
             return;
@@ -86,7 +86,7 @@ class CodeBlockAdmin {
     fallbackToTextarea() {
         const editorContainer = this.container.querySelector('#code-editor-container');
         const textarea = this.container.querySelector('#code-editor-textarea');
-        
+
         if (editorContainer && textarea) {
             textarea.style.display = 'block';
             textarea.style.width = '100%';
@@ -125,7 +125,7 @@ class CodeBlockAdmin {
             exec: (editor) => {
                 const session = editor.getSession();
                 const selection = editor.getSelection();
-                
+
                 if (selection.isEmpty()) {
                     const cursor = selection.getCursor();
                     const line = session.getLine(cursor.row);
@@ -151,7 +151,7 @@ class CodeBlockAdmin {
 
         const languageSelect = this.container.querySelector('#code-language-select');
         const language = languageSelect ? languageSelect.value : 'javascript';
-        
+
         const modeMap = {
             'javascript': 'javascript',
             'typescript': 'typescript',
@@ -187,7 +187,7 @@ class CodeBlockAdmin {
 
 function initCodeBlockAdmin() {
     const editorContainers = document.querySelectorAll('#code-editor-container');
-    
+
     editorContainers.forEach(container => {
         if (!container.hasAttribute('data-initialized')) {
             new CodeBlockAdmin(container.closest('.modal') || document);
@@ -205,7 +205,7 @@ document.addEventListener('shown.bs.modal', function() {
 });
 
 document.addEventListener('click', function(e) {
-    if (e.target.matches('#save-post-block-settings') || 
+    if (e.target.matches('#save-post-block-settings') ||
         e.target.closest('#save-post-block-settings')) {
         const editorContainers = document.querySelectorAll('#code-editor-container');
         editorContainers.forEach(container => {

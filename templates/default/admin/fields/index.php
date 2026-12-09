@@ -14,7 +14,7 @@
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">
-                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/post" 
+                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/post"
                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                             <span>
                                 <?php echo bloggy_icon('bs', 'file-text', '16', '#000', 'me-2'); ?>
@@ -24,7 +24,7 @@
                                 <?php echo $fieldModel->getCountByEntityType('post'); ?>
                             </span>
                         </a>
-                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/page" 
+                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/page"
                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                             <span>
                                 <?php echo bloggy_icon('bs', 'file-earmark', '16', '#000', 'me-2'); ?>
@@ -34,7 +34,7 @@
                                 <?php echo $fieldModel->getCountByEntityType('page'); ?>
                             </span>
                         </a>
-                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/category" 
+                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/category"
                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                             <span>
                                 <?php echo bloggy_icon('bs', 'folder', '16', '#000', 'me-2'); ?>
@@ -44,7 +44,7 @@
                                 <?php echo $fieldModel->getCountByEntityType('category'); ?>
                             </span>
                         </a>
-                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/user" 
+                        <a href="<?php echo ADMIN_URL; ?>/fields/entity/user"
                            class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
                             <span>
                                 <?php echo bloggy_icon('bs', 'person', '16', '#000', 'me-2'); ?>
@@ -73,7 +73,7 @@
                             <h5 class="text-muted mb-4"><?php echo LANG_TEMPLATE_FIELDS_INDEX_NO_FIELDS_TITLE; ?></h5>
                             <p class="text-muted mb-4"><?php echo LANG_TEMPLATE_FIELDS_INDEX_NO_FIELDS_TEXT; ?></p>
                         </div>
-                        
+
                         <div class="row g-4">
                             <div class="col-md-6 col-lg-3">
                                 <div class="card h-100 border-0 shadow-sm text-center">
@@ -104,7 +104,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-6 col-lg-3">
                                 <div class="card h-100 border-0 shadow-sm text-center">
                                     <div class="card-body">
@@ -119,7 +119,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-6 col-lg-3">
                                 <div class="card h-100 border-0 shadow-sm text-center">
                                     <div class="card-body">

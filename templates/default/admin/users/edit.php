@@ -29,8 +29,8 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                         <?php echo LANG_TEMPLATE_USERS_EDIT_USERNAME_LABEL; ?>
                                         <span class="text-danger">*</span>
                                     </label>
-                                    <input type="text" class="form-control" name="username" 
-                                           value="<?php echo html($user['username'] ?? ''); ?>" 
+                                    <input type="text" class="form-control" name="username"
+                                           value="<?php echo html($user['username'] ?? ''); ?>"
                                            required maxlength="50">
                                 </div>
                             </div>
@@ -40,8 +40,8 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                         <?php echo LANG_TEMPLATE_USERS_EDIT_EMAIL_LABEL; ?>
                                         <span class="text-danger">*</span>
                                     </label>
-                                    <input type="email" class="form-control" name="email" 
-                                           value="<?php echo html($user['email'] ?? ''); ?>" 
+                                    <input type="email" class="form-control" name="email"
+                                           value="<?php echo html($user['email'] ?? ''); ?>"
                                            required maxlength="100">
                                 </div>
                             </div>
@@ -74,22 +74,22 @@ $customFields = $fieldModel->getActiveByEntityType('user');
 
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_USERS_EDIT_DISPLAY_NAME_LABEL; ?></label>
-                            <input type="text" class="form-control" name="display_name" 
-                                   value="<?php echo html($user['display_name'] ?? ''); ?>" 
+                            <input type="text" class="form-control" name="display_name"
+                                   value="<?php echo html($user['display_name'] ?? ''); ?>"
                                    maxlength="100">
                             <div class="form-text"><?php echo LANG_TEMPLATE_USERS_EDIT_DISPLAY_NAME_HINT; ?></div>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_USERS_EDIT_BIO_LABEL; ?></label>
-                            <textarea class="form-control" name="bio" rows="3" 
+                            <textarea class="form-control" name="bio" rows="3"
                                       maxlength="500"><?php echo html($user['bio'] ?? ''); ?></textarea>
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_USERS_EDIT_WEBSITE_LABEL; ?></label>
-                            <input type="url" class="form-control" name="website" 
-                                   value="<?php echo html($user['website'] ?? ''); ?>" 
+                            <input type="url" class="form-control" name="website"
+                                   value="<?php echo html($user['website'] ?? ''); ?>"
                                    maxlength="255">
                         </div>
                     </div>
@@ -107,12 +107,12 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                 <?php echo LANG_TEMPLATE_USERS_EDIT_AVATAR_HINT; ?>
                             </div>
                         </div>
-                        
+
                         <?php if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') { ?>
                         <div class="mt-3" data-image-upload-legacy>
                             <label class="form-label"><?php echo LANG_TEMPLATE_USERS_EDIT_CURRENT_AVATAR_LABEL; ?></label>
                             <div>
-                                <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo $user['avatar']; ?>" 
+                                <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo $user['avatar']; ?>"
                                      class="rounded" style="max-width: 150px; max-height: 150px;">
                                 <div class="mt-2">
                                     <div class="form-check">
@@ -128,7 +128,7 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-lg-4">
                 <?php if (!empty($customFields)) { ?>
                     <div class="card border-0 shadow-sm mb-4">
@@ -144,13 +144,13 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                             <span class="text-danger">*</span>
                                         <?php } ?>
                                     </label>
-                                    
+
                                     <?php 
                                     $currentValue = $fieldModel->getFieldValue('user', $user['id'], $field['system_name']);
                                     ?>
-                                    
+
                                     <?php echo $fieldModel->renderFieldInput($field, $currentValue, 'user', $user['id']); ?>
-                                    
+
                                     <?php if (!empty($field['description'])) { ?>
                                         <div class="form-text small"><?php echo html($field['description']); ?></div>
                                     <?php } ?>
@@ -184,7 +184,7 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                 <div class="border rounded p-3" style="max-height: 200px; overflow-y: auto;">
                                     <?php foreach ($allGroups as $group) { ?>
                                     <div class="form-check mb-2">
-                                        <input class="form-check-input" type="checkbox" 
+                                        <input class="form-check-input" type="checkbox"
                                             name="groups[]" value="<?php echo $group['id']; ?>"
                                             id="group_<?php echo $group['id']; ?>"
                                             <?php echo in_array($group['id'], $userGroups) ? 'checked' : ''; ?>>
@@ -234,45 +234,45 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                 $userAchievements = array_column($userAchievementIds, 'id');
                             }
                         ?>
-                        
+
                         <?php if (!empty($allAchievements)) { ?>
                             <div class="achievements-list">
-                                <?php foreach ($allAchievements as $achievement) { 
+                                <?php foreach ($allAchievements as $achievement) {
                                     $isChecked = in_array($achievement['id'], $userAchievements);
                                     $isManual = $achievement['type'] == 'manual';
                                 ?>
                                     <div class="achievement-item <?php echo $isChecked ? 'checked' : ''; ?>">
-                                        <input class="form-check-input" 
-                                            type="checkbox" 
-                                            name="achievements[]" 
+                                        <input class="form-check-input"
+                                            type="checkbox"
+                                            name="achievements[]"
                                             value="<?php echo $achievement['id']; ?>"
                                             id="achievement_<?php echo $achievement['id']; ?>"
                                             <?php echo $isChecked ? 'checked' : ''; ?>
                                             <?php echo !$isManual ? 'disabled' : ''; ?>>
-                                        
+
                                         <label class="achievement-label" for="achievement_<?php echo $achievement['id']; ?>">
                                             <?php if ($achievement['image']) { ?>
-                                                <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo $achievement['image']; ?>" 
+                                                <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo $achievement['image']; ?>"
                                                     class="achievement-icon"
                                                     alt="<?php echo html($achievement['name']); ?>">
                                             <?php } else { ?>
                                                 <div class="achievement-icon" style="background: <?php echo $achievement['icon_color']; ?>;">
                                                     <?php 
                                                     $iconName = str_replace('bi-', '', $achievement['icon']);
-                                                    echo bloggy_icon('bs', $iconName, '14', '#fff'); 
+                                                    echo bloggy_icon('bs', $iconName, '14', '#fff');
                                                     ?>
                                                 </div>
                                             <?php } ?>
-                                            
+
                                             <span class="achievement-name"><?php echo html($achievement['name']); ?></span>
-                                            
+
                                             <?php if (!$isManual) { ?>
                                                 <span class="badge bg-info"><?php echo LANG_TEMPLATE_USERS_EDIT_ACHIEVEMENTS_AUTO_BADGE; ?></span>
                                             <?php } else { ?>
                                                 <span class="badge bg-warning"><?php echo LANG_TEMPLATE_USERS_EDIT_ACHIEVEMENTS_MANUAL_BADGE; ?></span>
                                             <?php } ?>
                                         </label>
-                                        
+
                                         <?php if ($isManual && $isChecked) { ?>
                                             <?php echo admin_action([
                                                 'type' => 'delete',
@@ -333,7 +333,7 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                                 </div>
                             <?php } ?>
                         </div>
-                        
+
                         <div class="mb-4">
                             <label class="form-label" for="user_status_select"><?php echo LANG_TEMPLATE_USERS_EDIT_STATUS_LABEL; ?></label>
                             <select class="form-select" name="status" id="user_status_select" required <?php echo $isTargetAdmin ? 'disabled' : ''; ?>>
@@ -353,7 +353,7 @@ $customFields = $fieldModel->getActiveByEntityType('user');
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-primary">
                         <?php echo bloggy_icon('bs', 'check-lg', '18', '#fff', 'me-1'); ?> <?php echo LANG_TEMPLATE_USERS_EDIT_SAVE_BTN; ?>

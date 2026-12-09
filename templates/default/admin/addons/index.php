@@ -109,7 +109,7 @@
                         </tbody>
                     </table>
                 </div>
-                
+
                 <div class="mt-3 text-muted small">
                     <div class="d-flex justify-content-between">
                         <span><?php echo sprintf(LANG_TEMPLATE_ADDONS_INDEX_TOTAL_PACKAGES, $addonCount); ?></span>

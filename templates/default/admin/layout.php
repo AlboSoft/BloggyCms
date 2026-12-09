@@ -11,7 +11,7 @@
     <meta name="admin-language" content="<?php echo html(substr((string)SettingsHelper::get('general', 'admin_language', 'ru_RU'), 0, 2)); ?>">
     <meta name="csrf-token" content="<?php echo html(\CsrfToken::getPersistentToken()); ?>">
     <?php echo favicon(); ?>
-    <?php echo base_admin_css(['bootstrap', 'icons', 'main', 'actions', 'notifications']); ?>
+    <?php echo base_admin_css(['bootstrap', 'main', 'actions', 'notifications']); ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>/templates/default/admin/assets/css/controllers/docs.css">
     <?php echo render_admin_css(); ?>
     <?php
@@ -39,6 +39,8 @@
             'sound'        => $nOn('notification_sound', false),
         ];
     ?>
+    <script>window.BASE_URL = '<?php echo BASE_URL ?>';</script>
+    <script src="<?php echo BASE_URL; ?>/templates/default/admin/assets/js/bloggy-icons.js"></script>
     <script>
         window.BASE_URL = '<?php echo BASE_URL ?>';
         window.ADMIN_URL = '<?php echo ADMIN_URL ?>';
@@ -114,7 +116,7 @@
     </script>
 </head>
 <body>
-    <?php if(isset($_SESSION['user_id'])) { 
+    <?php if(isset($_SESSION['user_id'])) {
         $currentUser = $userModel->getById($_SESSION['user_id']);
         $currentUri = $_SERVER['REQUEST_URI'];
         $basePath = parse_url(BASE_URL, PHP_URL_PATH) ?? '';
@@ -139,16 +141,16 @@
                             <a href="<?php echo ADMIN_URL ?>" class="brand-logo">
                                 <?php 
                                 $logoImage = SettingsHelper::get('controller_admin', 'logo_image');
-                                if (!empty($logoImage)) { 
+                                if (!empty($logoImage)) {
                                 ?>
-                                    <img src="<?php echo BASE_URL . '/uploads/settings/admin/' . $logoImage; ?>" 
+                                    <img src="<?php echo BASE_URL . '/uploads/settings/admin/' . $logoImage; ?>"
                                         alt="<?php echo LANG_ADMIN_FAVICON_ALT; ?>"
                                         class="brand-image">
                                 <?php } else { ?>
-                                    <img src="<?php echo BASE_URL; ?>/templates/default/admin/assets/img/logo-outline-light.png" 
+                                    <img src="<?php echo BASE_URL; ?>/templates/default/admin/assets/img/logo-outline-light.png"
                                         alt="<?php echo LANG_ADMIN_FAVICON_ALT; ?>">
                                 <?php } ?>
-                                
+
                                 <?php if (SettingsHelper::get('controller_admin', 'show_site_name_in_logo', true)) {
                                     $customSiteName = trim((string)SettingsHelper::get('controller_admin', 'custom_site_name', ''));
                                     $siteName = !empty($customSiteName) ? $customSiteName : SettingsHelper::get('general', 'site_name', 'BloggyCMS');
@@ -186,15 +188,15 @@
                         ['section' => 'debug', 'url' => ADMIN_URL . '/debug', 'icon' => 'bug', 'title' => LANG_ADMIN_DEBUG, 'priority' => 140],
                         ['section' => 'settings', 'url' => ADMIN_URL . '/settings', 'icon' => 'gear', 'title' => LANG_ADMIN_SETTINGS, 'priority' => 150],
                     ];
-                    
+
                     $menuItems = Event::filter('admin.menu.items', $menuItems);
-                    
+
                     usort($menuItems, function($a, $b) {
                         $priorityA = $a['priority'] ?? 100;
                         $priorityB = $b['priority'] ?? 100;
                         return $priorityA <=> $priorityB;
                     });
-                    
+
                     foreach ($menuItems as $item) {
                         echo admin_menu_item(
                             $item['section'],
@@ -274,7 +276,7 @@
                                aria-label="<?php echo LANG_ADMIN_NOTIFICATIONS; ?>"
                                title="<?php echo LANG_ADMIN_NOTIFICATIONS; ?>">
                                 <div class="btn-icon-wrapper">
-                                    <i class="bi bi-bell bell-icon"></i>
+                                    <?php echo bloggy_icon('bs', 'bell', null, 'currentColor', 'bell-icon'); ?>
                                     <span class="notification-ring-wave" aria-hidden="true"></span>
                                     <span class="notification-badge" style="display: none;"></span>
                                 </div>
@@ -282,11 +284,11 @@
                             <div class="dropdown-menu dropdown-menu-end notifications-dropdown-menu shadow-lg p-0">
                                 <div class="dropdown-header d-flex justify-content-between align-items-center">
                                     <div class="d-flex align-items-center gap-2">
-                                        <i class="bi bi-bell-fill"></i>
+                                        <?php echo bloggy_icon('bs', 'bell-fill', null, 'currentColor'); ?>
                                         <h6 class="mb-0"><?php echo LANG_ADMIN_NOTIFICATIONS; ?></h6>
                                     </div>
                                     <a href="<?php echo ADMIN_URL ?>/notifications" class="notifications-header-link">
-                                        <?php echo LANG_ADMIN_ALL_NOTIFICATIONS; ?> <i class="bi bi-chevron-right"></i>
+                                        <?php echo LANG_ADMIN_ALL_NOTIFICATIONS; ?> <?php echo bloggy_icon('bs', 'chevron-right', null, 'currentColor'); ?>
                                     </a>
                                 </div>
                                 <div class="dropdown-body" style="max-height: 380px; overflow-y: auto;">
@@ -302,10 +304,10 @@
                                 <div class="dropdown-footer p-2 border-top">
                                     <div class="d-flex justify-content-between gap-2">
                                         <a href="#" class="btn btn-sm btn-outline-success flex-fill justify-content-center" id="mark-all-read-dropdown">
-                                            <i class="bi bi-check2-all me-1"></i> <?php echo LANG_ADMIN_MARK_ALL_READ; ?>
+                                            <?php echo bloggy_icon('bs', 'check2-all', null, 'currentColor', 'me-1'); ?> <?php echo LANG_ADMIN_MARK_ALL_READ; ?>
                                         </a>
                                         <a href="<?php echo ADMIN_URL ?>/notifications" class="btn btn-sm btn-outline-primary flex-fill justify-content-center">
-                                            <i class="bi bi-arrow-right me-1"></i> <?php echo LANG_ADMIN_GO_TO_NOTIFICATIONS; ?>
+                                            <?php echo bloggy_icon('bs', 'arrow-right', null, 'currentColor', 'me-1'); ?> <?php echo LANG_ADMIN_GO_TO_NOTIFICATIONS; ?>
                                         </a>
                                     </div>
                                 </div>
@@ -319,12 +321,12 @@
                                aria-expanded="false">
                                 <span class="topbar-avatar-wrap">
                                     <?php if(!empty($currentUser['avatar']) && $currentUser['avatar'] !== 'default.jpg') { ?>
-                                        <img src="<?php echo BASE_URL ?>/uploads/avatars/<?php echo $currentUser['avatar'] ?>" 
+                                        <img src="<?php echo BASE_URL ?>/uploads/avatars/<?php echo $currentUser['avatar'] ?>"
                                              class="topbar-avatar-img"
                                              alt="<?php echo html($currentUser['username']) ?>">
                                     <?php } else { ?>
                                         <span class="topbar-avatar-fallback">
-                                            <i class="bi bi-person"></i>
+                                            <?php echo bloggy_icon('bs', 'person', null, 'currentColor'); ?>
                                         </span>
                                     <?php } ?>
                                     <span class="topbar-avatar-status"></span>
@@ -332,7 +334,7 @@
                                 <span class="topbar-user-info">
                                     <span class="topbar-user-name"><?php echo html($currentUser['display_name'] ?: $currentUser['username']) ?></span>
                                 </span>
-                                <i class="bi bi-chevron-down topbar-profile-caret"></i>
+                                <?php echo bloggy_icon('bs', 'chevron-down', null, 'currentColor', 'topbar-profile-caret'); ?>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end topbar-profile-menu shadow-lg">
                                 <li class="topbar-profile-header">
@@ -342,23 +344,23 @@
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li>
                                     <a class="dropdown-item d-flex align-items-center" href="<?php echo ADMIN_URL ?>/users/edit/<?php echo $currentUser['id'] ?>">
-                                        <i class="bi bi-pencil-square me-2 text-primary"></i> <?php echo LANG_ADMIN_EDIT_PROFILE; ?>
+                                        <?php echo bloggy_icon('bs', 'pencil-square', null, 'currentColor', 'me-2 text-primary'); ?> <?php echo LANG_ADMIN_EDIT_PROFILE; ?>
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item d-flex align-items-center" href="<?php echo BASE_URL ?>/profile/<?php echo html($currentUser['username']) ?>" target="_blank">
-                                        <i class="bi bi-person-circle me-2 text-info"></i> <?php echo LANG_ADMIN_MY_PUBLIC_PROFILE; ?>
+                                        <?php echo bloggy_icon('bs', 'person-circle', null, 'currentColor', 'me-2 text-info'); ?> <?php echo LANG_ADMIN_MY_PUBLIC_PROFILE; ?>
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item d-flex align-items-center" href="<?php echo BASE_URL ?>" target="_blank">
-                                        <i class="bi bi-globe2 me-2 text-success"></i> <?php echo LANG_ADMIN_GO_TO_SITE; ?>
+                                        <?php echo bloggy_icon('bs', 'globe2', null, 'currentColor', 'me-2 text-success'); ?> <?php echo LANG_ADMIN_GO_TO_SITE; ?>
                                     </a>
                                 </li>
                                 <li><hr class="dropdown-divider my-1"></li>
                                 <li>
                                     <a class="dropdown-item d-flex align-items-center text-danger" href="<?php echo ADMIN_URL ?>/logout">
-                                        <i class="bi bi-box-arrow-right me-2"></i> <?php echo LANG_ADMIN_LOGOUT; ?>
+                                        <?php echo bloggy_icon('bs', 'box-arrow-right', null, 'currentColor', 'me-2'); ?> <?php echo LANG_ADMIN_LOGOUT; ?>
                                     </a>
                                 </li>
                             </ul>
@@ -425,7 +427,7 @@
     <script src="<?php echo BASE_URL; ?>/templates/default/admin/assets/js/image-fields.js"></script>
     <?php echo render_admin_js(); ?>
     <?php echo render_admin_bottom_js() ?>
-    
+
     <?php if(isset($_SESSION['toast'])) { ?>
         <div id="notification-data" data-message="<?php echo html($_SESSION['toast']['message']) ?>" data-type="<?php echo html($_SESSION['toast']['type']) ?>" style="display: none;"></div>
         <?php unset($_SESSION['toast']); ?>

@@ -70,13 +70,13 @@ $dbConfig = $_SESSION['db_config'];
             <span class="label"><?php echo $t['url']; ?></span>
             <span class="value">
                 <a href="<?php echo htmlspecialchars($siteConfig['site_url']); ?>" target="_blank">
-                    <?php echo htmlspecialchars($siteConfig['site_url']); ?> 
+                    <?php echo htmlspecialchars($siteConfig['site_url']); ?>
                     <?php echo icon('bs', 'box-arrow-up-right', '12', '', '', 'style="font-size: 0.7em; margin-left: 4px;"'); ?>
                 </a>
             </span>
         </div>
     </div>
-    
+
     <div class="summary-card">
         <h4><?php echo icon('bs', 'person-badge', '16'); ?> <?php echo $t['administrator']; ?></h4>
         <div class="summary-item">

@@ -227,15 +227,15 @@
     .hero-character .row {
         flex-direction: column;
     }
-    
+
     .hero-character .image-col {
         order: -1;
     }
-    
+
     .hero-character .buttons {
         justify-content: center;
     }
-    
+
     .hero-character .description {
         text-align: center;
     }
@@ -245,7 +245,7 @@
     .hero-character .buttons {
         flex-direction: column;
     }
-    
+
     .hero-character .btn {
         width: 100%;
         justify-content: center;

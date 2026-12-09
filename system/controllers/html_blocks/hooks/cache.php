@@ -1,9 +1,5 @@
 <?php
 
-/**
-* Хуки для очистки кеша CSS блоков
-*/
-
 Event::listen('html_block.saved', function() {
     if (function_exists('clear_blocks_assets_cache')) {
         clear_blocks_assets_cache();

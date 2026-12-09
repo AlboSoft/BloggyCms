@@ -1,7 +1,7 @@
 <?php
 
 class CategoriesListBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_CATEGORIESLIST_NAME;
     }
@@ -27,19 +27,19 @@ class CategoriesListBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-folder2-open';
+        return 'folder2-open';
     }
 
     public $categories = [];
 
     public function getSettingsForm($currentSettings = []): string {
-        
+
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets = [];
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_HEADER, [
-            'icon' => 'bi bi-pencil',
+            'icon' => 'pencil',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('badge', [
@@ -69,7 +69,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_DISPLAY, [
-            'icon' => 'bi bi-grid-3x3',
+            'icon' => 'grid-3x3',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('display_style', [
@@ -125,7 +125,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_IMAGES, [
-            'icon' => 'bi bi-image',
+            'icon' => 'image',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('image_style', [
@@ -166,7 +166,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_SORTING, [
-            'icon' => 'bi bi-arrow-up-short',
+            'icon' => 'arrow-up-short',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('order_by', [
@@ -185,7 +185,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_FILTER, [
-            'icon' => 'bi bi-funnel',
+            'icon' => 'funnel',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::checkbox('filter_by_parent', [
@@ -211,7 +211,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_COLORS, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('theme', [
@@ -254,7 +254,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_PADDING, [
-            'icon' => 'bi bi-arrows-expand',
+            'icon' => 'arrows-expand',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::number('padding_top', [
@@ -275,7 +275,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_CATEGORIESLIST_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('custom_css_class', [
@@ -407,7 +407,7 @@ class CategoriesListBlock extends BaseHtmlBlock {
             }
             return '/uploads/images/' . $category['image'];
         }
-        
+
         return '/templates/' . DEFAULT_TEMPLATE . '/front/assets/img/default-category.jpg';
     }
 

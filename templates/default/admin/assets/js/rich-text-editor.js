@@ -10,7 +10,8 @@
 
             this.wrapper = wrapper;
             this.editor = wrapper.querySelector('.rich-text-editor');
-            this.hiddenTextarea = wrapper.querySelector('textarea[name="content[content]"]');
+
+            this.hiddenTextarea = wrapper.querySelector('textarea[name="content[content]"], textarea.rich-text-source');
             this.toolbar = wrapper.querySelector('.rich-text-toolbar');
 
             if (!this.editor) {
@@ -27,11 +28,11 @@
             this.handleToolbarClick = this.handleToolbarClick.bind(this);
             this.syncContent = this.syncContent.bind(this);
             this.updateToolbarState = this.updateToolbarState.bind(this);
-            
+
             if (!this.editor || !this.editor.isContentEditable) {
                 return;
             }
-            
+
             this.editor.addEventListener('input', this.syncContent);
             this.editor.addEventListener('keyup', this.syncContent);
             this.editor.addEventListener('keyup', this.updateToolbarState);
@@ -42,13 +43,13 @@
                 document.execCommand('insertText', false, text);
                 this.syncContent();
             });
-            
+
             if (this.toolbar) {
                 this.toolbar.replaceWith(this.toolbar.cloneNode(true));
                 this.toolbar = this.wrapper.querySelector('.rich-text-toolbar');
                 this.toolbar.addEventListener('click', this.handleToolbarClick);
             }
-            
+
             this.syncContent();
         }
 
@@ -67,7 +68,7 @@
                 if (command === 'createLink') {
                     const selection = window.getSelection();
                     const selectedText = selection.toString();
-                    
+
                     if (selectedText && this.isTextInLink()) {
                         document.execCommand('unlink', false, null);
                     } else if (selectedText) {
@@ -121,10 +122,10 @@
         isTextInCode() {
             const selection = window.getSelection();
             if (!selection.rangeCount) return false;
-            
+
             const range = selection.getRangeAt(0);
             const node = range.commonAncestorContainer;
-            
+
             let current = node.nodeType === 3 ? node.parentNode : node;
             while (current && current !== this.editor) {
                 if (current.tagName === 'CODE') {
@@ -138,10 +139,10 @@
         isTextInLink() {
             const selection = window.getSelection();
             if (!selection.rangeCount) return false;
-            
+
             const range = selection.getRangeAt(0);
             const node = range.commonAncestorContainer;
-            
+
             let current = node.nodeType === 3 ? node.parentNode : node;
             while (current && current !== this.editor) {
                 if (current.tagName === 'A') {
@@ -197,5 +198,5 @@
     }
 
     document.addEventListener('shown.bs.modal', initAllEditors);
-    
+
 })();

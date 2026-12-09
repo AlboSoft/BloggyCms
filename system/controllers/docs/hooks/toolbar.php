@@ -1,8 +1,5 @@
 <?php
 
-/**
-* Хук для внедрения кнопки "Документация" в контроллеры админ-панели
-*/
 \Event::listen('controller.render.content', function($content, $params = []) {
 
     $showButton = \SettingsHelper::get('controller_docs', 'show_button_in_controllers', true);
@@ -14,7 +11,6 @@
     if (strpos($template, 'admin/') !== 0) {
         return $content;
     }
-
 
     if (strpos($template, 'admin/docs/') === 0) {
         return $content;
@@ -29,7 +25,6 @@
     if (isset($pathParts[0]) && $pathParts[0] === 'admin') {
         $section = $pathParts[1] ?? '';
     }
-
 
     if (empty($section) || $section === 'login' || $section === 'logout') {
         return $content;
@@ -51,7 +46,6 @@
         }, $content, 1);
         return $replaced;
     }
-
 
     $patternHeader = '/(<div\s+class="d-flex(?:\s+btn-group)?\s+justify-content-between\s+align-items-center\s+mb-4">[\s\S]*?<h4[\s\S]*?<\/h4>\s*)([\s\S]*?)(<\/div>)/i';
     if (preg_match($patternHeader, $content)) {

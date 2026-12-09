@@ -15,3 +15,4 @@ define('LANG_ACTION_COMMENTS_ADD_ERROR', 'Error adding comment: ');
 define('LANG_ACTION_COMMENTS_ADD_CAPTCHA_FAILED', 'Incorrect CAPTCHA answer');
 define('LANG_ACTION_COMMENTS_ADD_RATE_LIMITED', 'Too many comments submitted recently. Please try again later.');
 define('LANG_ACTION_COMMENTS_ADD_SPAM_DETECTED', 'Submission rejected by spam protection');
+define('LANG_ACTION_COMMENTS_ADD_BANNED', 'Commenting is disabled: your account is banned');

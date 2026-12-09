@@ -24,7 +24,7 @@ if (typeof ImageUploader !== 'undefined') {
 
         init() {
             this.elements = {};
-            
+
             for (const [key, value] of Object.entries(this.options)) {
                 if (key.endsWith('Id') && value) {
                     const elementName = key.replace('Id', '');
@@ -71,16 +71,16 @@ if (typeof ImageUploader !== 'undefined') {
 
         setupEditModeButtons() {
             let buttonsContainer = this.elements.uploadPreview.querySelector('.mt-2:last-child');
-            
+
             if (!buttonsContainer || !buttonsContainer.querySelector('button')) {
                 buttonsContainer = document.createElement('div');
                 buttonsContainer.className = 'mt-2';
                 this.elements.uploadPreview.appendChild(buttonsContainer);
             }
-            
+
             buttonsContainer.innerHTML = `
                 <button type="button" class="btn btn-outline-primary btn-sm replace-image-btn" onclick="imageUploader.handleReplaceImage()">
-                    <i class="bi bi-arrow-repeat me-1"></i>${lang === 'ru' ? 'Заменить изображение' : 'Replace image'}
+                    ${bloggyIcon('arrow-repeat', '1em', 'currentColor', 'me-1')}${lang === 'ru' ? 'Заменить изображение' : 'Replace image'}
                 </button>
             `;
         }
@@ -91,7 +91,7 @@ if (typeof ImageUploader !== 'undefined') {
                     this.elements.uploadArea.style.transform = 'translateY(-2px)';
                     this.elements.uploadArea.style.boxShadow = '0 4px 12px rgba(0,0,0,0.1)';
                 });
-                
+
                 this.elements.uploadArea.addEventListener('mouseleave', () => {
                     this.elements.uploadArea.style.transform = 'translateY(0)';
                     this.elements.uploadArea.style.boxShadow = 'none';
@@ -149,7 +149,7 @@ if (typeof ImageUploader !== 'undefined') {
         handleFiles(files) {
             if (files.length > 0) {
                 const file = files[0];
-                
+
                 if (!file.type.match('image.*')) {
                     this.showError(lang === 'ru' ? 'Пожалуйста, выберите изображение' : 'Please select an image');
                     return;
@@ -159,14 +159,14 @@ if (typeof ImageUploader !== 'undefined') {
                     this.showError(lang === 'ru' ? 'Файл слишком большой. Максимальный размер: 5MB' : 'File is too large. Maximum size: 5MB');
                     return;
                 }
-                
+
                 if (this.elements.keepImageCheckbox) {
                     this.elements.keepImageCheckbox.checked = false;
                 }
                 if (this.elements.removeImageField) {
                     this.elements.removeImageField.value = '0';
                 }
-                
+
                 this.showUploadProgress();
                 this.processFile(file);
             }
@@ -184,15 +184,15 @@ if (typeof ImageUploader !== 'undefined') {
                 if (this.elements.fileName) {
                     this.elements.fileName.textContent = file.name;
                 }
-                
+
                 this.showPreview();
                 this.hideProgress();
                 this.uploadToServer(file, version);
-                
+
                 const dataTransfer = new DataTransfer();
                 dataTransfer.items.add(file);
                 this.elements.fileInput.files = dataTransfer.files;
-                
+
                 this.setupEditModeButtons();
             };
             reader.readAsDataURL(file);
@@ -201,30 +201,31 @@ if (typeof ImageUploader !== 'undefined') {
         async uploadToServer(file, version) {
             const formData = new FormData();
             formData.append('featured_image', file);
-            
+
             try {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 30000);
-                
-                const response = await fetch('/admin/posts/upload-featured-image', {
+
+                const uploadUrl = window.POST_IMAGE_UPLOAD_URL || '/admin/posts/upload-featured-image';
+                const response = await fetch(uploadUrl, {
                     method: 'POST',
                     body: formData,
                     signal: controller.signal
                 });
-                
+
                 clearTimeout(timeoutId);
-                
+
                 const result = await response.json();
                 if (version !== this.uploadVersion) return;
-                
+
                 if (result.success) {
                     if (this.elements.imagePreview && document.body.contains(this.elements.imagePreview)) {
                         this.elements.imagePreview.src = result.url;
                     }
-                    
+
                     this.createHiddenInput('uploaded_image_path', result.path);
                     this.createHiddenInput('uploaded_image_url', result.url);
-                    
+
                 } else {
                     this.showError(result.message || (lang === 'ru' ? 'Ошибка загрузки изображения' : 'Image upload error'));
                     this.showUploadForm();
@@ -244,7 +245,7 @@ if (typeof ImageUploader !== 'undefined') {
             if (existingInput) {
                 existingInput.remove();
             }
-            
+
             const input = document.createElement('input');
             input.type = 'hidden';
             input.name = name;
@@ -261,7 +262,7 @@ if (typeof ImageUploader !== 'undefined') {
                 const interval = setInterval(() => {
                     progress += 10;
                     this.elements.progressBar.style.width = progress + '%';
-                    
+
                     if (progress >= 100) {
                         clearInterval(interval);
                         this.elements.progressText.textContent = lang === 'ru' ? 'Загрузка завершена!' : 'Upload complete!';
@@ -325,11 +326,11 @@ if (typeof ImageUploader !== 'undefined') {
 
     document.addEventListener('DOMContentLoaded', function() {
         const uploadAreas = document.querySelectorAll('#imageUploadArea');
-        
+
         uploadAreas.forEach((area, index) => {
             const areaId = area.id || `imageUploadArea-${index}`;
             area.id = areaId;
-            
+
             const fileInput = area.querySelector('input[type="file"]') || document.getElementById('featured-image-input');
             const imagePreview = area.querySelector('img') || document.getElementById('imagePreview');
             const uploadDefault = area.querySelector('.upload-default') || document.getElementById('uploadDefault');
@@ -340,7 +341,7 @@ if (typeof ImageUploader !== 'undefined') {
             const progressText = area.querySelector('#progressText') || document.getElementById('progressText');
             const removeImageField = document.getElementById('removeFeaturedImage');
             const keepImageCheckbox = document.getElementById('keep_current_image');
-            
+
             window.imageUploader = new ImageUploader({
                 uploadAreaId: areaId,
                 fileInputId: fileInput?.id,

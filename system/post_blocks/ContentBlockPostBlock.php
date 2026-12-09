@@ -1,6 +1,6 @@
 <?php
 class ContentBlockPostBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_CONTENTBLOCK_NAME;
     }
@@ -14,7 +14,7 @@ class ContentBlockPostBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-grid-3x3-gap';
+        return 'grid-3x3-gap';
     }
 
     public function getCategory(): string {
@@ -27,12 +27,12 @@ class ContentBlockPostBlock extends BasePostBlock {
 
     public function getContentForm($currentContent = []): string {
         $currentContent = $this->validateAndNormalizeContent($currentContent);
-        
+
         $selectedBlockId = $currentContent['content_block_id'] ?? '';
         $selectedBlockName = $currentContent['content_block_name'] ?? '';
-        
+
         $contentBlocks = $this->getAvailableContentBlocks();
-        
+
         ob_start();
         ?>
         <div class="mb-4">
@@ -40,7 +40,7 @@ class ContentBlockPostBlock extends BasePostBlock {
             
             <?php if (empty($contentBlocks)) { ?>
                 <div class="alert alert-warning">
-                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor', 'me-2'); ?>
                     <?php echo LANG_POSTBLOCK_CONTENTBLOCK_NO_BLOCKS; ?>
                     <a href="<?= ADMIN_URL ?>/html-blocks" target="_blank" class="alert-link">
                         <?php echo LANG_POSTBLOCK_CONTENTBLOCK_CREATE_BLOCK_LINK; ?>
@@ -120,25 +120,25 @@ class ContentBlockPostBlock extends BasePostBlock {
     public function getSettingsForm($currentSettings = []): string {
         return '
         <div class="alert alert-info">
-            <i class="bi bi-info-circle me-2"></i>
+            ' . bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-2') . '
             ' . LANG_POSTBLOCK_CONTENTBLOCK_SETTINGS_INFO . '
         </div>';
     }
 
     public function getEditorHtml($settings = [], $content = []): string {
         $content = $this->validateAndNormalizeContent($content);
-        
+
         $blockId = $content['content_block_id'] ?? '';
         $blockName = $content['content_block_name'] ?? '';
-        
+
         if (empty($blockId)) {
             return '<div class="alert alert-warning p-2 m-0">[' . LANG_POSTBLOCK_CONTENTBLOCK_EDITOR_NOT_SELECTED . ']</div>';
         }
-        
+
         return '
         <div class="content-block-postblock-preview border rounded p-3 bg-light">
             <div class="d-flex align-items-center mb-2">
-                <i class="bi bi-grid-3x3-gap text-primary me-2"></i>
+                ' . bloggy_icon('bs', 'grid-3x3-gap', null, 'currentColor', 'text-primary me-2') . '
                 <strong>' . LANG_POSTBLOCK_CONTENTBLOCK_EDITOR_LABEL . ':</strong>
                 <span class="badge bg-primary ms-2">' . html($blockName) . '</span>
             </div>
@@ -173,7 +173,7 @@ class ContentBlockPostBlock extends BasePostBlock {
         try {
 
             $blocks = API::model('html_blocks')->getAll();
-            
+
             $result = [];
             foreach ($blocks as $block) {
                 $result[] = [
@@ -183,13 +183,13 @@ class ContentBlockPostBlock extends BasePostBlock {
                     'block_type' => $block['block_type'] ?? $block['type_name'] ?? 'DefaultBlock'
                 ];
             }
-            
+
             usort($result, function($a, $b) {
                 return strcmp($a['name'], $b['name']);
             });
-            
+
             return $result;
-            
+
         } catch (Exception $e) {
             return [];
         }
@@ -199,11 +199,11 @@ class ContentBlockPostBlock extends BasePostBlock {
         try {
 
             $htmlBlock = API::model('html_blocks')->getById($blockId);
-            
+
             if (!$htmlBlock) {
                 return '<!-- ' . LANG_POSTBLOCK_CONTENTBLOCK_BLOCK_NOT_FOUND . ' -->';
             }
-            
+
             $blockType = $htmlBlock['block_type'] ?? $htmlBlock['type_name'] ?? 'DefaultBlock';
             $template = $htmlBlock['template'] ?? 'default';
             $settings = [];
@@ -218,22 +218,22 @@ class ContentBlockPostBlock extends BasePostBlock {
                     $settings = $htmlBlock['settings'];
                 }
             }
-            
+
             $settings['block_id'] = $htmlBlock['id'];
             $settings['block_name'] = $htmlBlock['name'];
             $settings['block_slug'] = $htmlBlock['slug'];
-            
+
             $db = Database::getInstance();
             $blockTypeManager = new HtmlBlockTypeManager($db);
-            
+
             if (!$blockTypeManager->isBlockTypeActive($blockType)) {
                 return '<!-- ' . sprintf(LANG_POSTBLOCK_CONTENTBLOCK_TYPE_DISABLED, $blockType) . ' -->';
             }
-            
+
             $processedContent = $blockTypeManager->processBlockContent($blockType, $settings, $template);
-            
+
             return $processedContent ?: '<!-- ' . LANG_POSTBLOCK_CONTENTBLOCK_EMPTY . ' -->';
-            
+
         } catch (Exception $e) {
 
             return '<!-- ' . sprintf(LANG_POSTBLOCK_CONTENTBLOCK_ERROR, $e->getMessage()) . ' -->';
@@ -250,15 +250,15 @@ class ContentBlockPostBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['content_block_id' => '', 'content_block_name' => '', 'content_block_type' => ''];
         }
-        
+
         if (!is_array($content)) {
             return ['content_block_id' => '', 'content_block_name' => '', 'content_block_type' => ''];
         }
-        
+
         $content['content_block_id'] = $content['content_block_id'] ?? '';
         $content['content_block_name'] = $content['content_block_name'] ?? '';
         $content['content_block_type'] = $content['content_block_type'] ?? '';
-        
+
         return $content;
     }
 
@@ -270,7 +270,7 @@ class ContentBlockPostBlock extends BasePostBlock {
                 $content[$field] = trim($content[$field]);
             }
         }
-        
+
         return $content;
     }
 
@@ -285,18 +285,18 @@ class ContentBlockPostBlock extends BasePostBlock {
     public function canExtractFromHtml(): bool {
         return false;
     }
-    
+
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $blockId = $content['content_block_id'] ?? '';
         $blockName = $content['content_block_name'] ?? '';
         $blockType = $content['content_block_type'] ?? '';
         $presetId = $settings['preset_id'] ?? null;
         $presetName = $settings['preset_name'] ?? '';
         $blockHtml = $this->getContentBlockHtml($blockId);
-        
+
         if (empty($blockHtml)) {
             $blockHtml = '<!-- ' . LANG_POSTBLOCK_CONTENTBLOCK_NOT_FOUND_OR_EMPTY . ' -->';
         }
@@ -311,21 +311,21 @@ class ContentBlockPostBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $placeholder => $value) {
             $result = str_replace($placeholder, $value, $result);
         }
-        
+
         return $result;
     }
 
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
-        
+
         $blockId = $content['content_block_id'] ?? '';
         $blockName = $content['content_block_name'] ?? '';
         $blockType = $content['content_block_type'] ?? '';
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-ContentBlockPostBlock full-content-preview">
@@ -333,7 +333,7 @@ class ContentBlockPostBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-grid-3x3-gap"></i>
+                            <?php echo bloggy_icon('bs', 'grid-3x3-gap', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -358,7 +358,7 @@ class ContentBlockPostBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -368,7 +368,7 @@ class ContentBlockPostBlock extends BasePostBlock {
                         <div class="content-block-preview-container">
                             <div class="content-block-info p-3 border rounded bg-light">
                                 <div class="d-flex align-items-center mb-2">
-                                    <i class="bi bi-card-heading text-primary me-2"></i>
+                                    <?php echo bloggy_icon('bs', 'card-heading', null, 'currentColor', 'text-primary me-2'); ?>
                                     <div class="flex-grow-1">
                                         <strong><?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_SELECTED_BLOCK; ?></strong>
                                     </div>
@@ -390,14 +390,14 @@ class ContentBlockPostBlock extends BasePostBlock {
                                 <?php } ?>
                                 
                                 <div class="alert alert-info mt-2 p-2 small mb-0">
-                                    <i class="bi bi-info-circle me-1"></i>
+                                    <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-1'); ?>
                                     <?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_INFO; ?>
                                 </div>
                             </div>
                             
                             <div class="content-block-mockup mt-3 p-3 border rounded" style="background: linear-gradient(45deg, #f8f9fa 25%, #e9ecef 25%, #e9ecef 50%, #f8f9fa 50%, #f8f9fa 75%, #e9ecef 75%, #e9ecef 100%); background-size: 20px 20px;">
                                 <div class="text-center text-muted">
-                                    <i class="bi bi-grid-3x3 display-4 d-block mb-2 opacity-50"></i>
+                                    <?php echo bloggy_icon('bs', 'grid-3x3', null, 'currentColor', 'display-4 d-block mb-2 opacity-50'); ?>
                                     <div class="fw-semibold"><?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_MOCKUP_TITLE; ?></div>
                                     <small><?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_MOCKUP_HINT; ?></small>
                                 </div>
@@ -405,14 +405,14 @@ class ContentBlockPostBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-grid-3x3-gap"></i>
+                            <?php echo bloggy_icon('bs', 'grid-3x3-gap', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_EMPTY_TITLE; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_SELECT_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_SELECT_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_CONTENTBLOCK_PREVIEW_EMPTY_HINT; ?>
                             </div>
                         </div>

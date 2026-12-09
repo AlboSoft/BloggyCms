@@ -247,21 +247,21 @@
         padding: 8px 12px;
         gap: 10px;
     }
-    
+
     .play-pause-btn {
         width: 28px;
         height: 28px;
     }
-    
+
     .play-pause-btn svg {
         width: 18px;
         height: 18px;
     }
-    
+
     .volume-slider-container {
         width: 60px;
     }
-    
+
     .audio-time {
         font-size: 11px;
     }
@@ -272,17 +272,17 @@
         flex-wrap: wrap;
         padding: 10px 12px;
     }
-    
+
     .play-pause-btn {
         order: 1;
     }
-    
+
     .audio-info {
         order: 3;
         width: 100%;
         margin-top: 6px;
     }
-    
+
     .audio-volume-container {
         order: 2;
         margin-left: auto;
@@ -294,79 +294,79 @@
         background: #2a2a2a;
         border-color: #404040;
     }
-    
+
     .custom-audio-player.playing .audio-player-container {
         border-color: #606060;
     }
-    
+
     .play-pause-btn {
         color: #b0b0b0;
     }
-    
+
     .play-pause-btn:hover {
         color: #ffffff;
     }
-    
+
     .audio-progress-container {
         background: #404040;
     }
-    
+
     .audio-progress {
         background: #b0b0b0;
     }
-    
+
     .audio-progress-buffered {
         background: #606060;
     }
-    
+
     .audio-progress-slider::-webkit-slider-thumb {
         background: #b0b0b0;
     }
-    
+
     .audio-progress-slider::-webkit-slider-thumb:hover {
         background: #ffffff;
     }
-    
+
     .audio-time {
         color: #909090;
     }
-    
+
     .current-time {
         color: #b0b0b0;
     }
-    
+
     .duration {
         color: #909090;
     }
-    
+
     .separator {
         color: #606060;
     }
-    
+
     .volume-btn {
         color: #909090;
     }
-    
+
     .volume-btn:hover {
         color: #b0b0b0;
     }
-    
+
     .volume-slider {
         background: #404040;
     }
-    
+
     .volume-slider::-webkit-slider-thumb {
         background: #909090;
     }
-    
+
     .volume-slider::-webkit-slider-thumb:hover {
         background: #b0b0b0;
     }
-    
+
     .post-block-audio .audio-caption {
         color: #909090;
     }
-    
+
     .post-block-audio .audio-caption i {
         color: #707070;
     }
@@ -388,7 +388,7 @@
         color: #b0b0b0;
         border-bottom-color: #606060;
     }
-    
+
     .post-block-audio .audio-caption a:hover {
         border-bottom-color: #b0b0b0;
     }

@@ -176,7 +176,7 @@
     .gallery-item .row {
         flex-direction: column;
     }
-    
+
     .gallery-item .col-1,
     .gallery-item .col-8,
     .gallery-item .col-2 {
@@ -184,17 +184,17 @@
         max-width: 100%;
         flex: 0 0 100%;
     }
-    
+
     .gallery-item .col-1 {
         text-align: center;
         margin-bottom: 0.75rem;
     }
-    
+
     .gallery-item .col-2 {
         text-align: center;
         margin-top: 0.75rem;
     }
-    
+
     .gallery-item-handle {
         display: inline-block;
     }

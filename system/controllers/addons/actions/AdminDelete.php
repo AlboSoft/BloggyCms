@@ -2,11 +2,13 @@
 
 namespace addons\actions;
 
-/**
-* Действие полного удаления установленного пакета (uninstall.php + файлы + запись в БД)
-* @package addons\actions
-*/
 class AdminDelete extends AddonAction {
+
+    private const PROTECTED_SYSTEM_NAMES = [
+        'bloggycms',
+        'bloggycms-manager',
+        'core',
+    ];
 
     private const PROTECTED_CORE_CONTROLLERS = [
         'addons', 'admin', 'archive', 'auth', 'categories', 'comments', 'controllers',
@@ -38,6 +40,10 @@ class AdminDelete extends AddonAction {
             }
 
             $sysName = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($addon['system_name'] ?? ''));
+
+            if (in_array($sysName, self::PROTECTED_SYSTEM_NAMES, true)) {
+                throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_DELETE_PROTECTED_PACKAGE);
+            }
 
             $this->runUninstallScript($sysName, $addon);
 

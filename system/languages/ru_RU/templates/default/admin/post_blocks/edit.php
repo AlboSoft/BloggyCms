@@ -29,3 +29,7 @@ define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_TEMPLATE_HINT', 'Используй
 define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_MODAL_CANCEL', 'Отмена');
 define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_DELETE_BTN', 'Удалить');
 define('LANG_TEMPLATE_POSTBLOCKS_EDIT_PRESET_SAVE_BTN', 'Сохранить');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_ALLOW_FRONTEND', 'Разрешить использование постблока при создании поста на сайте');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_ALLOW_FRONTEND_HINT', 'Если выключено, блок будет доступен только в административной панели.');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_FRONTEND_GROUPS', 'Разрешить при создании поста на сайте только группам');
+define('LANG_TEMPLATE_POSTBLOCKS_EDIT_FRONTEND_GROUPS_HINT', 'Если ни одна группа не выбрана, блок доступен всем пользователям с правом создания постов.');

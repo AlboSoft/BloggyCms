@@ -2,20 +2,12 @@
 
 namespace categories\actions;
 
-/**
-* Действие отображения категории на фронтенде
-* @package categories\actions
-*/
 class Show extends CategoryAction {
-    
-    /**
-    * Метод выполнения отображения категории
-    * @return void
-    */
+
     public function execute() {
 
         $slug = $this->params['slug'] ?? null;
-        
+
         if (!$slug) {
             \Notification::error(LANG_ACTION_CATEGORIES_SHOW_SLUG_NOT_SPECIFIED);
             $this->redirect(BASE_URL);
@@ -30,35 +22,35 @@ class Show extends CategoryAction {
                 $this->redirect(BASE_URL);
                 return;
             }
-            
+
             $this->addBreadcrumb(LANG_ACTION_CATEGORIES_SHOW_BREADCRUMB_HOME, BASE_URL);
-            
+
             if (!empty($category['parent_id'])) {
                 $this->addParentCategoryBreadcrumbs($category['parent_id']);
             }
-            
+
             $this->addBreadcrumb(LANG_ACTION_CATEGORIES_SHOW_BREADCRUMB_CATEGORIES, BASE_URL . '/categories');
             $this->addBreadcrumb($category['name']);
             $this->setPageTitle($category['name']);
-            
+
             $hasAccess = true;
             if (isset($category['password_protected']) && $category['password_protected']) {
-                $hasAccess = isset($_SESSION['category_access']) 
+                $hasAccess = isset($_SESSION['category_access'])
                     && isset($_SESSION['category_access'][$category['id']]);
             }
-            
+
             $page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
             $page = max(1, $page);
-            
-            $result = $hasAccess 
-                ? $this->categoryModel->getPostsPaginated($category['id'], $page) 
+
+            $result = $hasAccess
+                ? $this->categoryModel->getPostsPaginated($category['id'], $page)
                 : [
                     'posts' => [],
                     'total' => 0,
                     'pages' => 0,
                     'current_page' => 1
                 ];
-        
+
             $postIds = array_column($result['posts'], 'id');
             $commentsCount = !empty($postIds) ? $this->postModel->getCommentsCountForPosts($postIds) : [];
 
@@ -77,14 +69,11 @@ class Show extends CategoryAction {
             unset($post);
 
             $categories = $this->categoryModel->getAll();
-            
+
             if (!$hasAccess) {
                 \Notification::warning(LANG_ACTION_CATEGORIES_SHOW_PASSWORD_PROTECTED);
             }
-            
-            /**
-            * Рендеринг шаблона страницы категории
-            */
+
             $this->render('front/category/category', [
                 'category' => $category,
                 'posts' => $result['posts'],
@@ -94,26 +83,21 @@ class Show extends CategoryAction {
                 'categories' => $categories,
                 'hasAccess' => $hasAccess
             ]);
-            
+
         } catch (\Exception $e) {
             \Notification::error(LANG_ACTION_CATEGORIES_SHOW_LOAD_ERROR);
             $this->redirect(BASE_URL);
         }
     }
-    
-    /**
-    * Рекурсивно добавляет хлебные крошки для родительских категорий
-    * @param int $parentId ID родительской категории
-    * @return void
-    */
+
     private function addParentCategoryBreadcrumbs($parentId) {
         $parentCategory = $this->categoryModel->getById($parentId);
-        
+
         if ($parentCategory) {
             if (!empty($parentCategory['parent_id'])) {
                 $this->addParentCategoryBreadcrumbs($parentCategory['parent_id']);
             }
-            
+
             $this->addBreadcrumb(
                 $parentCategory['name'],
                 BASE_URL . '/category/' . $parentCategory['slug']

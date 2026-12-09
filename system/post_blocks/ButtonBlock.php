@@ -1,6 +1,6 @@
 <?php
 class ButtonBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_BUTTON_NAME;
     }
@@ -14,7 +14,7 @@ class ButtonBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-link-45deg';
+        return 'link-45deg';
     }
 
     public function getCategory(): string {
@@ -30,7 +30,7 @@ class ButtonBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['text'] ?? LANG_POSTBLOCK_BUTTON_DEFAULT_TEXT;
         $url = $content['url'] ?? '#';
         $target = $content['target'] ?? '_self';
@@ -44,14 +44,14 @@ class ButtonBlock extends BasePostBlock {
         $textColor = $settings['text_color'] ?? '';
         $borderColor = $settings['border_color'] ?? '';
         $iconColor = $settings['icon_color'] ?? '';
-        
+
         $sizeClass = $this->getSizeClass($size);
         $alignmentClass = $this->getAlignmentClass($alignment);
         $fullWidthClass = $fullWidth ? 'btn-block w-100' : '';
-        
+
         $iconBeforeName = $this->cleanIconName($iconBefore);
         $iconAfterName = $this->cleanIconName($iconAfter);
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-ButtonBlock full-content-preview">
@@ -461,7 +461,7 @@ class ButtonBlock extends BasePostBlock {
     public function getEditorHtml($settings = [], $content = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['text'] ?? LANG_POSTBLOCK_BUTTON_DEFAULT_TEXT;
         $url = $content['url'] ?? '#';
         $size = $settings['size'] ?? 'medium';
@@ -487,7 +487,7 @@ class ButtonBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['text'] ?? LANG_POSTBLOCK_BUTTON_DEFAULT_TEXT;
         $url = $content['url'] ?? '#';
         $target = $content['target'] ?? '_self';
@@ -520,22 +520,22 @@ class ButtonBlock extends BasePostBlock {
 
         $iconBeforeHtml = '';
         $iconAfterHtml = '';
-        
+
         if ($iconBefore) {
             $iconBeforeHtml = $this->renderIcon($iconBefore, $iconColor, 'me-1');
         }
-        
+
         if ($iconAfter) {
             $iconAfterHtml = $this->renderIcon($iconAfter, $iconColor, 'ms-1');
         }
 
         $relAttribute = !empty($rel) ? 'rel="' . html($rel) . '"' : '';
         $downloadAttribute = $download ? 'download' : '';
-        
+
         $sizeClass = $this->getSizeClass($size);
         $alignmentClass = $this->getAlignmentClass($alignment);
         $fullWidthClass = $fullWidth ? 'btn-block w-100' : '';
-        
+
         $customStyles = '';
         if ($bgColor || $textColor || $borderColor) {
             $styles = [];
@@ -546,7 +546,7 @@ class ButtonBlock extends BasePostBlock {
         }
 
         $result = $template;
-        
+
         $replacements = [
             '{text}' => html($text),
             '{url}' => html($url),
@@ -567,7 +567,7 @@ class ButtonBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $shortcode => $replacement) {
             $result = str_replace($shortcode, $replacement, $result);
         }
@@ -618,9 +618,9 @@ class ButtonBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         $currentSettings = $this->getBlockSettings();
-        
+
         if (isset($_POST['settings']['full_width']) && ($_POST['settings']['full_width'] == '1' || $_POST['settings']['full_width'] == 'on')) {
             $settings['full_width'] = true;
         } elseif (!isset($_POST['settings']['full_width'])) {
@@ -628,7 +628,7 @@ class ButtonBlock extends BasePostBlock {
         } else {
             $settings['full_width'] = $settings['full_width'] ?? ($currentSettings['full_width'] ?? false);
         }
-        
+
         if (isset($_POST['settings']['download']) && ($_POST['settings']['download'] == '1' || $_POST['settings']['download'] == 'on')) {
             $settings['download'] = true;
         } elseif (!isset($_POST['settings']['download'])) {
@@ -636,43 +636,43 @@ class ButtonBlock extends BasePostBlock {
         } else {
             $settings['download'] = $settings['download'] ?? ($currentSettings['download'] ?? false);
         }
-        
+
         if (isset($_POST['settings']['size'])) {
             $settings['size'] = trim($_POST['settings']['size']);
         }
-        
+
         if (isset($_POST['settings']['alignment'])) {
             $settings['alignment'] = trim($_POST['settings']['alignment']);
         }
-        
+
         if (isset($_POST['settings']['bg_color'])) {
             $settings['bg_color'] = trim($_POST['settings']['bg_color']);
         }
-        
+
         if (isset($_POST['settings']['text_color'])) {
             $settings['text_color'] = trim($_POST['settings']['text_color']);
         }
-        
+
         if (isset($_POST['settings']['border_color'])) {
             $settings['border_color'] = trim($_POST['settings']['border_color']);
         }
-        
+
         if (isset($_POST['settings']['icon_before'])) {
             $settings['icon_before'] = trim($_POST['settings']['icon_before']);
         }
-        
+
         if (isset($_POST['settings']['icon_after'])) {
             $settings['icon_after'] = trim($_POST['settings']['icon_after']);
         }
-        
+
         if (isset($_POST['settings']['icon_color'])) {
             $settings['icon_color'] = trim($_POST['settings']['icon_color']);
         }
-        
+
         if (isset($_POST['settings']['custom_class'])) {
             $settings['custom_class'] = trim($_POST['settings']['custom_class']);
         }
-        
+
         if (isset($_POST['settings']['rel'])) {
             $settings['rel'] = trim($_POST['settings']['rel']);
         }
@@ -684,7 +684,7 @@ class ButtonBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['text'])) {
                 $content['text'] = trim($_POST['content']['text']);
@@ -696,7 +696,7 @@ class ButtonBlock extends BasePostBlock {
                 $content['target'] = trim($_POST['content']['target']);
             }
         }
-        
+
         if (!isset($content['text'])) {
             $content['text'] = LANG_POSTBLOCK_BUTTON_DEFAULT_TEXT;
         }
@@ -728,16 +728,14 @@ class ButtonBlock extends BasePostBlock {
 
     private function cleanIconName($icon): string {
         if (empty($icon)) return '';
-        if (strpos($icon, 'bi bi-') === 0) {
-            return substr($icon, 6);
-        }
-        return $icon;
+        $icon = preg_replace('/^bi\s+/', '', (string)$icon);
+        return preg_replace('/^bi-/', '', $icon);
     }
 
     private function renderIcon($iconName, $iconColor = '', $class = ''): string {
         $iconName = $this->cleanIconName($iconName);
         if (empty($iconName)) return '';
-        
+
         return bloggy_icon('bs', $iconName, '16 16', $iconColor, $class);
     }
 
@@ -745,13 +743,13 @@ class ButtonBlock extends BasePostBlock {
         if (preg_match('/<a[^>]+href="([^"]*)"[^>]*>(.*?)<\/a>/is', $html, $matches)) {
             $url = $matches[1];
             $text = trim(strip_tags($matches[2]));
-            
+
             if (!empty($text)) {
                 $target = '_self';
                 if (preg_match('/target="([^"]*)"/i', $html, $targetMatch)) {
                     $target = $targetMatch[1];
                 }
-                
+
                 return [
                     'text' => $text,
                     'url' => $url,
@@ -759,7 +757,7 @@ class ButtonBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         return null;
     }
 
@@ -768,11 +766,11 @@ class ButtonBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['text' => $content, 'url' => '#', 'target' => '_self'];
         }
-        
+
         if (!is_array($content)) {
             return ['text' => LANG_POSTBLOCK_BUTTON_DEFAULT_TEXT, 'url' => '#', 'target' => '_self'];
         }
-        
+
         if (!isset($content['text'])) {
             $content['text'] = LANG_POSTBLOCK_BUTTON_DEFAULT_TEXT;
         }
@@ -782,7 +780,7 @@ class ButtonBlock extends BasePostBlock {
         if (!isset($content['target'])) {
             $content['target'] = '_self';
         }
-        
+
         return $content;
     }
 
@@ -791,11 +789,11 @@ class ButtonBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 }

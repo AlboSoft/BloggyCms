@@ -2,16 +2,8 @@
 
 namespace profile\actions;
 
-/**
-* Действие отображения профиля текущего авторизованного пользователя
-* @package profile\actions
-*/
 class Index extends ProfileAction {
 
-    /**
-    * Метод выполнения отображения личного профиля
-    * @return void
-    */
     public function execute() {
         $this->checkAuthentication();
 

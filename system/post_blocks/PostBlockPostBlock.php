@@ -1,6 +1,6 @@
 <?php
 class PostBlockPostBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_POSTBLOCK_NAME;
     }
@@ -14,7 +14,7 @@ class PostBlockPostBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-file-post';
+        return 'file-post';
     }
 
     public function getCategory(): string {
@@ -40,9 +40,9 @@ class PostBlockPostBlock extends BasePostBlock {
                         </h5>
                         <div class="card-text mb-2">
                             <small class="text-muted">
-                                <i class="bi bi-person me-1"></i>{author_name} | 
-                                <i class="bi bi-calendar me-1"></i>{post_date} | 
-                                <i class="bi bi-eye me-1"></i>{views_count}
+                                ' . bloggy_icon('bs', 'person', null, 'currentColor', 'me-1') . '{author_name} | 
+                                ' . bloggy_icon('bs', 'calendar', null, 'currentColor', 'me-1') . '{post_date} | 
+                                ' . bloggy_icon('bs', 'eye', null, 'currentColor', 'me-1') . '{views_count}
                             </small>
                         </div>
                         <div class="card-text">
@@ -56,11 +56,11 @@ class PostBlockPostBlock extends BasePostBlock {
 
     public function getContentForm($currentContent = []): string {
         $currentContent = $this->validateAndNormalizeContent($currentContent);
-        
+
         $selectedPostId = $currentContent['post_id'] ?? '';
         $selectedPostTitle = $currentContent['post_title'] ?? '';
         $posts = $this->getAvailablePosts();
-        
+
         ob_start();
         ?>
         <div class="mb-4">
@@ -68,7 +68,7 @@ class PostBlockPostBlock extends BasePostBlock {
             
             <?php if (empty($posts)) { ?>
                 <div class="alert alert-warning">
-                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor', 'me-2'); ?>
                     <?php echo LANG_POSTBLOCK_POSTBLOCK_NO_POSTS_TEXT; ?>
                     <a href="<?= ADMIN_URL ?>/posts/create" target="_blank" class="alert-link">
                         <?php echo LANG_POSTBLOCK_POSTBLOCK_NO_POSTS_LINK; ?>
@@ -110,7 +110,7 @@ class PostBlockPostBlock extends BasePostBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $currentSettings = $this->validateAndNormalizeSettings($currentSettings);
-        
+
         $customClass = $currentSettings['custom_class'] ?? '';
 
         ob_start();
@@ -138,15 +138,15 @@ class PostBlockPostBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $postId = $content['post_id'] ?? '';
-        
+
         if (empty($postId)) {
             return '<!-- ' . LANG_POSTBLOCK_POSTBLOCK_NO_POST_SELECTED . ' -->';
         }
-        
+
         $postData = $this->getPostData($postId);
-        
+
         if (empty($postData)) {
             return '<!-- ' . LANG_POSTBLOCK_POSTBLOCK_POST_NOT_FOUND . ' -->';
         }
@@ -185,13 +185,13 @@ class PostBlockPostBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         $output = $template;
         $output = $this->processConditionalBlocks($output, $hasImage);
         foreach ($replacements as $shortcode => $replacement) {
             $output = str_replace($shortcode, $replacement, $output);
         }
-        
+
         return $output;
     }
 
@@ -212,7 +212,6 @@ class PostBlockPostBlock extends BasePostBlock {
         ]);
     }
 
-
     public function getAdminJs(): array {
         return [
             'templates/default/admin/assets/js/blocks/post-block.js'
@@ -222,7 +221,7 @@ class PostBlockPostBlock extends BasePostBlock {
     private function getAvailablePosts(): array {
         try {
             $db = Database::getInstance();
-            
+
             return $db->fetchAll("
                 SELECT 
                     id, 
@@ -242,7 +241,7 @@ class PostBlockPostBlock extends BasePostBlock {
     private function getPostData($postId): ?array {
         try {
             $db = Database::getInstance();
-            
+
             $post = $db->fetch("
                 SELECT 
                     p.*,
@@ -255,9 +254,9 @@ class PostBlockPostBlock extends BasePostBlock {
                 LEFT JOIN categories c ON p.category_id = c.id
                 WHERE p.id = ? AND p.status = 'published'
             ", [$postId]);
-            
+
             return $post ?: null;
-            
+
         } catch (Exception $e) {
             return null;
         }
@@ -274,7 +273,7 @@ class PostBlockPostBlock extends BasePostBlock {
                 }
             }
         }
-        
+
         if (preg_match_all('/\{if-not-image\}(.*?)\{\/if-not-image\}/s', $template, $matches)) {
             foreach ($matches[0] as $index => $fullMatch) {
                 $content = $matches[1][$index];
@@ -285,7 +284,7 @@ class PostBlockPostBlock extends BasePostBlock {
                 }
             }
         }
-        
+
         return $template;
     }
 
@@ -304,19 +303,19 @@ class PostBlockPostBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['post_id' => '', 'post_title' => ''];
         }
-        
+
         if (!is_array($content)) {
             return ['post_id' => '', 'post_title' => ''];
         }
-        
+
         if (!isset($content['post_id'])) {
             $content['post_id'] = '';
         }
-        
+
         if (!isset($content['post_title'])) {
             $content['post_title'] = '';
         }
-        
+
         return $content;
     }
 
@@ -325,11 +324,11 @@ class PostBlockPostBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 
@@ -337,17 +336,17 @@ class PostBlockPostBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['post_id'])) {
                 $content['post_id'] = $_POST['content']['post_id'];
             }
-            
+
             if (isset($_POST['content']['post_title'])) {
                 $content['post_title'] = $_POST['content']['post_title'];
             }
         }
-        
+
         if (!empty($content['post_id'])) {
             $postData = $this->getPostData($content['post_id']);
             if ($postData) {
@@ -355,7 +354,7 @@ class PostBlockPostBlock extends BasePostBlock {
                 $content['views'] = $postData['views'] ?? 0;
             }
         }
-        
+
         return $content;
     }
 
@@ -363,7 +362,7 @@ class PostBlockPostBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
             $settings = array_merge($settings, $_POST['settings']);
         }
@@ -386,7 +385,7 @@ class PostBlockPostBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $postId = $content['post_id'] ?? '';
         $postTitle = $content['post_title'] ?? '';
         $views = $content['views'] ?? 0;
@@ -395,7 +394,7 @@ class PostBlockPostBlock extends BasePostBlock {
         if (!empty($postId)) {
             $postData = $this->getPostData($postId);
         }
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-PostBlockPostBlock full-content-preview">
@@ -403,7 +402,7 @@ class PostBlockPostBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-file-post"></i>
+                            <?php echo bloggy_icon('bs', 'file-post', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -425,7 +424,7 @@ class PostBlockPostBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -439,12 +438,12 @@ class PostBlockPostBlock extends BasePostBlock {
                                         <?php if (!empty($postData['featured_image'])) { ?>
                                             <div class="position-relative w-100 h-100">
                                                 <div class="w-100 h-100 bg-info bg-opacity-10 d-flex align-items-center justify-content-center">
-                                                    <i class="bi bi-image text-info display-4"></i>
+                                                    <?php echo bloggy_icon('bs', 'image', null, 'currentColor', 'text-info display-4'); ?>
                                                 </div>
                                             </div>
                                         <?php } else { ?>
                                             <div class="w-100 h-100 bg-light d-flex align-items-center justify-content-center">
-                                                <i class="bi bi-card-image text-muted display-4"></i>
+                                                <?php echo bloggy_icon('bs', 'card-image', null, 'currentColor', 'text-muted display-4'); ?>
                                             </div>
                                         <?php } ?>
                                     </div>
@@ -457,11 +456,11 @@ class PostBlockPostBlock extends BasePostBlock {
                                             </div>
                                             
                                             <div class="small text-muted mb-2">
-                                                <i class="bi bi-person me-1"></i>
+                                                <?php echo bloggy_icon('bs', 'person', null, 'currentColor', 'me-1'); ?>
                                                 <?= html($postData['author_name'] ?? LANG_POSTBLOCK_POSTBLOCK_DEFAULT_AUTHOR) ?>
-                                                <i class="bi bi-calendar ms-3 me-1"></i>
+                                                <?php echo bloggy_icon('bs', 'calendar', null, 'currentColor', 'ms-3 me-1'); ?>
                                                 <?= !empty($postData['created_at']) ? date('d.m.Y', strtotime($postData['created_at'])) : LANG_POSTBLOCK_POSTBLOCK_DEFAULT_DATE ?>
-                                                <i class="bi bi-eye ms-3 me-1"></i>
+                                                <?php echo bloggy_icon('bs', 'eye', null, 'currentColor', 'ms-3 me-1'); ?>
                                                 <?= $views ?>
                                             </div>
                                             
@@ -480,28 +479,28 @@ class PostBlockPostBlock extends BasePostBlock {
                             <div class="post-preview-info mt-3 small text-muted">
                                 <div class="row">
                                     <div class="col-6">
-                                        <div><i class="bi bi-hash me-1"></i><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_POST_ID; ?> <strong><?= $postId ?></strong></div>
-                                        <div><i class="bi bi-eye me-1"></i><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_VIEWS; ?> <strong><?= $views ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'hash', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_POST_ID; ?> <strong><?= $postId ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'eye', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_VIEWS; ?> <strong><?= $views ?></strong></div>
                                     </div>
                                     <div class="col-6">
                                         <?php if ($customClass) { ?>
-                                            <div><i class="bi bi-tag me-1"></i><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_CSS; ?> <strong><?= html($customClass) ?></strong></div>
+                                            <div><?php echo bloggy_icon('bs', 'tag', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_CSS; ?> <strong><?= html($customClass) ?></strong></div>
                                         <?php } ?>
-                                        <div><i class="bi bi-file-earmark-text me-1"></i><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_TYPE; ?> <strong><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_CARD; ?></strong></div>
+                                        <div><?php echo bloggy_icon('bs', 'file-earmark-text', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_TYPE; ?> <strong><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_CARD; ?></strong></div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-file-post"></i>
+                            <?php echo bloggy_icon('bs', 'file-post', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_EMPTY_TEXT; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_POSTBLOCK_PREVIEW_INFO_TEXT; ?>
                             </div>
                         </div>

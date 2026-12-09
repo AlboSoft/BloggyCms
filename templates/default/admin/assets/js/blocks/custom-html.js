@@ -1,10 +1,10 @@
 (function() {
     'use strict';
-    
+
     function initAceEditor() {
         const editorContainer = document.getElementById('html-editor-container');
         const textarea = document.getElementById('html-editor-textarea');
-        
+
         if (!editorContainer || !textarea) {
             return;
         }
@@ -22,7 +22,7 @@
         try {
 
             const editor = ace.edit(editorContainer);
-            
+
             editor.setOptions({
                 mode: 'ace/mode/html',
                 theme: 'ace/theme/monokai',
@@ -85,11 +85,11 @@
     });
 
     document.addEventListener('click', function(e) {
-        if (e.target.matches('#save-post-block-settings') || 
+        if (e.target.matches('#save-post-block-settings') ||
             e.target.closest('#save-post-block-settings')) {
             const editorContainer = document.getElementById('html-editor-container');
             const textarea = document.getElementById('html-editor-textarea');
-            
+
             if (editorContainer && textarea && window.ace) {
                 try {
                     const editor = ace.edit(editorContainer);

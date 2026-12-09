@@ -1,6 +1,6 @@
 <?php
 class CustomHtmlBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_CUSTOMHTML_NAME;
     }
@@ -14,7 +14,7 @@ class CustomHtmlBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-code-square';
+        return 'code-square';
     }
 
     public function getCategory(): string {
@@ -79,18 +79,18 @@ class CustomHtmlBlock extends BasePostBlock {
     public function getEditorHtml($settings = [], $content = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $htmlContent = $content['html_content'] ?? '';
-        
+
         return '
         <div class="custom-html-block-preview card">
             <div class="card-header py-2 bg-dark text-white">
                 <div class="d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-code-slash me-1"></i>' . LANG_POSTBLOCK_CUSTOMHTML_EDITOR_TITLE . '</span>
+                    <span>' . bloggy_icon('bs', 'code-slash', null, 'currentColor', 'me-1') . '' . LANG_POSTBLOCK_CUSTOMHTML_EDITOR_TITLE . '</span>
                     <span class="badge bg-secondary">' . mb_strlen($htmlContent) . ' ' . LANG_POSTBLOCK_CUSTOMHTML_EDITOR_CHARS . '</span>
                 </div>
             </div>
             <div class="card-body">
                 <div class="text-muted small">
-                    <i class="bi bi-info-circle me-1"></i>' . LANG_POSTBLOCK_CUSTOMHTML_EDITOR_HINT . '
+                    ' . bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-1') . '' . LANG_POSTBLOCK_CUSTOMHTML_EDITOR_HINT . '
                 </div>
             </div>
         </div>';
@@ -128,7 +128,7 @@ class CustomHtmlBlock extends BasePostBlock {
 
     public function prepareSettings($settings): array {
         $settings = parent::prepareSettings($settings);
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }
@@ -153,16 +153,16 @@ class CustomHtmlBlock extends BasePostBlock {
     public function canExtractFromHtml(): bool {
         return false;
     }
-    
+
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $htmlContent = $content['html_content'] ?? '';
         $customClass = $settings['custom_class'] ?? '';
         $presetId = $settings['preset_id'] ?? null;
         $presetName = $settings['preset_name'] ?? '';
-        
+
         if (empty($htmlContent)) {
             return LANG_POSTBLOCK_CUSTOMHTML_EMPTY_COMMENT;
         }
@@ -170,30 +170,30 @@ class CustomHtmlBlock extends BasePostBlock {
         $presetClass = '';
         if ($presetId) {
             $presetClass = 'preset-' . (int)$presetId;
-            
+
             if (!empty($presetName)) {
                 $cleanPresetName = preg_replace('/[^a-z0-9_-]+/i', '-', strtolower($presetName));
                 $cleanPresetName = preg_replace('/-+/', '-', $cleanPresetName);
                 $cleanPresetName = trim($cleanPresetName, '-');
-                
+
                 if (!empty($cleanPresetName)) {
                     $presetClass .= ' preset-' . $cleanPresetName;
                 }
             }
         }
         $result = '';
-        
+
         $blockClasses = trim('custom-html-block ' . $customClass . ' ' . $presetClass);
         if (!empty($blockClasses)) {
             $result .= '<div class="' . html($blockClasses) . '">';
         }
-        
+
         $result .= $htmlContent;
-        
+
         if (!empty($blockClasses)) {
             $result .= '</div>';
         }
-        
+
         $templateResult = $template;
         $replacements = [
             '{html_content}' => $result,
@@ -203,11 +203,11 @@ class CustomHtmlBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $placeholder => $value) {
             $templateResult = str_replace($placeholder, $value, $templateResult);
         }
-        
+
         return $templateResult;
     }
 
@@ -215,22 +215,22 @@ class CustomHtmlBlock extends BasePostBlock {
         if (is_string($content)) {
             $decoded = json_decode($content, true);
             $result = is_array($decoded) ? $decoded : ['html_content' => $content];
-            
+
             if (!isset($result['html_content'])) {
                 $result['html_content'] = $content;
             }
-            
+
             return $result;
         }
-        
+
         if (!is_array($content)) {
             return ['html_content' => (string)$content];
         }
-        
+
         if (!isset($content['html_content'])) {
             $content['html_content'] = '';
         }
-        
+
         return $content;
     }
 
@@ -239,31 +239,31 @@ class CustomHtmlBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $htmlContent = $content['html_content'] ?? LANG_POSTBLOCK_CUSTOMHTML_DEFAULT_CONTENT;
         $customClass = $settings['custom_class'] ?? '';
-        
+
         $previewHtml = html($htmlContent);
         $htmlLength = strlen($htmlContent);
-        
+
         if (strlen($previewHtml) > 150) {
             $previewHtml = substr($previewHtml, 0, 150) . '...';
         }
-        
+
         $tagCount = substr_count($htmlContent, '<') - substr_count($htmlContent, '</');
         if ($tagCount < 0) $tagCount = 0;
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-CustomHtmlBlock full-content-preview">
@@ -271,7 +271,7 @@ class CustomHtmlBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-code-square"></i>
+                            <?php echo bloggy_icon('bs', 'code-square', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -291,7 +291,7 @@ class CustomHtmlBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -301,7 +301,7 @@ class CustomHtmlBlock extends BasePostBlock {
                         <div class="custom-html-preview-container">
                             <div class="html-code-preview border rounded bg-dark text-light mb-3">
                                 <div class="html-preview-header d-flex justify-content-between align-items-center p-2 border-bottom">
-                                    <span class="small"><i class="bi bi-code me-1"></i><?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_CODE_TITLE; ?></span>
+                                    <span class="small"><?php echo bloggy_icon('bs', 'code', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_CODE_TITLE; ?></span>
                                     <span class="badge bg-info"><?= $htmlLength ?> <?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_CHARS; ?></span>
                                 </div>
                                 <div class="html-preview-content p-3">
@@ -312,20 +312,20 @@ class CustomHtmlBlock extends BasePostBlock {
                             </div>
                             
                             <div class="alert alert-warning p-2 small mb-0">
-                                <i class="bi bi-shield-exclamation me-1"></i>
+                                <?php echo bloggy_icon('bs', 'shield-exclamation', null, 'currentColor', 'me-1'); ?>
                                 <strong><?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_SECURITY_TITLE; ?></strong> <?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_SECURITY_TEXT; ?>
                             </div>
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-code-square"></i>
+                            <?php echo bloggy_icon('bs', 'code-square', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_EMPTY_TITLE; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_CUSTOMHTML_PREVIEW_EMPTY_HINT; ?>
                             </div>
                         </div>

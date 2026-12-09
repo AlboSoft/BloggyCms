@@ -4,17 +4,17 @@
     const templateContainer = document.getElementById('template-select-container');
     const templateSelect = document.querySelector('select[name="template"]');
     let customEditor = null;
-    
+
     function initCustomEditor() {
         if (typeof ace === 'undefined') {
             setTimeout(initCustomEditor, 200);
             return;
         }
-        
+
         if (customEditor) {
             customEditor.destroy();
         }
-        
+
         customEditor = ace.edit("custom-template-editor", {
             theme: "ace/theme/monokai",
             mode: "ace/mode/html",
@@ -26,7 +26,7 @@
             minLines: 20,
             maxLines: 40
         });
-        
+
         const textarea = document.getElementById('custom_template');
         if (textarea && textarea.value) {
             customEditor.setValue(textarea.value);
@@ -63,9 +63,9 @@
     {/li-extra}
 </ul>`);
         }
-        
+
         customEditor.clearSelection();
-        
+
         const form = document.getElementById('menu-form');
         if (form && !form._editorHandler) {
             form.addEventListener('submit', function() {
@@ -76,7 +76,7 @@
             form._editorHandler = true;
         }
     }
-    
+
     function toggleCustomTemplate(useCustom) {
         if (useCustom) {
             customContainer.style.display = 'block';
@@ -95,12 +95,12 @@
             }
         }
     }
-    
+
     if (useCustomCheckbox) {
         useCustomCheckbox.addEventListener('change', function(e) {
             toggleCustomTemplate(e.target.checked);
         });
-        
+
         toggleCustomTemplate(useCustomCheckbox.checked);
     }
 });

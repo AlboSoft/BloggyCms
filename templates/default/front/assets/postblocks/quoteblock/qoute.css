@@ -79,33 +79,33 @@
         padding: 1rem 1.25rem;
         margin: 1.5rem 0;
     }
-    
+
     .post-block-quote .quote-text {
         font-size: 1rem;
     }
-    
+
     .post-block-quote .quote-footer {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.25rem;
     }
-    
+
     .post-block-quote.align-center .quote-footer {
         align-items: center;
     }
-    
+
     .post-block-quote.align-right .quote-footer {
         align-items: flex-end;
     }
-    
+
     .post-block-quote .quote-source {
         margin-left: 0;
     }
-    
+
     .post-block-quote.align-right .quote-author {
         order: 1;
     }
-    
+
     .post-block-quote.align-right .quote-source {
         order: 2;
         margin-right: 0;

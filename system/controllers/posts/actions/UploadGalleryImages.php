@@ -2,27 +2,23 @@
 
 namespace posts\actions;
 
-/**
-* Действие множественной загрузки изображений для галереи поста
-* @package posts\actions
-*/
 class UploadGalleryImages extends PostAction {
-    
-    /**
-    * Метод выполнения множественной загрузки изображений
-    * @return void
-    */
+
     public function execute() {
-        
+
         header('Content-Type: application/json');
-        
+
         try {
+            if (class_exists('PostAuthoringHelper') && !\PostAuthoringHelper::canCreatePosts()) {
+                throw new \Exception(LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION);
+            }
+
             if (!isset($_FILES['gallery_images']) || empty($_FILES['gallery_images']['name'][0])) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADGALLERYIMAGES_NO_FILES);
             }
 
             $uploadedFiles = [];
-            
+
             $uploadDir = UPLOADS_PATH . '/images/gallery/';
             if (!is_dir($uploadDir)) {
                 mkdir($uploadDir, 0755, true);

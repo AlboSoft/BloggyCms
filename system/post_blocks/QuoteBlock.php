@@ -1,6 +1,6 @@
 <?php
 class QuoteBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_QUOTE_NAME;
     }
@@ -14,7 +14,7 @@ class QuoteBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-chat-quote';
+        return 'chat-quote';
     }
 
     public function getCategory(): string {
@@ -52,7 +52,7 @@ class QuoteBlock extends BasePostBlock {
         $text = $currentContent['text'] ?? '';
         $author = $currentContent['author'] ?? '';
         $source = $currentContent['source'] ?? '';
-        
+
         ob_start();
         ?>
         <div class="mb-3">
@@ -88,7 +88,7 @@ class QuoteBlock extends BasePostBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $currentSettings = $this->validateAndNormalizeSettings($currentSettings);
-        
+
         $alignment = $currentSettings['alignment'] ?? 'left';
         $customClass = $currentSettings['custom_class'] ?? '';
 
@@ -138,7 +138,7 @@ class QuoteBlock extends BasePostBlock {
         $customClass = $settings['custom_class'] ?? '';
         $presetId = $settings['preset_id'] ?? null;
         $presetName = $settings['preset_name'] ?? '';
-        
+
         if (empty($text)) {
             return '<!-- ' . LANG_POSTBLOCK_QUOTE_EMPTY_TEXT_COMMENT . ' -->';
         }
@@ -158,11 +158,11 @@ class QuoteBlock extends BasePostBlock {
         $result = str_replace('{author}', html($author), $result);
         $result = str_replace('{source}', html($source), $result);
         $result = str_replace(
-            'class="post-block-quote', 
-            'class="post-block-quote align-' . $alignment . ' ' . $customClass . ' ' . $presetClass . ' ', 
+            'class="post-block-quote',
+            'class="post-block-quote align-' . $alignment . ' ' . $customClass . ' ' . $presetClass . ' ',
             $result
         );
-        
+
         $result = str_replace('{preset_id}', $presetId ? html($presetId) : '', $result);
         $result = str_replace('{preset_name}', $presetName ? html($presetName) : '', $result);
         $result = str_replace('{block_type}', $this->getSystemName(), $result);
@@ -187,7 +187,7 @@ class QuoteBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['text'])) {
                 $content['text'] = trim($_POST['content']['text']);
@@ -202,11 +202,11 @@ class QuoteBlock extends BasePostBlock {
         if (!isset($content['text'])) {
             $content['text'] = LANG_POSTBLOCK_QUOTE_DEFAULT_TEXT;
         }
-        
+
         if (!isset($content['author'])) {
             $content['author'] = '';
         }
-        
+
         if (!isset($content['source'])) {
             $content['source'] = '';
         }
@@ -218,11 +218,11 @@ class QuoteBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
             $settings = array_merge($settings, $_POST['settings']);
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }
@@ -232,7 +232,7 @@ class QuoteBlock extends BasePostBlock {
 
     public function extractFromHtml(string $html): ?array {
         $cleanHtml = preg_replace('/\s+/', ' ', $html);
-        
+
         if (preg_match('/<figure>.*?<blockquote[^>]*>.*?<p>"([^"]+)"<\/p>.*?<\/blockquote>.*?<figcaption[^>]*>([^,<]*)(?:, <cite[^>]*>([^<]+)<\/cite>)?.*?<\/figcaption>.*?<\/figure>/s', $cleanHtml, $matches)) {
             return [
                 'text' => trim($matches[1]),
@@ -240,7 +240,7 @@ class QuoteBlock extends BasePostBlock {
                 'source' => trim($matches[3] ?? '')
             ];
         }
-        
+
         if (preg_match('/<blockquote[^>]*>.*?<p>"([^"]+)"<\/p>.*?<\/blockquote>/s', $cleanHtml, $matches)) {
             return [
                 'text' => trim($matches[1]),
@@ -258,7 +258,7 @@ class QuoteBlock extends BasePostBlock {
                 'source' => ''
             ];
         }
-        
+
         if (preg_match('/"([^"]+)"/', $cleanHtml, $matches)) {
             return [
                 'text' => trim($matches[1]),
@@ -266,7 +266,7 @@ class QuoteBlock extends BasePostBlock {
                 'source' => ''
             ];
         }
-        
+
         return parent::extractFromHtml($html);
     }
 
@@ -285,11 +285,11 @@ class QuoteBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['text' => $content];
         }
-        
+
         if (!is_array($content)) {
             return ['text' => (string)$content];
         }
-        
+
         return $content;
     }
 
@@ -298,18 +298,18 @@ class QuoteBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['text'] ?? '';
         $author = $content['author'] ?? '';
         $source = $content['source'] ?? '';
@@ -317,7 +317,7 @@ class QuoteBlock extends BasePostBlock {
         $customClass = $settings['custom_class'] ?? '';
         $previewText = preg_replace('/^"(.*)"$/', '$1', $text);
         $previewText = trim($previewText);
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-QuoteBlock full-content-preview">
@@ -325,7 +325,7 @@ class QuoteBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-chat-quote"></i>
+                            <?php echo bloggy_icon('bs', 'chat-quote', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -346,7 +346,7 @@ class QuoteBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -357,7 +357,7 @@ class QuoteBlock extends BasePostBlock {
                             <div class="quote-preview border-start border-3 border-primary ps-3 py-2 my-2" 
                                 style="background: #f8f9fa; border-radius: 0 4px 4px 0;">
                                 <div class="quote-text-preview" style="font-style: italic; color: #374151;">
-                                    <i class="bi bi-quote me-1" style="font-size: 1.2em; color: #3b82f6;"></i>
+                                    <?= bloggy_icon('bs', 'quote', '1.2em', '#3b82f6', 'me-1') ?>
                                     <?= html(mb_substr($previewText, 0, 100)) ?>
                                     <?php if (mb_strlen($previewText) > 100) { ?>...<?php } ?>
                                 </div>
@@ -365,10 +365,10 @@ class QuoteBlock extends BasePostBlock {
                                 <?php if ($author || $source) { ?>
                                     <div class="quote-meta mt-2 small text-muted">
                                         <?php if ($author) { ?>
-                                            <div><i class="bi bi-person me-1"></i><?= html($author) ?></div>
+                                            <div><?php echo bloggy_icon('bs', 'person', null, 'currentColor', 'me-1'); ?><?= html($author) ?></div>
                                         <?php } ?>
                                         <?php if ($source) { ?>
-                                            <div><i class="bi bi-book me-1"></i><?= html($source) ?></div>
+                                            <div><?php echo bloggy_icon('bs', 'book', null, 'currentColor', 'me-1'); ?><?= html($source) ?></div>
                                         <?php } ?>
                                     </div>
                                 <?php } ?>
@@ -377,13 +377,13 @@ class QuoteBlock extends BasePostBlock {
                                 <div class="row">
                                     <div class="col-6">
                                         <div>
-                                            <i class="bi bi-align-<?= html($alignment) ?> me-1"></i>
+                                            <?= bloggy_icon('bs', $alignment === 'left' ? 'text-left' : ($alignment === 'right' ? 'text-right' : ($alignment === 'justify' ? 'justify' : 'text-center')), '1em', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_INFO_ALIGN; ?> <strong><?= html($alignment) ?></strong>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <?php if ($customClass) { ?>
-                                            <div><i class="bi bi-tag me-1"></i><?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_INFO_CLASS; ?> <strong><?= html($customClass) ?></strong></div>
+                                            <div><?php echo bloggy_icon('bs', 'tag', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_INFO_CLASS; ?> <strong><?= html($customClass) ?></strong></div>
                                         <?php } ?>
                                     </div>
                                 </div>
@@ -391,14 +391,14 @@ class QuoteBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-chat-quote"></i>
+                            <?php echo bloggy_icon('bs', 'chat-quote', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_EMPTY_TEXT; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_QUOTE_PREVIEW_INFO_TEXT; ?>
                             </div>
                         </div>

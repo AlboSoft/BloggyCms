@@ -1,6 +1,6 @@
 <?php
 class HeaderBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_HEADER_NAME;
     }
@@ -14,7 +14,7 @@ class HeaderBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-type-h1';
+        return 'type-h1';
     }
 
     public function getCategory(): string {
@@ -43,11 +43,11 @@ class HeaderBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['text'] ?? LANG_POSTBLOCK_HEADER_DEFAULT_TEXT;
         $level = $settings['level'] ?? 'h2';
         $alignment = $settings['alignment'] ?? 'left';
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-HeaderBlock full-content-preview">
@@ -55,7 +55,7 @@ class HeaderBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-type-h1"></i>
+                            <?php echo bloggy_icon('bs', 'type-h1', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -70,7 +70,7 @@ class HeaderBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -82,11 +82,11 @@ class HeaderBlock extends BasePostBlock {
                         </<?= $level ?>>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-type-h1"></i>
+                            <?php echo bloggy_icon('bs', 'type-h1', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_HEADER_PREVIEW_EMPTY_TITLE; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_HEADER_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_HEADER_PREVIEW_ADD_BTN; ?>
                             </button>
                         </div>
                     <?php } ?>
@@ -102,13 +102,13 @@ class HeaderBlock extends BasePostBlock {
         $alt = $content['alt'] ?? '';
         $alignment = $settings['alignment'] ?? 'center';
         $size = $settings['size'] ?? 'medium';
-        
+
         if (empty($url)) {
             return '';
         }
-        
+
         $sizeClass = $this->getSizeClass($size);
-        
+
         ob_start();
         ?>
         <div class="image-preview-container text-<?= html($alignment) ?>">
@@ -125,7 +125,7 @@ class HeaderBlock extends BasePostBlock {
             </div>
             <?php if (!empty($alt)) { ?>
                 <div class="mt-2 small text-muted">
-                    <i class="bi bi-card-text me-1"></i>
+                    <?php echo bloggy_icon('bs', 'card-text', null, 'currentColor', 'me-1'); ?>
                     <?= html(mb_substr($alt, 0, 60)) ?>
                     <?php if (mb_strlen($alt) > 60) { ?>...<?php } ?>
                 </div>
@@ -134,7 +134,7 @@ class HeaderBlock extends BasePostBlock {
         <?php
         return ob_get_clean();
     }
-    
+
     private function getSizeClass($size): string {
         $sizes = [
             'small' => 'preview-image-sm',
@@ -142,32 +142,32 @@ class HeaderBlock extends BasePostBlock {
             'large' => 'preview-image-lg',
             'full' => 'preview-image-full'
         ];
-        
+
         return $sizes[$size] ?? 'preview-image-md';
     }
-    
+
     protected function getPreviewStats($content, $settings): string {
         $stats = [];
-        
+
         if (!empty($content['url'])) {
             $stats[] = LANG_POSTBLOCK_HEADER_STATS_IMAGE_UPLOADED;
         }
-        
+
         if (!empty($content['alt'])) {
             $stats[] = LANG_POSTBLOCK_HEADER_STATS_HAS_ALT;
         }
-        
+
         if (!empty($settings['size']) && $settings['size'] !== 'medium') {
             $stats[] = $settings['size'];
         }
-        
+
         return implode(' · ', $stats);
     }
-    
+
     protected function getEmptyIcon(): string {
-        return 'bi bi-image';
+        return 'image';
     }
-    
+
     protected function getEmptyText(): string {
         return LANG_POSTBLOCK_HEADER_EMPTY_TEXT;
     }
@@ -175,7 +175,7 @@ class HeaderBlock extends BasePostBlock {
     public function getContentForm($currentContent = []): string {
         $currentContent = $this->validateAndNormalizeContent($currentContent);
         $text = $currentContent['text'] ?? '';
-        
+
         ob_start();
         ?>
         <div class="mb-4">
@@ -258,7 +258,7 @@ class HeaderBlock extends BasePostBlock {
         </div>
 
         <div class="alert alert-info">
-            <i class="bi bi-info-circle me-2"></i>
+            <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-2'); ?>
             <strong><?php echo LANG_POSTBLOCK_HEADER_SEO_TIP_TITLE; ?></strong> <?php echo LANG_POSTBLOCK_HEADER_SEO_TIP_TEXT; ?>
         </div>
         <?php
@@ -268,7 +268,7 @@ class HeaderBlock extends BasePostBlock {
     public function getEditorHtml($settings = [], $content = []): string {
         $settings = $this->validateAndNormalizeSettings($settings);
         $content = $this->validateAndNormalizeContent($content);
-        
+
         $level = $settings['level'] ?? 'h2';
         $text = $content['text'] ?? LANG_POSTBLOCK_HEADER_DEFAULT_TEXT;
         $alignment = $settings['alignment'] ?? 'left';
@@ -327,21 +327,21 @@ class HeaderBlock extends BasePostBlock {
                 $settings['level'] = 'h2';
             }
         }
-        
+
         if (isset($settings['alignment'])) {
             $validAlignments = ['left', 'center', 'right', 'justify'];
             if (!in_array($settings['alignment'], $validAlignments)) {
                 $settings['alignment'] = 'left';
             }
         }
-        
+
         if (isset($settings['text_color'])) {
             $settings['text_color'] = trim($settings['text_color']);
             if (empty($settings['text_color']) || $settings['text_color'] === '#000000') {
                 unset($settings['text_color']);
             }
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
             if (empty($settings['custom_class'])) {
@@ -375,12 +375,12 @@ class HeaderBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         $plainText = trim(strip_tags($html));
         if (!empty($plainText) && strlen($plainText) < 200) {
             return ['text' => $plainText];
         }
-        
+
         return null;
     }
 
@@ -417,11 +417,11 @@ class HeaderBlock extends BasePostBlock {
 
         return $warnings;
     }
-    
+
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $text = $content['text'] ?? '';
         $level = $settings['level'] ?? 'h2';
         $alignment = $settings['alignment'] ?? 'left';
@@ -433,7 +433,7 @@ class HeaderBlock extends BasePostBlock {
         if (!empty($textColor)) {
             $style = ' style="color: ' . html($textColor) . '"';
         }
-        
+
         $result = $template;
         $replacements = [
             '{text}' => html($text),
@@ -447,11 +447,11 @@ class HeaderBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $placeholder => $value) {
             $result = str_replace($placeholder, $value, $result);
         }
-        
+
         return $result;
     }
 }

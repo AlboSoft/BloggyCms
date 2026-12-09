@@ -2,20 +2,12 @@
 
 namespace postblocks\actions;
 
-/**
-* Действие редактирования настроек постблока в административной панели 
-* @package postblocks\actions
-*/
 class AdminEdit extends PostBlockAction {
-    
-    /**
-    * Метод выполнения редактирования постблока
-    * @return void
-    */
+
     public function execute() {
 
         $systemName = $_GET['system_name'] ?? '';
-        
+
         if (empty($systemName)) {
             \Notification::error(LANG_ACTION_POSTBLOCKS_ADMINEDIT_SYSTEM_NAME_NOT_SPECIFIED);
             $this->redirect(ADMIN_URL . '/post-blocks');
@@ -28,7 +20,7 @@ class AdminEdit extends PostBlockAction {
             $this->redirect(ADMIN_URL . '/post-blocks');
             return;
         }
-        
+
         $this->addBreadcrumb(LANG_ACTION_POSTBLOCKS_ADMINEDIT_BREADCRUMB_DASHBOARD, ADMIN_URL);
         $this->addBreadcrumb(LANG_ACTION_POSTBLOCKS_ADMINEDIT_BREADCRUMB_POSTBLOCKS, ADMIN_URL . '/post-blocks');
         $this->addBreadcrumb(LANG_ACTION_POSTBLOCKS_ADMINEDIT_BREADCRUMB_EDIT . $postBlock['name']);
@@ -48,20 +40,23 @@ class AdminEdit extends PostBlockAction {
         ]);
     }
 
-    /**
-    * Обрабатывает обновление настроек блока из POST-запроса
-    * @param string $systemName Системное имя блока
-    * @param array $postBlock Данные постблока
-    * @param array $currentSettings Текущие настройки (не используются)
-    * @return void
-    */
     private function handleSettingsUpdate($systemName, $postBlock, $currentSettings) {
         $enableInPosts = isset($_POST['enable_in_posts']) ? 1 : 0;
         $enableInPages = isset($_POST['enable_in_pages']) ? 1 : 0;
         $template = $_POST['template'] ?? '';
+        $allowFrontend = isset($_POST['allow_frontend']) ? 1 : 0;
+
+        $frontendGroups = null;
+        if (!empty($_POST['frontend_groups']) && is_array($_POST['frontend_groups'])) {
+            $groups = array_values(array_unique(array_map('intval', $_POST['frontend_groups'])));
+            $frontendGroups = empty($groups) ? null : json_encode($groups);
+        }
+
         $success = $this->postBlockModel->updateBlockSettings($systemName, [
             'enable_in_posts' => $enableInPosts,
             'enable_in_pages' => $enableInPages,
+            'allow_frontend' => $allowFrontend,
+            'frontend_groups' => $frontendGroups,
             'template' => $template
         ]);
 

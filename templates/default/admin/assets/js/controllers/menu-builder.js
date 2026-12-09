@@ -16,7 +16,7 @@
         this.updateStatistics();
         this.setupShortcodeHints();
         this.addAdditionalShortcodeButtons();
-        
+
         const useCustomCheckbox = document.getElementById('use_custom_template');
         if (useCustomCheckbox && useCustomCheckbox.checked) {
             this.toggleCustomTemplate(true);
@@ -80,21 +80,21 @@
         const container = document.getElementById('custom-template-container');
         const templateSelectContainer = document.getElementById('template-select-container');
         const templateSelect = document.querySelector('select[name="template"]');
-        
+
         if (container) {
             container.style.display = useCustom ? 'block' : 'none';
         }
-        
+
         if (useCustom) {
             if (templateSelectContainer) {
                 templateSelectContainer.style.display = 'none';
             }
-            
+
             if (templateSelect) {
                 templateSelect.removeAttribute('required');
                 templateSelect.value = '';
             }
-            
+
             if (!this.customEditor) {
                 setTimeout(() => this.initCustomTemplateEditor(), 100);
             }
@@ -102,7 +102,7 @@
             if (templateSelectContainer) {
                 templateSelectContainer.style.display = 'block';
             }
-            
+
             if (templateSelect) {
                 templateSelect.setAttribute('required', 'required');
                 if (!templateSelect.value) {
@@ -118,17 +118,17 @@
     initCustomTemplateEditor() {
         const editorElement = document.getElementById('custom-template-editor');
         if (!editorElement) return;
-        
+
         if (typeof ace === 'undefined') {
             setTimeout(() => this.initCustomTemplateEditor(), 200);
             return;
         }
-        
+
         try {
             if (this.customEditor) {
                 this.customEditor.destroy();
             }
-            
+
             this.customEditor = ace.edit("custom-template-editor", {
                 theme: "ace/theme/monokai",
                 mode: "ace/mode/html",
@@ -140,12 +140,12 @@
                 minLines: 15,
                 maxLines: 30
             });
-            
+
             this.customEditor.session.setUseWrapMode(true);
-            
+
             const textarea = document.getElementById('custom_template');
             let content = '';
-            
+
             if (textarea && textarea.value) {
                 content = textarea.value;
             } else {
@@ -181,10 +181,10 @@
     {/li-extra}
 </ul>`;
             }
-            
+
             this.customEditor.setValue(content);
             this.customEditor.clearSelection();
-            
+
             const form = document.getElementById('menu-form');
             if (form && !this._submitHandlerAttached) {
                 form.addEventListener('submit', () => {
@@ -197,7 +197,7 @@
                 });
                 this._submitHandlerAttached = true;
             }
-            
+
         } catch (error) {}
     }
 
@@ -271,7 +271,7 @@
             const iconStyle = this.getIconStyle(itemData.icon);
             iconHtml = `
                 <div class="menu-icon-preview me-2" style="${iconStyle}">
-                    <i class="bi bi-check-circle text-success"></i>
+                    ${bloggyIcon('check-circle', '1em', 'currentColor', 'text-success')}
                 </div>
             `;
         }
@@ -292,8 +292,8 @@
                                 <div class="d-flex align-items-start">
                                     ${iconHtml}
                                     ${hasChildren ? 
-                                        '<i class="bi bi-folder-fill text-warning me-2 mt-1"></i>' : 
-                                        '<i class="bi bi-link-45deg text-primary me-2 mt-1"></i>'
+                                        '' + bloggyIcon('folder-fill', '1em', 'currentColor', 'text-warning me-2 mt-1') + '' : 
+                                        '' + bloggyIcon('link-45deg', '1em', 'currentColor', 'text-primary me-2 mt-1') + ''
                                     }
                                     <div>
                                         <h6 class="mb-1">${this.escapeHtml(itemData.title || (lang === 'ru' ? 'Без названия' : 'Untitled'))} 
@@ -309,23 +309,23 @@
                         </div>
                         <div class="btn-group btn-group-sm">
                             <button type="button" class="btn btn-outline-secondary menu-item-handle" title="${lang === 'ru' ? 'Перетащить' : 'Drag'}">
-                                <i class="bi bi-arrows-move"></i>
+                                ${bloggyIcon('arrows-move', '1em', 'currentColor')}
                             </button>
                             <button type="button" class="btn btn-outline-primary edit-menu-item" 
                                     title="${lang === 'ru' ? 'Редактировать' : 'Edit'}"
                                     data-bs-toggle="modal" 
                                     data-bs-target="#menuItemModal">
-                                <i class="bi bi-pencil"></i>
+                                ${bloggyIcon('pencil', '1em', 'currentColor')}
                             </button>
                             <button type="button" class="btn btn-outline-success add-child-item" 
                                     title="${lang === 'ru' ? 'Добавить подпункт' : 'Add subitem'}"
                                     data-bs-toggle="modal" 
                                     data-bs-target="#menuItemModal"
                                     data-parent-index="${index}">
-                                <i class="bi bi-patch-plus"></i>
+                                ${bloggyIcon('patch-plus', '1em', 'currentColor')}
                             </button>
                             <button type="button" class="btn btn-outline-danger remove-menu-item" title="${lang === 'ru' ? 'Удалить' : 'Delete'}">
-                                <i class="bi bi-trash"></i>
+                                ${bloggyIcon('trash', '1em', 'currentColor')}
                             </button>
                         </div>
                     </div>
@@ -382,20 +382,20 @@
         this.currentEditIndex = null;
         this.currentParentIndex = parentIndex;
         this.isEditing = false;
-        
-        document.getElementById('menuItemModalLabel').innerHTML = 
-            '<i class="bi bi-plus-circle me-2"></i>' + 
+
+        document.getElementById('menuItemModalLabel').innerHTML =
+            '' + bloggyIcon('plus-circle', '1em', 'currentColor', 'me-2') + '' +
             (parentIndex ? (lang === 'ru' ? 'Добавить подпункт' : 'Add subitem') : (lang === 'ru' ? 'Добавить пункт меню' : 'Add menu item'));
-        
+
         document.getElementById('menu-item-form').reset();
         document.getElementById('edit-item-index').value = '';
         document.getElementById('parent-item-index').value = parentIndex || '';
         document.getElementById('item-target').value = '_self';
         document.getElementById('item-description').value = '';
-        
+
         const extraCheckbox = document.getElementById('item-extra');
         if (extraCheckbox) extraCheckbox.checked = false;
-        
+
         if (window.menuIconManager) {
             window.menuIconManager.clearSelectedIcon();
         }
@@ -405,9 +405,9 @@
         const itemData = JSON.parse(itemElement.dataset.item);
         this.currentEditIndex = itemElement.dataset.index;
         this.isEditing = true;
-        
-        document.getElementById('menuItemModalLabel').innerHTML = 
-            '<i class="bi bi-pencil me-2"></i>' + (lang === 'ru' ? 'Редактировать пункт меню' : 'Edit menu item');
+
+        document.getElementById('menuItemModalLabel').innerHTML =
+            '' + bloggyIcon('pencil', '1em', 'currentColor', 'me-2') + '' + (lang === 'ru' ? 'Редактировать пункт меню' : 'Edit menu item');
         document.getElementById('item-title').value = itemData.title || '';
         document.getElementById('item-url').value = itemData.url || '';
         document.getElementById('item-description').value = itemData.description || '';
@@ -415,12 +415,12 @@
         document.getElementById('item-class').value = itemData.class || '';
         document.getElementById('edit-item-index').value = this.currentEditIndex;
         document.getElementById('parent-item-index').value = '';
-        
+
         const extraCheckbox = document.getElementById('item-extra');
         if (extraCheckbox) {
             extraCheckbox.checked = itemData.is_extra || false;
         }
-        
+
         this.fillVisibilitySettings(itemData.visibility);
         if (window.menuIconManager) {
             window.menuIconManager.clearSelectedIcon();
@@ -433,10 +433,10 @@
     fillVisibilitySettings(visibility) {
         const showToSelect = document.getElementById('item-show-to');
         const hideFromSelect = document.getElementById('item-hide-from');
-        
+
         Array.from(showToSelect.options).forEach(option => option.selected = false);
         Array.from(hideFromSelect.options).forEach(option => option.selected = false);
-        
+
         if (visibility) {
             if (visibility.show_to_groups) {
                 visibility.show_to_groups.forEach(groupId => {
@@ -444,7 +444,7 @@
                     if (option) option.selected = true;
                 });
             }
-            
+
             if (visibility.hide_from_groups) {
                 visibility.hide_from_groups.forEach(groupId => {
                     const option = Array.from(hideFromSelect.options).find(opt => opt.value === groupId);
@@ -468,7 +468,7 @@
         }
 
         const visibility = this.collectVisibilitySettings();
-        
+
         let iconData = null;
         if (window.menuIconManager) {
             iconData = window.menuIconManager.getIconData();
@@ -504,19 +504,19 @@
     collectVisibilitySettings() {
         const showToSelect = document.getElementById('item-show-to');
         const hideFromSelect = document.getElementById('item-hide-from');
-        
+
         const showToGroups = Array.from(showToSelect.selectedOptions)
             .map(option => option.value)
             .filter(value => value !== '');
-            
+
         const hideFromGroups = Array.from(hideFromSelect.selectedOptions)
             .map(option => option.value)
             .filter(value => value !== '');
-        
+
         if (showToGroups.length === 0 && hideFromGroups.length === 0) {
             return null;
         }
-        
+
         return {
             show_to_groups: showToGroups,
             hide_from_groups: hideFromGroups
@@ -543,14 +543,14 @@
                         </div>
                     </div>
                 `;
-                
+
                 const cardBody = parentItem.querySelector('.card-body');
                 if (cardBody) {
                     const existingEmptyContainer = parentItem.querySelector('.menu-children-container[style*="display: none"]');
                     if (existingEmptyContainer) {
                         existingEmptyContainer.remove();
                     }
-                    
+
                     cardBody.insertAdjacentHTML('beforeend', childrenContainerHTML);
                     childrenContainer = parentItem.querySelector('.menu-children');
                 }
@@ -558,15 +558,15 @@
 
             container = childrenContainer;
             level = parseInt(parentItem.dataset.level) + 1;
-            
+
             const childrenContainerElement = parentItem.querySelector('.menu-children-container');
             if (childrenContainerElement) {
                 childrenContainerElement.style.display = 'block';
             }
 
-            const parentIcon = parentItem.querySelector('.bi');
+            const parentIcon = parentItem.querySelector('.menu-item-type-icon');
             if (parentIcon) {
-                parentIcon.className = 'bi bi-folder-fill text-warning me-2';
+                parentIcon.innerHTML = bloggyIcon('folder-fill', '1em', 'currentColor', 'text-warning me-2 mt-1');
             }
         } else {
             container = document.getElementById('menu-items-container');
@@ -586,7 +586,7 @@
             const iconStyle = this.getIconStyle(itemData.icon);
             iconHtml = `
                 <div class="menu-icon-preview me-2" style="${iconStyle}">
-                    <i class="bi bi-check-circle text-success"></i>
+                    ${bloggyIcon('check-circle', '1em', 'currentColor', 'text-success')}
                 </div>
             `;
         }
@@ -619,7 +619,7 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex align-items-start">
                                     ${iconHtml}
-                                    <i class="bi bi-link-45deg text-primary me-2 mt-1"></i>
+                                    <span class="menu-item-type-icon">${bloggyIcon('link-45deg', '1em', 'currentColor', 'text-primary me-2 mt-1')}</span>
                                     <div>
                                         <h6 class="mb-1">${this.escapeHtml(itemData.title || (lang === 'ru' ? 'Новый пункт' : 'New item'))} 
                                             ${descBadge}
@@ -633,23 +633,23 @@
                         </div>
                         <div class="btn-group btn-group-sm">
                             <button type="button" class="btn btn-outline-secondary menu-item-handle" title="${lang === 'ru' ? 'Перетащить' : 'Drag'}">
-                                <i class="bi bi-arrows-move"></i>
+                                ${bloggyIcon('arrows-move', '1em', 'currentColor')}
                             </button>
                             <button type="button" class="btn btn-outline-primary edit-menu-item" 
                                     title="${lang === 'ru' ? 'Редактировать' : 'Edit'}"
                                     data-bs-toggle="modal" 
                                     data-bs-target="#menuItemModal">
-                                <i class="bi bi-pencil"></i>
+                                ${bloggyIcon('pencil', '1em', 'currentColor')}
                             </button>
                             <button type="button" class="btn btn-outline-success add-child-item" 
                                     title="${lang === 'ru' ? 'Добавить подпункт' : 'Add subitem'}"
                                     data-bs-toggle="modal" 
                                     data-bs-target="#menuItemModal"
                                     data-parent-index="${fullIndex}">
-                                <i class="bi bi-patch-plus"></i>
+                                ${bloggyIcon('patch-plus', '1em', 'currentColor')}
                             </button>
                             <button type="button" class="btn btn-outline-danger remove-menu-item" title="${lang === 'ru' ? 'Удалить' : 'Delete'}">
-                                <i class="bi bi-trash"></i>
+                                ${bloggyIcon('trash', '1em', 'currentColor')}
                             </button>
                         </div>
                     </div>
@@ -682,14 +682,14 @@
         const titleElement = itemElement.querySelector('h6');
         const descElement = itemElement.querySelector('.card-body .d-flex .d-flex .d-flex .small.text-muted.d-block');
         const urlElement = itemElement.querySelector('small.text-muted:not(.d-block)');
-        const iconElement = itemElement.querySelector('.bi');
+        const iconElement = itemElement.querySelector('.menu-item-type-icon');
 
         if (titleElement) {
             const hasDesc = itemData.description && itemData.description.trim() !== '';
             const descBadge = hasDesc ? '<span class="badge bg-info ms-2">desc</span>' : '';
             titleElement.innerHTML = `${this.escapeHtml(itemData.title || (lang === 'ru' ? 'Без названия' : 'Untitled'))} ${descBadge}`;
         }
-        
+
         const descContainer = itemElement.querySelector('.card-body .d-flex .d-flex .d-flex');
         if (descContainer) {
             const existingDesc = descContainer.querySelector('.small.text-muted.d-block');
@@ -711,14 +711,14 @@
                 }
             }
         }
-        
+
         if (urlElement) urlElement.textContent = itemData.url;
 
         const hasChildren = itemElement.querySelector('.menu-children')?.children.length > 0;
         if (iconElement) {
-            iconElement.className = hasChildren ? 
-                'bi bi-folder-fill text-warning me-2' : 
-                'bi bi-link-45deg text-primary me-2';
+            iconElement.innerHTML = hasChildren
+                ? bloggyIcon('folder-fill', '1em', 'currentColor', 'text-warning me-2 mt-1')
+                : bloggyIcon('link-45deg', '1em', 'currentColor', 'text-primary me-2 mt-1');
         }
 
         this.updateMenuStructure();
@@ -736,12 +736,12 @@
         children.forEach(child => child.remove());
 
         menuItem.remove();
-        
+
         const container = document.getElementById('menu-items-container');
         if (container.children.length === 0) {
             this.showEmptyMessage();
         }
-        
+
         this.updateMenuStructure();
         this.updateStatistics();
     }
@@ -792,15 +792,15 @@
     collectMenuStructure() {
         const structure = [];
         const container = document.getElementById('menu-items-container');
-        
+
         if (!container) return structure;
-        
+
         container.querySelectorAll(':scope > .menu-item-card').forEach(item => {
             if (!item.closest('.menu-children')) {
                 structure.push(this.collectMenuItemData(item));
             }
         });
-        
+
         return structure;
     }
 
@@ -815,17 +815,17 @@
         } else {
             itemData.children = [];
         }
-        
+
         return itemData;
     }
 
     updateStatistics() {
         const totalItems = document.querySelectorAll('.menu-item-card').length;
         const nestedItems = document.querySelectorAll('.menu-children .menu-item-card').length;
-        
+
         const totalSpan = document.getElementById('total-items');
         const nestedSpan = document.getElementById('nested-items');
-        
+
         if (totalSpan) totalSpan.textContent = totalItems;
         if (nestedSpan) nestedSpan.textContent = nestedItems;
     }
@@ -847,7 +847,7 @@
     handleFormSubmit(e) {
         const useCustomCheckbox = document.getElementById('use_custom_template');
         const templateSelect = document.querySelector('select[name="template"]');
-        
+
         if (templateSelect) {
             if (useCustomCheckbox && useCustomCheckbox.checked) {
                 templateSelect.removeAttribute('required');
@@ -855,20 +855,20 @@
                 templateSelect.setAttribute('required', 'required');
             }
         }
-        
+
         this.updateMenuStructure();
-        
+
         if (this.customEditor) {
             const textarea = document.getElementById('custom_template');
             if (textarea) {
                 textarea.value = this.customEditor.getValue();
             }
         }
-        
+
         const structure = this.collectMenuStructure();
         let isValid = true;
         const errors = [];
-        
+
         const validateItem = (item, path = '') => {
             if (!item.title || item.title.trim() === '') {
                 isValid = false;
@@ -878,14 +878,14 @@
                 isValid = false;
                 errors.push(`${path}${lang === 'ru' ? 'Не заполнен URL' : 'URL is required'}`);
             }
-            
+
             if (item.children && item.children.length > 0) {
                 item.children.forEach((child, index) => {
                     validateItem(child, `${path}${lang === 'ru' ? 'Пункт ' : 'Item '}${index + 1} → `);
                 });
             }
         };
-        
+
         structure.forEach((item, index) => {
             validateItem(item, `${lang === 'ru' ? 'Пункт ' : 'Item '}${index + 1}: `);
         });
@@ -895,7 +895,7 @@
             alert((lang === 'ru' ? 'Ошибки в форме:\n' : 'Form errors:\n') + errors.join('\n'));
             return;
         }
-        
+
     }
 
     escapeHtml(unsafe) {
@@ -911,58 +911,58 @@
     setupShortcodeHints() {
         const urlInput = document.getElementById('item-url');
         if (!urlInput) return;
-        
+
         document.querySelectorAll('.shortcode-btn').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 const shortcode = e.currentTarget.dataset.shortcode;
                 this.insertShortcodeAtCursor(shortcode);
             });
         });
-        
+
         urlInput.addEventListener('input', () => {
             this.updateShortcodePreview();
         });
-        
+
         urlInput.addEventListener('focus', () => {
             this.updateShortcodePreview();
         });
-        
+
         this.setupCustomFieldShortcode();
     }
-    
+
     insertShortcodeAtCursor(shortcode) {
         const urlInput = document.getElementById('item-url');
         if (!urlInput) return;
-        
+
         const start = urlInput.selectionStart;
         const end = urlInput.selectionEnd;
         const text = urlInput.value;
         const before = text.substring(0, start);
         const after = text.substring(end);
-        
+
         urlInput.value = before + shortcode + after;
         urlInput.focus();
-        
+
         const newCursorPos = start + shortcode.length;
         urlInput.setSelectionRange(newCursorPos, newCursorPos);
-        
+
         this.updateShortcodePreview();
     }
-    
+
     updateShortcodePreview() {
         const urlInput = document.getElementById('item-url');
         const previewElement = document.getElementById('shortcode-preview');
         const previewTextElement = document.getElementById('preview-text');
-        
+
         if (!urlInput || !previewElement || !previewTextElement) return;
-        
+
         const url = urlInput.value;
-        
+
         if (!url.trim()) {
             previewElement.style.display = 'none';
             return;
         }
-        
+
         let preview = url
             .replace(/\{username\}/g, 'vasya')
             .replace(/\{user_id\}/g, '123')
@@ -978,29 +978,29 @@
             .replace(/\{day\}/g, String(new Date().getDate()).padStart(2, '0'));
 
         preview = preview.replace(/\{user_field:([^}]+)\}/g, lang === 'ru' ? 'значение_поля' : 'field_value');
-        
+
         previewTextElement.textContent = preview;
         previewElement.style.display = 'block';
     }
-    
+
     setupCustomFieldShortcode() {
         const customFieldBtn = document.createElement('button');
         customFieldBtn.type = 'button';
         customFieldBtn.className = 'btn btn-outline-info btn-sm mt-1';
-        customFieldBtn.innerHTML = '<i class="bi bi-plus-circle me-1"></i>' + (lang === 'ru' ? 'Добавить кастомное поле' : 'Add custom field');
+        customFieldBtn.innerHTML = '' + bloggyIcon('plus-circle', '1em', 'currentColor', 'me-1') + '' + (lang === 'ru' ? 'Добавить кастомное поле' : 'Add custom field');
         customFieldBtn.addEventListener('click', () => {
             const fieldName = prompt(lang === 'ru' ? 'Введите название поля пользователя (например: phone, city):' : 'Enter user field name (e.g., phone, city):');
             if (fieldName) {
                 this.insertShortcodeAtCursor(`{user_field:${fieldName}}`);
             }
         });
-        
+
         const shortcodeButtons = document.getElementById('shortcode-buttons');
         if (shortcodeButtons) {
             shortcodeButtons.parentNode.appendChild(customFieldBtn);
         }
     }
-    
+
     addAdditionalShortcodeButtons() {
         const additionalShortcodes = [
             { code: '{first_name}', label: '{first_name}' },
@@ -1013,10 +1013,10 @@
             { code: '{day}', label: '{day}' },
             { code: '{desc}', label: '{desc}' }
         ];
-        
+
         const container = document.getElementById('shortcode-buttons');
         if (!container) return;
-        
+
         additionalShortcodes.forEach(shortcode => {
             const btn = document.createElement('button');
             btn.type = 'button';
@@ -1024,11 +1024,11 @@
             btn.dataset.shortcode = shortcode.code;
             btn.textContent = shortcode.label;
             btn.title = lang === 'ru' ? 'Нажмите чтобы вставить шорткод' : 'Click to insert shortcode';
-            
+
             btn.addEventListener('click', (e) => {
                 this.insertShortcodeAtCursor(e.currentTarget.dataset.shortcode);
             });
-            
+
             container.appendChild(btn);
         });
     }

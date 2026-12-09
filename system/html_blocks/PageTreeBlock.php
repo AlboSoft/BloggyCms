@@ -1,7 +1,7 @@
 <?php
 
 class PageTreeBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_PAGETREE_NAME;
     }
@@ -19,7 +19,7 @@ class PageTreeBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-diagram-3';
+        return 'diagram-3';
     }
 
     public function getAuthor(): string {
@@ -36,11 +36,11 @@ class PageTreeBlock extends BaseHtmlBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $settings = array_merge($this->getDefaultSettings(), $currentSettings);
-        
+
         $fieldsets = [];
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_PAGETREE_FIELDSET_MAIN, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::string('badge', [
@@ -74,9 +74,9 @@ class PageTreeBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_PAGETREE_FIELDSET_DISPLAY, [
-            'icon' => 'bi bi-eye',
+            'icon' => 'eye',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::checkbox('show_home', [
@@ -118,9 +118,9 @@ class PageTreeBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_PAGETREE_FIELDSET_FILTER, [
-            'icon' => 'bi bi-funnel',
+            'icon' => 'funnel',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('root_page', [
@@ -154,9 +154,9 @@ class PageTreeBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_PAGETREE_FIELDSET_APPEARANCE, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('theme', [
@@ -232,9 +232,9 @@ class PageTreeBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_PAGETREE_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::checkbox('enable_schema', [
@@ -264,7 +264,7 @@ class PageTreeBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         ob_start();
         ?>
         <div class="row g-4">
@@ -309,31 +309,31 @@ class PageTreeBlock extends BaseHtmlBlock {
 
     private function getPagesSelectOptions($selectedId = null): array {
         $options = ['' => LANG_HTMLBLOCK_PAGETREE_ROOT_OPTION_ALL];
-        
+
         try {
             $db = Database::getInstance();
             $pageModel = new PageModel($db);
             $pages = $pageModel->getAll();
-            
+
             $options = $this->buildOptionsTree($pages, 0, $selectedId);
         } catch (Exception $e) {}
-        
+
         return $options;
     }
 
     private function buildOptionsTree($pages, $parentId = 0, $selectedId = null, $level = 0): array {
         $options = [];
         $prefix = str_repeat('—', $level) . ($level > 0 ? ' ' : '');
-        
+
         foreach ($pages as $page) {
             if (($page['parent_id'] ?? 0) == $parentId) {
                 $options[$page['id']] = $prefix . html($page['title']);
-                
+
                 $children = $this->buildOptionsTree($pages, $page['id'], $selectedId, $level + 1);
                 $options = $options + $children;
             }
         }
-        
+
         return $options;
     }
 
@@ -341,16 +341,16 @@ class PageTreeBlock extends BaseHtmlBlock {
         if (!is_array($settings)) {
             return $this->getDefaultSettings();
         }
-        
+
         $prepared = array_merge($this->getDefaultSettings(), $settings);
-        
+
         $textFields = ['badge', 'title', 'description', 'home_title', 'custom_css_class', 'custom_id'];
         foreach ($textFields as $field) {
             if (isset($prepared[$field])) {
                 $prepared[$field] = trim($prepared[$field]);
             }
         }
-        
+
         if (!empty($prepared['exclude_ids'])) {
             $ids = explode(',', $prepared['exclude_ids']);
             $cleanIds = [];
@@ -364,12 +364,12 @@ class PageTreeBlock extends BaseHtmlBlock {
         } else {
             $prepared['exclude_ids_array'] = [];
         }
-        
+
         $prepared['max_depth'] = (int)($settings['max_depth'] ?? 0);
         $prepared['indent_size'] = (int)($settings['indent_size'] ?? 24);
         $prepared['padding_top'] = (int)($settings['padding_top'] ?? 40);
         $prepared['padding_bottom'] = (int)($settings['padding_bottom'] ?? 40);
-        
+
         $boolFields = [
             'show_home', 'show_icons', 'show_page_status', 'show_page_descriptions',
             'highlight_current', 'show_only_published', 'enable_schema', 'show_on_mobile'
@@ -377,23 +377,23 @@ class PageTreeBlock extends BaseHtmlBlock {
         foreach ($boolFields as $field) {
             $prepared[$field] = isset($settings[$field]) && filter_var($settings[$field], FILTER_VALIDATE_BOOLEAN);
         }
-        
+
         return $prepared;
     }
 
     public function validateSettings($settings): array {
         $errors = [];
-        
+
         $maxDepth = (int)($settings['max_depth'] ?? 0);
         if ($maxDepth < 0 || $maxDepth > 10) {
             $errors[] = LANG_HTMLBLOCK_PAGETREE_VALIDATION_DEPTH;
         }
-        
+
         $indentSize = (int)($settings['indent_size'] ?? 24);
         if ($indentSize < 0 || $indentSize > 64) {
             $errors[] = LANG_HTMLBLOCK_PAGETREE_VALIDATION_INDENT;
         }
-        
+
         return [empty($errors), $errors];
     }
 
@@ -401,37 +401,37 @@ class PageTreeBlock extends BaseHtmlBlock {
         try {
             $db = Database::getInstance();
             $pageModel = new PageModel($db);
-            
+
             $allPages = $pageModel->getAll();
-            
+
             if (empty($allPages)) {
                 return [];
             }
-            
+
             if ($settings['show_only_published']) {
                 $allPages = array_filter($allPages, function($page) {
                     return ($page['status'] ?? '') === 'published';
                 });
             }
-            
+
             if (!empty($settings['exclude_ids_array'])) {
                 $allPages = array_filter($allPages, function($page) use ($settings) {
                     return !in_array($page['id'], $settings['exclude_ids_array']);
                 });
             }
-            
+
             $pagesById = [];
             foreach ($allPages as $page) {
                 $page['children'] = [];
                 $pagesById[$page['id']] = $page;
             }
-            
+
             $tree = [];
             $rootPageId = !empty($settings['root_page']) ? (int)$settings['root_page'] : 0;
-            
+
             foreach ($pagesById as $id => &$page) {
                 $parentId = $page['parent_id'] ?? 0;
-                
+
                 if ($rootPageId > 0) {
                     if ($id == $rootPageId) {
                         $tree[] = &$page;
@@ -441,7 +441,7 @@ class PageTreeBlock extends BaseHtmlBlock {
                         continue;
                     }
                 }
-                
+
                 if ($parentId == 0) {
                     if ($rootPageId == 0) {
                         $tree[] = &$page;
@@ -450,19 +450,19 @@ class PageTreeBlock extends BaseHtmlBlock {
                     $pagesById[$parentId]['children'][] = &$page;
                 }
             }
-            
+
             if ($settings['max_depth'] > 0) {
                 $this->limitTreeDepth($tree, $settings['max_depth']);
             }
-            
+
             return $tree;
-            
+
         } catch (Exception $e) {
             error_log('PageTreeBlock error: ' . $e->getMessage());
             return [];
         }
     }
-    
+
     private function limitTreeDepth(&$tree, $maxDepth, $currentDepth = 1): void {
         if ($currentDepth >= $maxDepth) {
             foreach ($tree as &$node) {
@@ -471,7 +471,7 @@ class PageTreeBlock extends BaseHtmlBlock {
             }
             return;
         }
-        
+
         foreach ($tree as &$node) {
             if (!empty($node['children'])) {
                 $this->limitTreeDepth($node['children'], $maxDepth, $currentDepth + 1);
@@ -481,7 +481,7 @@ class PageTreeBlock extends BaseHtmlBlock {
 
     private function getCurrentPage(): ?array {
         $uri = $_SERVER['REQUEST_URI'] ?? '';
-        
+
         if (preg_match('#/page/([^/?]+)#', $uri, $matches)) {
             $slug = $matches[1];
         } elseif (preg_match('#/([^/]+)$#', $uri, $matches) && $matches[1] !== '' && $matches[1] !== 'admin') {
@@ -489,7 +489,7 @@ class PageTreeBlock extends BaseHtmlBlock {
         } else {
             return null;
         }
-        
+
         try {
             $db = Database::getInstance();
             $pageModel = new PageModel($db);
@@ -502,7 +502,7 @@ class PageTreeBlock extends BaseHtmlBlock {
     public function processFrontend($settings = [], $templateName = null): string {
         $pageTree = $this->getPageTree($settings);
         $currentPage = $settings['highlight_current'] ? $this->getCurrentPage() : null;
-        
+
         $data = array_merge($settings, [
             'page_tree' => $pageTree,
             'current_page' => $currentPage,
@@ -511,10 +511,10 @@ class PageTreeBlock extends BaseHtmlBlock {
             'total_pages' => $this->countPagesInTree($pageTree),
             'current_page_id' => $currentPage ? $currentPage['id'] : null,
         ]);
-        
+
         return parent::processFrontend($data, $templateName);
     }
-    
+
     private function countPagesInTree($tree): int {
         $count = 0;
         foreach ($tree as $node) {

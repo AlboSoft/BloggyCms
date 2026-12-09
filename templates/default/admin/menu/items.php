@@ -123,10 +123,10 @@
                                 if (!empty($item['icon']) && is_array($item['icon']) && !empty($item['icon']['id'])) {
                                     $iconSet = $item['icon']['set'] ?? 'bs';
                                     $iconId = $item['icon']['id'];
-                                    
+
                                     $iconSize = intval($item['icon']['size'] ?? 20);
                                     $iconSize = min(max($iconSize, 16), 24);
-                                    
+
                                     $iconColor = $item['icon']['color'] ?? '#000000';
 
                                     if (strpos($iconId, '/') !== false) {

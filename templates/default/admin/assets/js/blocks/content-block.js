@@ -4,18 +4,18 @@ document.addEventListener('DOMContentLoaded', function() {
         const previewDiv = blockElement.querySelector('#content-block-preview');
         const previewName = blockElement.querySelector('#preview-block-name');
         const previewId = blockElement.querySelector('#preview-block-id');
-        
+
         if (contentBlockSelect && previewDiv) {
             contentBlockSelect.addEventListener('change', function() {
                 const selectedOption = this.options[this.selectedIndex];
                 const blockId = this.value;
                 const blockName = selectedOption ? selectedOption.getAttribute('data-name') : '';
-                
+
                 const nameInput = blockElement.querySelector('#content-block-name');
                 if (nameInput) {
                     nameInput.value = blockName;
                 }
-                
+
                 if (blockId && previewName && previewId) {
                     previewName.textContent = blockName;
                     previewId.textContent = blockId;
@@ -23,19 +23,19 @@ document.addEventListener('DOMContentLoaded', function() {
                 } else {
                     previewDiv.style.display = 'none';
                 }
-                
+
                 if (typeof updatePostBlockPreview === 'function') {
                     updatePostBlockPreview(blockId);
                 }
             });
         }
     }
-    
+
     document.querySelectorAll('.post-block[data-block-type="ContentBlockPostBlock"]').forEach(blockElement => {
         const blockId = blockElement.getAttribute('data-block-id');
         updateContentBlockPreview(blockId, blockElement);
     });
-    
+
     if (typeof MutationObserver !== 'undefined') {
         const observer = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {
@@ -48,7 +48,7 @@ document.addEventListener('DOMContentLoaded', function() {
                                 updateContentBlockPreview(blockId, node);
                             }
                         }
-                        
+
                         const newBlocks = node.querySelectorAll ? node.querySelectorAll('.post-block[data-block-type="ContentBlockPostBlock"]') : [];
                         newBlocks.forEach(blockElement => {
                             const blockId = blockElement.getAttribute('data-block-id');
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
             });
         });
-        
+
         observer.observe(document.body, {
             childList: true,
             subtree: true

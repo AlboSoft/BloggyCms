@@ -2,15 +2,8 @@
 
 namespace profile\actions;
 
-/**
-* Действие завершения указанной сессии пользователя
-*/
 class TerminateSession extends ProfileAction {
 
-    /**
-    * Метод выполнения завершения сессии
-    * @return void
-    */
     public function execute() {
         header('Content-Type: application/json; charset=utf-8');
 

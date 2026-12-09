@@ -5,7 +5,7 @@ class UsersSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_USERS_SETTINGS_FIELDSET_GENERAL, [
-                'icon' => 'bi bi-palette',
+                'icon' => 'palette',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::checkbox('show_filter', [
@@ -29,12 +29,31 @@ class UsersSettings {
                         'hint' => LANG_CONTROLLER_USERS_SETTINGS_SHOW_LAST_ACHIEVEMENT_HINT,
                         'default' => true,
                         'switch' => true
+                    ]),
+                    \FieldFactory::checkbox('show_banned_users', [
+                        'title' => LANG_CONTROLLER_USERS_SETTINGS_SHOW_BANNED_USERS,
+                        'hint' => LANG_CONTROLLER_USERS_SETTINGS_SHOW_BANNED_USERS_HINT,
+                        'default' => true,
+                        'switch' => true
+                    ]),
+                    \FieldFactory::checkbox('hide_users_list_from_guests', [
+                        'title' => LANG_CONTROLLER_USERS_SETTINGS_HIDE_LIST_FROM_GUESTS,
+                        'hint' => LANG_CONTROLLER_USERS_SETTINGS_HIDE_LIST_FROM_GUESTS_HINT,
+                        'default' => false,
+                        'switch' => true
+                    ]),
+                    \FieldFactory::checkbox('admin_profile_for_guests', [
+                        'title' => LANG_CONTROLLER_USERS_SETTINGS_ADMIN_PROFILE_FOR_GUESTS,
+                        'hint' => LANG_CONTROLLER_USERS_SETTINGS_ADMIN_PROFILE_FOR_GUESTS_HINT,
+                        'default' => false,
+                        'switch' => true,
+                        'show' => 'field:hide_users_list_from_guests'
                     ])
                 ]
             ]),
-            
+
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

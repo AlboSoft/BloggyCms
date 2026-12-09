@@ -60,7 +60,7 @@ class ListBlockAdmin {
 
     addListItem() {
         if (!this.itemsContainer) return;
-        
+
         const newItem = document.createElement('div');
         newItem.className = 'list-item card mb-2';
         newItem.innerHTML = `
@@ -68,7 +68,7 @@ class ListBlockAdmin {
                 <div class="row align-items-center">
                     <div class="col-1 text-center">
                         <span class="list-item-handle text-muted">
-                            <i class="bi bi-grip-vertical"></i>
+                            ${bloggyIcon('grip-vertical', '1em', 'currentColor')}
                         </span>
                     </div>
                     <div class="col-9">
@@ -80,7 +80,7 @@ class ListBlockAdmin {
                     </div>
                     <div class="col-2 text-end">
                         <button type="button" class="btn btn-danger btn-sm remove-list-item">
-                            <i class="bi bi-trash"></i>
+                            ${bloggyIcon('trash', '1em', 'currentColor')}
                         </button>
                     </div>
                 </div>
@@ -97,7 +97,7 @@ class ListBlockAdmin {
 
     removeListItem(itemElement) {
         if (!this.itemsContainer) return;
-        
+
         const items = this.itemsContainer.querySelectorAll('.list-item');
         if (items.length > 1) {
             itemElement.remove();
@@ -108,9 +108,9 @@ class ListBlockAdmin {
 
     updateItemsOrder() {
         if (!this.itemsContainer) return;
-        
+
         const items = this.itemsContainer.querySelectorAll('.list-item');
-        
+
         items.forEach((item, index) => {
             const input = item.querySelector('input[name^="content[items]"]');
             if (input) {
@@ -122,10 +122,10 @@ class ListBlockAdmin {
 
     toggleRemoveButtons() {
         if (!this.itemsContainer) return;
-        
+
         const items = this.itemsContainer.querySelectorAll('.list-item');
         const removeButtons = this.itemsContainer.querySelectorAll('.remove-list-item');
-        
+
         removeButtons.forEach(button => {
             button.disabled = items.length <= 1;
         });
@@ -133,15 +133,15 @@ class ListBlockAdmin {
 
     updateListTypeIndicator() {
         if (!this.listTypeSelect) return;
-        
+
         const type = this.listTypeSelect.value;
         const indicator = this.listTypeSelect.nextElementSibling;
-        
+
         if (indicator && indicator.classList.contains('form-text')) {
             if (type === 'ul') {
-                indicator.innerHTML = '<i class="bi bi-dot text-danger"></i> Маркированный список (точки)';
+                indicator.innerHTML = '' + bloggyIcon('dot', '1em', 'currentColor', 'text-danger') + ' Маркированный список (точки)';
             } else {
-                indicator.innerHTML = '<i class="bi bi-1-circle text-success"></i> Нумерованный список (цифры)';
+                indicator.innerHTML = '' + bloggyIcon('1-circle', '1em', 'currentColor', 'text-success') + ' Нумерованный список (цифры)';
             }
         }
     }
@@ -157,7 +157,7 @@ class ListBlockAdmin {
             }
         });
     }
-    
+
 }
 
 document.addEventListener('DOMContentLoaded', function() {

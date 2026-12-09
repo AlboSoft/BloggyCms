@@ -2,34 +2,30 @@
 
 namespace posts\actions;
 
-/**
-* Действие загрузки изображений для блоков контента 
-* @package posts\actions
-*/
 class UploadBlockImage extends PostAction {
-    
-    /**
-    * Метод выполнения загрузки изображения для блока
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
+
+            if (class_exists('PostAuthoringHelper') && !\PostAuthoringHelper::canCreatePosts()) {
+                throw new \Exception(LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION);
+            }
 
             if (!isset($_FILES['block_image']) || $_FILES['block_image']['error'] !== UPLOAD_ERR_OK) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADBLOCKIMAGE_UPLOAD_ERROR);
             }
 
             $file = $_FILES['block_image'];
-            
+
             $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
             $fileType = mime_content_type($file['tmp_name']);
             if (!in_array($fileType, $allowedTypes)) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADBLOCKIMAGE_INVALID_TYPE);
             }
-            
+
             if ($file['size'] > 10 * 1024 * 1024) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADBLOCKIMAGE_FILE_TOO_LARGE);
             }

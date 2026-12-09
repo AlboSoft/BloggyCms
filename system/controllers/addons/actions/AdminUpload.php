@@ -2,17 +2,10 @@
 
 namespace addons\actions;
 
-/**
-* Действие безопасной загрузки и установки пакета с защитой от Zip-Slip и авто-откатом (rollback)
-* @package addons\actions
-*/
 class AdminUpload extends AddonAction {
 
     const TEMP_DIR = UPLOADS_PATH . '/temp_addon/';
 
-    /**
-    * Разрешённые корневые директории внутри BASE_PATH, куда пакет может копировать файлы
-    */
     private const ALLOWED_TARGET_PREFIXES = [
         'system/controllers/',
         'system/fields/',
@@ -24,14 +17,36 @@ class AdminUpload extends AddonAction {
         'uploads/',
     ];
 
-    /**
-    * Критически защищённые пути, перезапись которых запрещена для любых пакетов
-    */
     private const PROTECTED_PREFIXES = [
         'system/core/',
         'system/config/',
         'install/',
         '.git/',
+    ];
+
+    private const CORE_ALLOWED_PREFIXES = [
+        'system/',
+        'templates/',
+    ];
+
+    private const CORE_PROTECTED_PATHS = [
+        'system/config/config.php',
+        'system/config/database.php',
+        'system/config/install.lock',
+        'system/config/addons/',
+        'system/logs/',
+        'system/backups/',
+        'system/temp/',
+        'uploads/',
+        'cache/',
+        'install/',
+        'update/',
+        '.git/',
+    ];
+
+    private const CORE_ALLOWED_ROOT_FILES = [
+        'index.php',
+        '.htaccess',
     ];
 
     public function execute() {
@@ -81,14 +96,22 @@ class AdminUpload extends AddonAction {
             $packageInfo = $this->parsePackageIni($extractPath . 'package.ini');
             $this->validatePackageType($packageInfo, $extractPath);
 
-            if ($packageInfo['type'] === 'update') {
+            $isCore = $packageInfo['type'] === 'core';
+
+            if ($isCore) {
+                $this->validateVersionForCore($packageInfo);
+
+                if (empty($_POST['confirm_core'])) {
+                    throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_CONFIRM_REQUIRED);
+                }
+            } elseif ($packageInfo['type'] === 'update') {
                 $this->validateVersionForUpdate($packageInfo);
             } else {
                 $this->validateVersionForInstall($packageInfo);
             }
 
             $filesRoot = $extractPath . 'files/';
-            $relativeFiles = $this->collectAndValidatePackageFiles($filesRoot);
+            $relativeFiles = $this->collectAndValidatePackageFiles($filesRoot, $isCore);
 
             $rollbackState = [
                 'created_files' => [],
@@ -100,8 +123,13 @@ class AdminUpload extends AddonAction {
             try {
                 $this->deployFilesWithBackup($filesRoot, $relativeFiles, $rollbackState);
                 $this->executeInstallScript($extractPath, $packageInfo);
-                $this->registerPackage($packageInfo);
-                $this->saveAddonManifest($packageInfo, $relativeFiles, $extractPath);
+
+                if ($isCore) {
+                    $this->finalizeCoreUpdate($packageInfo, $relativeFiles, $rollbackState);
+                } else {
+                    $this->registerPackage($packageInfo);
+                    $this->saveAddonManifest($packageInfo, $relativeFiles, $extractPath);
+                }
             } catch (\Throwable $installErr) {
                 $this->rollbackChanges($rollbackState);
                 throw $installErr;
@@ -124,9 +152,6 @@ class AdminUpload extends AddonAction {
         }
     }
 
-    /**
-    * Безопасная распаковка ZIP без Zip-Slip, симлинков и zip-bomb
-    */
     public static function safeExtractZip(string $zipPath, string $extractPath): void {
         if (!class_exists('ZipArchive')) {
             throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_NO_ZIPARCHIVE);
@@ -215,10 +240,7 @@ class AdminUpload extends AddonAction {
         }
     }
 
-    /**
-    * Проверяет все пути внутри files/ против белых/чёрных списков перед копированием в BASE_PATH
-    */
-    private function collectAndValidatePackageFiles(string $filesRoot): array {
+    private function collectAndValidatePackageFiles(string $filesRoot, bool $isCore = false): array {
         $relativeFiles = [];
         $realRoot = realpath($filesRoot);
         if ($realRoot === false) {
@@ -238,28 +260,52 @@ class AdminUpload extends AddonAction {
                 continue;
             }
             $rel = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($realRoot))), '/');
-            if ($rel === '' || preg_match('#(^|/)\.\.(/|$)#', $rel) || strpos($rel, '.') === 0) {
+            $isRootFile = in_array($rel, self::CORE_ALLOWED_ROOT_FILES, true);
+
+            if ($rel === '' || preg_match('#(^|/)\.\.(/|$)#', $rel) ||
+                (strpos($rel, '.') === 0 && !$isRootFile)) {
                 throw new \Exception('Forbidden file path in package: ' . $rel);
             }
 
-            foreach (self::PROTECTED_PREFIXES as $protected) {
-                if (strpos($rel, $protected) === 0) {
-                    throw new \Exception('Package cannot modify protected directory: ' . $protected);
+            if ($isCore) {
+
+                foreach (self::CORE_PROTECTED_PATHS as $protected) {
+                    if (strpos($rel, $protected) === 0) {
+                        throw new \Exception('Core package cannot modify protected path: ' . $protected);
+                    }
+                }
+
+                $allowed = $isRootFile;
+                if (!$allowed) {
+                    foreach (self::CORE_ALLOWED_PREFIXES as $prefix) {
+                        if (strpos($rel, $prefix) === 0) {
+                            $allowed = true;
+                            break;
+                        }
+                    }
+                }
+                if (!$allowed) {
+                    throw new \Exception('Target path is outside allowed core directories: ' . $rel);
+                }
+            } else {
+                foreach (self::PROTECTED_PREFIXES as $protected) {
+                    if (strpos($rel, $protected) === 0) {
+                        throw new \Exception('Package cannot modify protected directory: ' . $protected);
+                    }
+                }
+
+                $allowed = false;
+                foreach (self::ALLOWED_TARGET_PREFIXES as $prefix) {
+                    if (strpos($rel, $prefix) === 0) {
+                        $allowed = true;
+                        break;
+                    }
+                }
+                if (!$allowed) {
+                    throw new \Exception('Target path is outside allowed addon directories: ' . $rel);
                 }
             }
 
-            $allowed = false;
-            foreach (self::ALLOWED_TARGET_PREFIXES as $prefix) {
-                if (strpos($rel, $prefix) === 0) {
-                    $allowed = true;
-                    break;
-                }
-            }
-            if (!$allowed) {
-                throw new \Exception('Target path is outside allowed addon directories: ' . $rel);
-            }
-
-            // Внутри uploads/ запрещены любые исполняемые скрипты
             if (strpos($rel, 'uploads/') === 0 &&
                 preg_match('/\.(?:php\d*|phtml|phar|phps|cgi|pl|py|sh|htaccess)$/i', $rel)) {
                 throw new \Exception('Executable files are not allowed inside uploads/: ' . $rel);
@@ -271,9 +317,6 @@ class AdminUpload extends AddonAction {
         return $relativeFiles;
     }
 
-    /**
-    * Копирует проверенные файлы в BASE_PATH с полным сохранением структуры бэкапа для отката
-    */
     private function deployFilesWithBackup(string $filesRoot, array $relativeFiles, array &$rollbackState): void {
         $realBase = realpath(BASE_PATH);
         if ($realBase === false) {
@@ -324,12 +367,13 @@ class AdminUpload extends AddonAction {
             if (!copy($src, $dst)) {
                 throw new \Exception('Failed to copy addon file: ' . $rel);
             }
+
+            if (function_exists('opcache_invalidate')) {
+                @opcache_invalidate($dst, true);
+            }
         }
     }
 
-    /**
-    * Откатывает файловые изменения, если установка или install.php завершились ошибкой
-    */
     private function rollbackChanges(?array $rollbackState): void {
         if (!$rollbackState) {
             return;
@@ -359,9 +403,6 @@ class AdminUpload extends AddonAction {
         }
     }
 
-    /**
-    * Сохраняет манифест установленных файлов и uninstall.php для последующего чистого удаления
-    */
     private function saveAddonManifest(array $packageInfo, array $relativeFiles, string $extractPath): void {
         $sysName = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$packageInfo['system_name']);
         if ($sysName === '') {
@@ -497,7 +538,11 @@ class AdminUpload extends AddonAction {
                 : $data['description']['text'];
         }
 
-        if (isset($data['install'])) {
+        if (isset($data['core'])) {
+
+            $result['type'] = 'core';
+            $result['core_info'] = $data['core'];
+        } elseif (isset($data['install'])) {
             $result['type'] = 'install';
             $result['install_info'] = $data['install'];
         } elseif (isset($data['update'])) {
@@ -507,7 +552,25 @@ class AdminUpload extends AddonAction {
             throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_MISSING_INSTALL_OR_UPDATE);
         }
 
-        if ($result['type'] === 'install') {
+        if ($result['type'] === 'core') {
+            if (empty($data['core']['update'])) {
+                throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INVALID_CORE_TYPE);
+            }
+            $from = trim((string)($data['core']['from'] ?? ''));
+            $to = trim((string)($data['core']['to'] ?? ''));
+            if ($from === '' || $to === '') {
+                throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_MISSING_VERSIONS);
+            }
+            if ($to !== $versionString) {
+                throw new \Exception(sprintf(
+                    LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_VERSION_MISMATCH,
+                    $to,
+                    $versionString
+                ));
+            }
+            $result['core_from'] = $from;
+            $result['core_to'] = $to;
+        } elseif ($result['type'] === 'install') {
             if (empty($data['install']['type']) || $data['install']['type'] !== 'install') {
                 throw new \Exception(LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_INVALID_INSTALL_TYPE);
             }
@@ -555,6 +618,151 @@ class AdminUpload extends AddonAction {
                 $packageInfo['title']
             ));
         }
+    }
+
+    private function validateVersionForCore($packageInfo) {
+        $from = (string)($packageInfo['core_from'] ?? '');
+        $to = (string)($packageInfo['core_to'] ?? '');
+
+        if (!version_compare($to, $from, '>')) {
+            throw new \Exception(sprintf(
+                LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_NOT_NEWER,
+                $from,
+                $to
+            ));
+        }
+
+        $current = class_exists('VersionHelper') ? (string)\VersionHelper::getVersion() : '';
+        if ($current !== '' && $from !== $current) {
+            throw new \Exception(sprintf(
+                LANG_CONTROLLER_ADDONS_ACTION_UPLOAD_CORE_FROM_MISMATCH,
+                $from,
+                $current
+            ));
+        }
+    }
+
+    private function finalizeCoreUpdate(array &$packageInfo, array $relativeFiles, array $rollbackState): void {
+        $to = (string)$packageInfo['core_to'];
+        $from = (string)$packageInfo['core_from'];
+
+        $this->syncCoreVersion($packageInfo);
+        $opcacheCleared = $this->clearOpcache();
+        $backupDir = $this->storeCoreBackup($packageInfo, $rollbackState);
+
+        $logDir = BASE_PATH . '/system/logs';
+        if (!is_dir($logDir)) {
+            @mkdir($logDir, 0755, true);
+        }
+        $line = sprintf(
+            "[%s] ядро %s -> %s, файлов: %d, opcache: %s, бэкап: %s\n",
+            date('Y-m-d H:i:s'),
+            $from,
+            $to,
+            count($relativeFiles),
+            $opcacheCleared ? 'сброшен' : 'недоступен',
+            $backupDir !== '' ? $backupDir : '—'
+        );
+        @file_put_contents($logDir . '/core_updates.log', $line, FILE_APPEND | LOCK_EX);
+
+        $packageInfo['core_backup_path'] = $backupDir;
+        $packageInfo['core_opcache_cleared'] = $opcacheCleared;
+    }
+
+    private function clearOpcache(): bool {
+        if (!function_exists('opcache_reset')) {
+            return false;
+        }
+
+        return (bool)@opcache_reset();
+    }
+
+    private function syncCoreVersion(array $packageInfo): void {
+        $file = BASE_PATH . '/system/config/version.ini';
+        $major = (int)$packageInfo['version_major'];
+        $minor = (int)$packageInfo['version_minor'];
+        $patch = (int)$packageInfo['version_build'];
+
+        if (is_file($file)) {
+            $data = @parse_ini_file($file, true);
+            if (is_array($data) && isset($data['version'])) {
+                $v = $data['version'];
+                if ((int)($v['major'] ?? -1) === $major &&
+                    (int)($v['minor'] ?? -1) === $minor &&
+                    (int)($v['patch'] ?? -1) === $patch) {
+                    return;
+                }
+            }
+        }
+
+        $content = "[version]\n"
+            . "major = {$major}\n"
+            . "minor = {$minor}\n"
+            . "patch = {$patch}\n"
+            . "suffix = \"\"\n"
+            . "build = " . (int)($packageInfo['version_build']) . "\n"
+            . "date = " . date('Y-m-d') . "\n"
+            . "name = \"Stable\"\n";
+
+        if (is_file($file)) {
+            $backup = BASE_PATH . '/system/backups/version-' . date('Ymd-His') . '.ini';
+            if (!is_dir(dirname($backup))) {
+                @mkdir(dirname($backup), 0755, true);
+            }
+            @copy($file, $backup);
+        }
+
+        @file_put_contents($file, $content, LOCK_EX);
+    }
+
+    private function storeCoreBackup(array $packageInfo, array $rollbackState): string {
+        $source = $rollbackState['backup_dir'] ?? '';
+        if ($source === '' || !is_dir($source)) {
+            return '';
+        }
+
+        $target = BASE_PATH . '/system/backups/core-' . $packageInfo['core_to'] . '-' . date('Ymd-His');
+        if (!@mkdir($target, 0755, true) && !is_dir($target)) {
+            return '';
+        }
+
+        $copied = 0;
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($source, \FilesystemIterator::SKIP_DOTS),
+            \RecursiveIteratorIterator::SELF_FIRST
+        );
+        foreach ($iterator as $item) {
+            $rel = ltrim(str_replace('\\', '/', substr($item->getPathname(), strlen($source))), '/');
+            if ($rel === '') {
+                continue;
+            }
+            $dest = $target . '/' . $rel;
+            if ($item->isDir()) {
+                if (!is_dir($dest)) {
+                    @mkdir($dest, 0755, true);
+                }
+                continue;
+            }
+            if (!is_dir(dirname($dest))) {
+                @mkdir(dirname($dest), 0755, true);
+            }
+            if (@copy($item->getPathname(), $dest)) {
+                $copied++;
+            }
+        }
+
+        @file_put_contents(
+            $target . '/README.txt',
+            "Резервная копия файлов перед обновлением ядра.\n"
+            . "Версия до обновления: {$packageInfo['core_from']}\n"
+            . "Версия после обновления: {$packageInfo['core_to']}\n"
+            . "Дата: " . date('Y-m-d H:i:s') . "\n"
+            . "Скопировано файлов: {$copied}\n\n"
+            . "Откат: скопируйте содержимое этого каталога в корень сайта,\n"
+            . "затем верните system/config/version.ini к прежней версии.\n"
+        );
+
+        return $target;
     }
 
     private function validateVersionForUpdate($packageInfo) {

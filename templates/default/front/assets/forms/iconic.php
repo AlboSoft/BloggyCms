@@ -1,9 +1,5 @@
 <?php
-/**
- * @name С Bootstrap иконками
- * @description Шаблон формы с SVG иконками из набора Bootstrap
- * @version 1.0.0
- */
+
 ?>
 
 <?php echo add_frontend_css('/templates/default/front/assets/forms/css/iconic.css'); ?>
@@ -18,15 +14,15 @@
             <h2><?php echo html($formName); ?></h2>
         </div>
         <?php } ?>
-        
+
         <form action="<?php echo html($actionUrl); ?>" method="POST" class="modern-form" enctype="multipart/form-data" id="form-<?php echo html($formSlug); ?>" data-ajax="true">
-            
+
             <input type="hidden" name="form_id" value="<?php echo html($formId); ?>">
             <input type="hidden" name="form_slug" value="<?php echo html($formSlug); ?>">
             <?php if (!empty($csrfToken)) { ?>
                 <input type="hidden" name="csrf_token" value="<?php echo html($csrfToken); ?>">
             <?php } ?>
-            
+
             <?php 
             $fieldIcons = [
                 'text' => 'file-earmark',
@@ -42,11 +38,11 @@
                 'password' => 'lock'
             ];
             ?>
-            
+
             <?php foreach ($structure as $field) { ?>
                 <?php if ($field['type'] === 'hidden') { ?>
-                    <input type="hidden" 
-                           name="<?php echo html($field['name']); ?>" 
+                    <input type="hidden"
+                           name="<?php echo html($field['name']); ?>"
                            value="<?php echo html($field['default_value'] ?? ''); ?>">
                 <?php } elseif ($field['type'] === 'submit') { ?>
                     <?php if (!empty($captchaHtml)) { ?>
@@ -73,14 +69,14 @@
                                 </span>
                             </label>
                         <?php } ?>
-                        
+
                         <div class="field-input-wrapper">
                             <?php
                                 $value = html($field['default_value'] ?? '');
                                 $placeholder = html($field['placeholder'] ?? '');
                                 $required = !empty($field['required']) ? 'required' : '';
                             ?>
-                            
+
                             <?php if (in_array($field['type'], ['text', 'email', 'tel', 'number', 'password', 'date'])) { ?>
                                 <input type="<?php echo html($field['type']); ?>" id="field-<?php echo html($field['name']); ?>" name="<?php echo html($field['name']); ?>" value="<?php echo $value; ?>" placeholder="<?php echo $placeholder; ?>" <?php echo $required; ?>>
                             <?php } elseif ($field['type'] === 'textarea') { ?>
@@ -103,7 +99,7 @@
                                 <input type="file" name="<?php echo html($field['name']); ?>" <?php echo $required; ?>>
                             <?php } ?>
                         </div>
-                        
+
                         <?php if (!empty($options['show_descriptions']) && !empty($field['description'])) { ?>
                             <small class="field-hint"><?php echo html($field['description']); ?></small>
                         <?php } ?>

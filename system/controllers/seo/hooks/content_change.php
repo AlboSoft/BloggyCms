@@ -1,18 +1,12 @@
 <?php
 
-/**
-* Хук для обработки изменений контента
-* Вызывается при создании, обновлении, удалении постов, страниц, категорий, тегов
-* @param string $event Название события
-* @param array $data Данные события
-*/
 class onSeoContentChange {
-    
+
     public function run($event, $data) {
         $url = null;
         $contentType = null;
         $contentId = null;
-        
+
         switch ($event) {
             case 'post.created':
             case 'post.updated':
@@ -29,7 +23,7 @@ class onSeoContentChange {
                     $url = href_to_abs('post', ($data['slug'] ?? '') . '.html');
                 }
                 break;
-                
+
             case 'page.created':
             case 'page.updated':
             case 'page.deleted':
@@ -44,7 +38,7 @@ class onSeoContentChange {
                     $url = href_to_abs('page', ($data['slug'] ?? '') . '.html');
                 }
                 break;
-                
+
             case 'category.created':
             case 'category.updated':
             case 'category.deleted':
@@ -59,7 +53,7 @@ class onSeoContentChange {
                     $url = href_to_abs('category', $data['slug'] ?? '');
                 }
                 break;
-                
+
             case 'tag.created':
             case 'tag.updated':
             case 'tag.deleted':
@@ -75,7 +69,7 @@ class onSeoContentChange {
                 }
                 break;
         }
-        
+
         if ($url && class_exists('SeoModel')) {
             $db = Database::getInstance();
             $seoModel = new SeoModel($db);

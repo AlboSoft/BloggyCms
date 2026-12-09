@@ -1,38 +1,27 @@
 <?php
 
-/**
-* Поле типа "цвет" для системы полей
-* Использует библиотеку Pickr (https://github.com/simonwep/pickr)
-* @package Fields
-* @extends Field
-*/
 class FieldColor extends Field {
-    
-    /**
-    * Рендерит HTML-код поля для выбора цвета 
-    * @param mixed $currentValue Текущее значение поля (HEX-код цвета)
-    * @return string HTML-код поля
-    */
+
     public function render($currentValue = null) {
         $value = $currentValue !== null ? $currentValue : $this->options['default'];
-        
+
         add_admin_css('templates/default/admin/assets/css/pickr/monolith.min.css');
         add_admin_js('templates/default/admin/assets/js/pickr/pickr.min.js');
-        
+
         $fieldId = 'color-picker-' . $this->name . '-' . uniqid();
         $pickrOptions = $this->getPickrOptions();
         $pickrOptionsJson = json_encode($pickrOptions);
         $config = [
             'iconsPath' => BASE_URL . '/templates/default/admin/icons/'
         ];
-        
+
         static $configAdded = false;
         if (!$configAdded) {
             admin_bottom_js('<script>window.pickrConfig = ' . json_encode($config) . ';</script>');
             add_admin_js('templates/default/admin/assets/js/pickr/pickr-init.js');
             $configAdded = true;
         }
-        
+
         $fieldHtml = sprintf(
             '<input type="text" 
                    name="settings[%s]" 
@@ -48,14 +37,10 @@ class FieldColor extends Field {
             htmlspecialchars($value),
             htmlspecialchars($pickrOptionsJson)
         );
-        
+
         return $this->renderFieldGroup($fieldHtml);
     }
-    
-    /**
-    * Получает настройки для Pickr 
-    * @return array
-    */
+
     protected function getPickrOptions() {
         $defaultOptions = [
             'showInput' => true,
@@ -69,11 +54,11 @@ class FieldColor extends Field {
                 '#ffc107', '#198754', '#20c997', '#0dcaf0', '#6c757d', '#343a40'
             ]
         ];
-        
+
         if (isset($this->options['pickr']) && is_array($this->options['pickr'])) {
             return array_merge($defaultOptions, $this->options['pickr']);
         }
-        
+
         if (isset($this->options['preset'])) {
             switch ($this->options['preset']) {
                 case 'basic':
@@ -82,7 +67,7 @@ class FieldColor extends Field {
                         'showAlpha' => false,
                         'palette' => []
                     ];
-                    
+
                 case 'advanced':
                     return [
                         'showInput' => true,
@@ -90,7 +75,7 @@ class FieldColor extends Field {
                         'allowEmpty' => true,
                         'palette' => $defaultOptions['palette']
                     ];
-                    
+
                 case 'material':
                     return [
                         'showInput' => true,
@@ -101,7 +86,7 @@ class FieldColor extends Field {
                             '#ffeb3b', '#ffc107', '#ff9800', '#ff5722', '#795548', '#9e9e9e'
                         ]
                     ];
-                    
+
                 case 'minimal':
                     return [
                         'showInput' => false,
@@ -112,7 +97,7 @@ class FieldColor extends Field {
                             '#ff0000', '#00ff00', '#0000ff'
                         ]
                     ];
-                    
+
                 case 'website':
                     return [
                         'showInput' => true,
@@ -123,12 +108,12 @@ class FieldColor extends Field {
                             '#20c997', '#0dcaf0', '#6c757d', '#343a40'
                         ]
                     ];
-                    
+
                 case 'full':
                     return $defaultOptions;
             }
         }
-        
+
         return $defaultOptions;
     }
 }

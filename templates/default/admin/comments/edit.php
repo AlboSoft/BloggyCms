@@ -15,10 +15,10 @@
             <form action="<?php echo ADMIN_URL; ?>/comments/edit/<?php echo $comment['id']; ?>" method="post">
                 <div class="mb-4">
                     <label class="form-label"><?php echo LANG_TEMPLATE_COMMENTS_EDIT_COMMENT_LABEL; ?></label>
-                    <textarea 
-                        name="content" 
-                        id="content" 
-                        rows="5" 
+                    <textarea
+                        name="content"
+                        id="content"
+                        rows="5"
                         class="form-control"
                         placeholder="<?php echo LANG_TEMPLATE_COMMENTS_EDIT_COMMENT_PLACEHOLDER; ?>"
                     ><?php echo html($comment['content']); ?></textarea>

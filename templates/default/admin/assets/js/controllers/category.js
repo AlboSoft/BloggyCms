@@ -9,7 +9,7 @@ if (typeof CategoriesManagement === 'undefined') {
             this.tableBody = document.getElementById('sortable-categories');
             this.allRows = document.querySelectorAll('#sortable-categories .sortable-item');
             this.originalCount = this.allRows.length;
-            
+
             this.init();
         }
 
@@ -27,7 +27,7 @@ if (typeof CategoriesManagement === 'undefined') {
         initSearch() {
             if (this.searchInput && this.clearButton) {
                 this.searchInput.addEventListener('input', this.performSearch.bind(this));
-                
+
                 this.clearButton.addEventListener('click', () => {
                     this.searchInput.value = '';
                     this.performSearch();
@@ -85,7 +85,7 @@ if (typeof CategoriesManagement === 'undefined') {
                 ghostClass: 'sortable-ghost',
                 chosenClass: 'sortable-chosen',
                 dragClass: 'sortable-drag',
-                
+
                 onEnd: (evt) => {
                     this.updateCategoriesOrder();
                 }
@@ -95,34 +95,34 @@ if (typeof CategoriesManagement === 'undefined') {
         updateCategoriesOrder() {
             const categoryRows = document.querySelectorAll('#sortable-categories .sortable-item');
             const orderData = [];
-            
+
             categoryRows.forEach((row, index) => {
                 const categoryId = row.getAttribute('data-category-id');
                 const orderNumber = index + 1;
-                
+
                 const badge = row.querySelector('.badge.bg-secondary');
                 if (badge) {
                     badge.textContent = orderNumber;
                 }
-                
+
                 orderData.push({
                     id: categoryId,
                     order: orderNumber
                 });
             });
-            
+
             this.sendOrderToServer(orderData);
         }
 
         async sendOrderToServer(orderData) {
             const submitBtn = document.querySelector('button[type="submit"]');
             const originalText = submitBtn ? submitBtn.innerHTML : '';
-            
+
             if (submitBtn) {
-                submitBtn.innerHTML = `<i class="bi bi-arrow-repeat spinner"></i> ${lang === 'ru' ? 'Сохранение...' : 'Saving...'}`;
+                submitBtn.innerHTML = `${bloggyIcon('arrow-repeat', '1em', 'currentColor', 'spinner')} ${lang === 'ru' ? 'Сохранение...' : 'Saving...'}`;
                 submitBtn.disabled = true;
             }
-            
+
             try {
                 const response = await fetch(`${this.adminUrl}/categories/reorder`, {
                     method: 'POST',
@@ -133,7 +133,7 @@ if (typeof CategoriesManagement === 'undefined') {
                 });
 
                 const data = await response.json();
-                
+
                 if (data.success) {
                     this.showNotification(lang === 'ru' ? 'Порядок категорий успешно обновлен' : 'Category order updated successfully', 'success');
                 } else {
@@ -155,21 +155,21 @@ if (typeof CategoriesManagement === 'undefined') {
             document.querySelectorAll('.custom-notification').forEach(notification => {
                 notification.remove();
             });
-            
+
             const alertClass = type === 'success' ? 'alert-success bg-success text-white' : 'alert-danger';
-            const icon = type === 'success' ? 'bi-check-circle' : 'bi-exclamation-triangle';
-            
+            const icon = type === 'success' ? 'check-circle' : 'exclamation-triangle';
+
             const notification = document.createElement('div');
             notification.className = `alert ${alertClass} alert-dismissible fade show custom-notification position-fixed`;
             notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
             notification.innerHTML = `
-                <i class="bi ${icon} me-2"></i>
+                ${bloggyIcon(icon, '1em', 'currentColor', 'me-2')}
                 ${message}
                 <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
             `;
-            
+
             document.body.appendChild(notification);
-            
+
             setTimeout(() => {
                 if (notification.parentNode) {
                     notification.remove();

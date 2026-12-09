@@ -6,7 +6,7 @@ class DocsSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_DOCS_SETTINGS_FIELDSET_GENERAL, [
-                'icon' => 'bi bi-book',
+                'icon' => 'book',
                 'columns' => '12',
                 'fields' => [
                     \FieldFactory::alert('docs_info', [

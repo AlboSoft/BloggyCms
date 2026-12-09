@@ -33,7 +33,7 @@ class CtaBlock extends BaseHtmlBlock
     public function getSystemName(): string       { return 'CtaBlock'; }
     public function getDescription(): string      { return 'Баннер с заголовком и кнопкой.'; }
     public function getShortDescription(): string { return 'Призыв к действию'; }
-    public function getIcon(): string             { return 'bi bi-hand-index-thumb'; }
+    public function getIcon(): string             { return 'hand-index-thumb'; }
     public function getAuthor(): string           { return 'Ваше имя'; }
     public function getVersion(): string          { return '1.0.0'; }
 
@@ -58,7 +58,7 @@ class CtaBlock extends BaseHtmlBlock
         $settings = array_merge($this->getDefaultSettings(), $currentSettings);
 
         return (string) new Fieldset('Содержимое', [
-            'icon'    => 'bi bi-megaphone',
+            'icon'    => 'megaphone',
             'columns' => '12',
             'fields'  => [
                 FieldFactory::string('title',    ['title' => 'Заголовок', 'value' => $settings['title']]),

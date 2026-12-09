@@ -2,16 +2,8 @@
 
 namespace posts\actions;
 
-/**
-* Действие проверки пароля для защищенных постов
-* @package posts\actions
-*/
 class CheckPassword extends PostAction {
 
-    /**
-    * Метод выполнения проверки пароля
-    * @return void
-    */
     public function execute() {
         $postId = isset($this->params['id']) ? (int)$this->params['id'] : 0;
 
@@ -50,9 +42,6 @@ class CheckPassword extends PostAction {
         }
     }
 
-    /**
-    * Разрешает редирект только внутри текущего сайта (защита от Open Redirect)
-    */
     private function sanitizeRedirectUrl(string $candidate, string $fallback): string {
         $candidate = trim($candidate);
         if ($candidate === '' || preg_match('/[\r\n\0]/', $candidate)) {

@@ -31,6 +31,8 @@ templates/default/
 ├── admin/                      # панель управления
 │   ├── layout.php              # каркас админки
 │   └── assets/                 # CSS/JS/иконки админки
+│       ├── icons/bs.svg        # SVG-спрайт иконок (используют и админка, и фронт)
+│       └── js/bloggy-icons.js  # JS-двойник bloggy_icon(): window.bloggyIcon()
 ├── 404.php                     # страница «не найдено»
 └── 500.php                     # страница ошибки сервера
 ```
@@ -47,6 +49,8 @@ templates/default/
 
 > [!NOTE]
 > Админка всегда использует тему `default`. Менять её оформление переключением `site_template` нельзя — это отдельная папка `templates/default/admin`.
+>
+> Общие для фронта и админки библиотеки хранятся в `templates/default/admin/assets/` — так уже устроены фавикон (`admin/assets/img/favicon.png`), SVG-спрайт иконок и `admin/assets/js/bloggy-icons.js`. Фронт подключает их по прямому пути; отдельного каталога `templates/default/assets/` в структуре нет.
 
 ---
 
@@ -62,6 +66,7 @@ templates/default/
 | Страницу «Не найдено» | `404.php` |
 | Текст письма восстановления пароля | `system/languages/<локаль>/helpers.php` (`LANG_ACTION_AUTH_RESETPASSWORD_EMAIL_*`) |
 | Мелкие скрипты | `front/assets/js/`, через `front_js()` |
+| Иконки в разметке | `bloggy_icon('bs', 'bell', 20)` в PHP, `bloggyIcon('bell')` в JS — спрайт `admin/assets/icons/` |
 
 > [!TIP]
 > Начните с HTML-блоков и настроек — 80 % оформления меняется без правки файлов темы.
@@ -85,7 +90,7 @@ templates/default/
 - экранируйте вывод через `html()`.
 
 > [!NOTE]
-> Обновление движка не затрагивает вашу тему: файлы в `templates/` не перезаписываются. Но если меняется API шаблонов, может потребоваться адаптация — следите за примечаниями к релизам.
+> Обновление движка заменяет **только** `templates/default`. Ваша тема в `templates/<своя>` не перезаписывается — но если меняется API шаблонов, её может потребоваться адаптировать: следите за примечаниями к релизам.
 
 ---
 

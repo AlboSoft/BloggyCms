@@ -2,28 +2,24 @@
 
 namespace posts\actions;
 
-/**
-* Действие загрузки главного изображения (обложки) для поста
-* @package posts\actions
-*/
 class UploadFeaturedImage extends PostAction {
-    
-    /**
-    * Метод выполнения загрузки главного изображения
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
+
+            if (class_exists('PostAuthoringHelper') && !\PostAuthoringHelper::canCreatePosts()) {
+                throw new \Exception(LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION);
+            }
 
             if (!isset($_FILES['featured_image']) || $_FILES['featured_image']['error'] !== UPLOAD_ERR_OK) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADFEATUREDIMAGE_UPLOAD_ERROR);
             }
 
             $file = $_FILES['featured_image'];
-            
+
             if ($file['size'] > 5 * 1024 * 1024) {
                 throw new \Exception(LANG_ACTION_POSTS_UPLOADFEATUREDIMAGE_FILE_TOO_LARGE);
             }

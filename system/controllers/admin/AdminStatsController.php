@@ -1,14 +1,10 @@
 <?php
 
-/**
-* Контроллер для получения статистических данных через AJAX
-* @package controllers\admin
-*/
 class AdminStatsController extends Controller {
-    
+
     private $postModel;
     private $commentModel;
-    
+
     public function __construct($db) {
         parent::__construct($db);
         $this->postModel = new PostModel($db);
@@ -17,26 +13,23 @@ class AdminStatsController extends Controller {
 
     protected $controllerInfo = [
         'name' => 'Панель управления',
-        'author' => 'BloggyCMS', 
+        'author' => 'BloggyCMS',
         'version' => '1.0.0',
         'has_settings' => true,
         'description' => 'Управление админ-панелью, блоками статистики и многим другим'
     ];
-    
-    /**
-    * Получение данных для графиков
-    */
+
     public function getStatsDataAction() {
         if (ob_get_level()) ob_clean();
-        
+
         header('Content-Type: application/json');
         header('X-Content-Type-Options: nosniff');
-        
+
         $type = $_GET['type'] ?? 'publications';
         $period = $_GET['period'] ?? 'month';
-        
+
         $data = [];
-        
+
         try {
             switch ($type) {
                 case 'publications':
@@ -60,24 +53,21 @@ class AdminStatsController extends Controller {
         } catch (Exception $e) {
             $data = ['error' => $e->getMessage()];
         }
-        
+
         echo json_encode($data, JSON_UNESCAPED_UNICODE);
         exit;
     }
-    
-    /**
-    * Статистика публикаций по дням/месяцам/годам
-    */
+
     private function getPublicationsStats($period) {
         $labels = [];
         $data = [];
-        
+
         switch ($period) {
             case 'week':
                 for ($i = 6; $i >= 0; $i--) {
                     $date = date('Y-m-d', strtotime("-$i days"));
                     $labels[] = date('d.m', strtotime($date));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM posts 
                         WHERE DATE(created_at) = ? AND status = 'published'",
@@ -86,12 +76,12 @@ class AdminStatsController extends Controller {
                     $data[] = (int)$count;
                 }
                 break;
-                
+
             case 'month':
                 for ($i = 29; $i >= 0; $i--) {
                     $date = date('Y-m-d', strtotime("-$i days"));
                     $labels[] = date('d.m', strtotime($date));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM posts 
                         WHERE DATE(created_at) = ? AND status = 'published'",
@@ -100,13 +90,13 @@ class AdminStatsController extends Controller {
                     $data[] = (int)$count;
                 }
                 break;
-                
+
             case 'quarter':
                 for ($i = 12; $i >= 0; $i--) {
                     $weekStart = date('Y-m-d', strtotime("-$i weeks"));
                     $weekEnd = date('Y-m-d', strtotime("-$i weeks +6 days"));
                     $labels[] = date('d.m', strtotime($weekStart)) . ' - ' . date('d.m', strtotime($weekEnd));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM posts 
                         WHERE created_at BETWEEN ? AND ? AND status = 'published'",
@@ -115,12 +105,12 @@ class AdminStatsController extends Controller {
                     $data[] = (int)$count;
                 }
                 break;
-                
+
             case 'year':
                 for ($i = 11; $i >= 0; $i--) {
                     $month = date('Y-m', strtotime("-$i months"));
                     $labels[] = date('M Y', strtotime($month));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM posts 
                         WHERE DATE_FORMAT(created_at, '%Y-%m') = ? AND status = 'published'",
@@ -129,7 +119,7 @@ class AdminStatsController extends Controller {
                     $data[] = (int)$count;
                 }
                 break;
-                
+
             case 'all':
             default:
                 $months = $this->db->fetchAll(
@@ -142,34 +132,34 @@ class AdminStatsController extends Controller {
                     ORDER BY month ASC
                     LIMIT 24"
                 );
-                
+
                 foreach ($months as $month) {
                     $labels[] = date('M Y', strtotime($month['month'] . '-01'));
                     $data[] = (int)$month['count'];
                 }
                 break;
         }
-        
+
         $total = (int)$this->db->fetchValue(
             "SELECT COUNT(*) FROM posts WHERE status = 'published'"
         );
-        
+
         $thisMonth = (int)$this->db->fetchValue(
             "SELECT COUNT(*) FROM posts 
             WHERE MONTH(created_at) = MONTH(NOW()) 
             AND YEAR(created_at) = YEAR(NOW())
             AND status = 'published'"
         );
-        
+
         $lastMonth = (int)$this->db->fetchValue(
             "SELECT COUNT(*) FROM posts 
             WHERE MONTH(created_at) = MONTH(NOW() - INTERVAL 1 MONTH)
             AND YEAR(created_at) = YEAR(NOW() - INTERVAL 1 MONTH)
             AND status = 'published'"
         );
-        
+
         $trend = $lastMonth > 0 ? round(($thisMonth - $lastMonth) / $lastMonth * 100, 1) : ($thisMonth > 0 ? 100 : 0);
-        
+
         return [
             'labels' => $labels,
             'data' => $data,
@@ -179,14 +169,11 @@ class AdminStatsController extends Controller {
             'trend' => $trend
         ];
     }
-    
-    /**
-    * Топ популярных постов (по просмотрам)
-    */
+
     private function getPopularPostsStats() {
         $limit = (int)($_GET['limit'] ?? 5);
         $limit = max(1, min(20, $limit));
-        
+
         $posts = $this->db->fetchAll(
             "SELECT id, title, slug, views, featured_image, created_at
             FROM posts 
@@ -194,17 +181,17 @@ class AdminStatsController extends Controller {
             ORDER BY views DESC
             LIMIT " . (int)$limit
         );
-        
+
         $labels = [];
         $data = [];
         $viewsTotal = 0;
-        
+
         foreach ($posts as $post) {
             $labels[] = mb_strlen($post['title']) > 30 ? mb_substr($post['title'], 0, 27) . '...' : $post['title'];
             $data[] = (int)$post['views'];
             $viewsTotal += (int)$post['views'];
         }
-        
+
         return [
             'labels' => $labels,
             'data' => $data,
@@ -212,14 +199,11 @@ class AdminStatsController extends Controller {
             'total_views' => $viewsTotal
         ];
     }
-    
-    /**
-    * Топ залайканных постов
-    */
+
     private function getLikedPostsStats() {
         $limit = (int)($_GET['limit'] ?? 5);
         $limit = max(1, min(20, $limit));
-        
+
         $posts = $this->db->fetchAll(
             "SELECT p.id, p.title, p.slug, p.likes_count, p.featured_image, p.created_at,
                     COUNT(DISTINCT pl.user_id) as actual_likes
@@ -230,18 +214,18 @@ class AdminStatsController extends Controller {
             ORDER BY actual_likes DESC, p.likes_count DESC
             LIMIT " . (int)$limit
         );
-        
+
         $labels = [];
         $data = [];
         $likesTotal = 0;
-        
+
         foreach ($posts as $post) {
             $likes = (int)($post['actual_likes'] ?: $post['likes_count']);
             $labels[] = mb_strlen($post['title']) > 30 ? mb_substr($post['title'], 0, 27) . '...' : $post['title'];
             $data[] = $likes;
             $likesTotal += $likes;
         }
-        
+
         return [
             'labels' => $labels,
             'data' => $data,
@@ -249,20 +233,17 @@ class AdminStatsController extends Controller {
             'total_likes' => $likesTotal
         ];
     }
-    
-    /**
-    * Статистика комментариев
-    */
+
     private function getCommentsStats($period) {
         $labels = [];
         $data = [];
-        
+
         switch ($period) {
             case 'week':
                 for ($i = 6; $i >= 0; $i--) {
                     $date = date('Y-m-d', strtotime("-$i days"));
                     $labels[] = date('d.m', strtotime($date));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM comments 
                         WHERE DATE(created_at) = ? AND status = 'approved'",
@@ -271,12 +252,12 @@ class AdminStatsController extends Controller {
                     $data[] = (int)$count;
                 }
                 break;
-                
+
             case 'month':
                 for ($i = 29; $i >= 0; $i--) {
                     $date = date('Y-m-d', strtotime("-$i days"));
                     $labels[] = date('d.m', strtotime($date));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM comments 
                         WHERE DATE(created_at) = ? AND status = 'approved'",
@@ -285,12 +266,12 @@ class AdminStatsController extends Controller {
                     $data[] = (int)$count;
                 }
                 break;
-                
+
             default:
                 for ($i = 11; $i >= 0; $i--) {
                     $month = date('Y-m', strtotime("-$i months"));
                     $labels[] = date('M Y', strtotime($month));
-                    
+
                     $count = $this->db->fetchValue(
                         "SELECT COUNT(*) FROM comments 
                         WHERE DATE_FORMAT(created_at, '%Y-%m') = ? AND status = 'approved'",
@@ -300,7 +281,7 @@ class AdminStatsController extends Controller {
                 }
                 break;
         }
-        
+
         $statusStats = $this->db->fetch(
             "SELECT 
                 SUM(CASE WHEN status = 'approved' THEN 1 ELSE 0 END) as approved,
@@ -308,7 +289,7 @@ class AdminStatsController extends Controller {
                 SUM(CASE WHEN status = 'spam' THEN 1 ELSE 0 END) as spam
             FROM comments"
         );
-        
+
         $topPosts = $this->db->fetchAll(
             "SELECT p.id, p.title, p.slug, COUNT(c.id) as comments_count
             FROM posts p
@@ -318,7 +299,7 @@ class AdminStatsController extends Controller {
             ORDER BY comments_count DESC
             LIMIT 5"
         );
-        
+
         return [
             'labels' => $labels,
             'data' => $data,
@@ -330,10 +311,7 @@ class AdminStatsController extends Controller {
             'top_posts' => $topPosts
         ];
     }
-    
-    /**
-    * Сводная статистика
-    */
+
     private function getSummaryStats() {
         $categoriesStats = $this->db->fetchAll(
             "SELECT c.name, COUNT(p.id) as posts_count
@@ -343,7 +321,7 @@ class AdminStatsController extends Controller {
             ORDER BY posts_count DESC
             LIMIT 10"
         );
-        
+
         $monthlyStats = $this->db->fetchAll(
             "SELECT 
                 DATE_FORMAT(created_at, '%Y-%m') as month,
@@ -354,7 +332,7 @@ class AdminStatsController extends Controller {
             GROUP BY DATE_FORMAT(created_at, '%Y-%m')
             ORDER BY month ASC"
         );
-        
+
         $userActivity = $this->db->fetch(
             "SELECT 
                 COUNT(DISTINCT user_id) as active_commenters
@@ -362,7 +340,7 @@ class AdminStatsController extends Controller {
             WHERE created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)
             AND user_id IS NOT NULL"
         );
-        
+
         return [
             'categories' => $categoriesStats,
             'monthly' => $monthlyStats,
@@ -370,14 +348,11 @@ class AdminStatsController extends Controller {
         ];
     }
 
-    /**
-    * Экспорт в HTML отчет
-    */
     public function exportHtmlAction() {
-        
+
         $period = $_GET['period'] ?? 'month';
         $type = $_GET['type'] ?? 'full';
-        
+
         $data = [];
         if ($type === 'full') {
             $data = $this->getFullReportData($period);
@@ -388,22 +363,19 @@ class AdminStatsController extends Controller {
         } elseif ($type === 'comments') {
             $data = $this->getCommentsReportData($period);
         }
-        
+
         $html = $this->renderHtmlReport($data, $type, $period);
-        
+
         $filename = 'statistics-report-' . date('Y-m-d-H-i') . '.html';
-        
+
         header('Content-Type: text/html; charset=utf-8');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
-        
+
         echo $html;
         exit;
     }
-    
-    /**
-    * Получение данных для полного отчета
-    */
+
     private function getFullReportData($period) {
         switch ($period) {
             case 'week': $days = 7; break;
@@ -411,40 +383,40 @@ class AdminStatsController extends Controller {
             case 'year': $days = 365; break;
             default: $days = 30;
         }
-        
+
         $dailyData = [];
         for ($i = $days - 1; $i >= 0; $i--) {
             $date = date('Y-m-d', strtotime("-$i days"));
             $dateLabel = date('d.m.Y', strtotime($date));
-            
+
             $postsCount = 0;
             $postsResult = $this->db->fetch(
                 "SELECT COUNT(*) as cnt FROM posts WHERE DATE(created_at) = ? AND status = 'published'",
                 [$date]
             );
             if ($postsResult) $postsCount = (int)$postsResult['cnt'];
-            
+
             $commentsCount = 0;
             $commentsResult = $this->db->fetch(
                 "SELECT COUNT(*) as cnt FROM comments WHERE DATE(created_at) = ? AND status = 'approved'",
                 [$date]
             );
             if ($commentsResult) $commentsCount = (int)$commentsResult['cnt'];
-            
+
             $viewsCount = 0;
             $viewsResult = $this->db->fetch(
                 "SELECT COALESCE(SUM(views), 0) as total FROM posts WHERE DATE(created_at) = ? AND status = 'published'",
                 [$date]
             );
             if ($viewsResult) $viewsCount = (int)$viewsResult['total'];
-            
+
             $likesCount = 0;
             $likesResult = $this->db->fetch(
                 "SELECT COUNT(*) as cnt FROM post_likes WHERE DATE(created_at) = ?",
                 [$date]
             );
             if ($likesResult) $likesCount = (int)$likesResult['cnt'];
-            
+
             $dailyData[] = [
                 'date' => $dateLabel,
                 'posts' => $postsCount,
@@ -453,23 +425,23 @@ class AdminStatsController extends Controller {
                 'likes' => $likesCount
             ];
         }
-        
+
         $totalPosts = 0;
         $totalResult = $this->db->fetch("SELECT COUNT(*) as cnt FROM posts WHERE status = 'published'");
         if ($totalResult) $totalPosts = (int)$totalResult['cnt'];
-        
+
         $totalComments = 0;
         $commentsTotalResult = $this->db->fetch("SELECT COUNT(*) as cnt FROM comments WHERE status = 'approved'");
         if ($commentsTotalResult) $totalComments = (int)$commentsTotalResult['cnt'];
-        
+
         $totalViews = 0;
         $viewsTotalResult = $this->db->fetch("SELECT COALESCE(SUM(views), 0) as total FROM posts WHERE status = 'published'");
         if ($viewsTotalResult) $totalViews = (int)$viewsTotalResult['total'];
-        
+
         $totalLikes = 0;
         $likesTotalResult = $this->db->fetch("SELECT COUNT(*) as cnt FROM post_likes");
         if ($likesTotalResult) $totalLikes = (int)$likesTotalResult['cnt'];
-        
+
         $categories = $this->db->fetchAll(
             "SELECT c.name, COUNT(p.id) as posts_count
             FROM categories c
@@ -477,7 +449,7 @@ class AdminStatsController extends Controller {
             GROUP BY c.id
             ORDER BY posts_count DESC"
         );
-        
+
         $topPosts = $this->db->fetchAll(
             "SELECT p.title, p.views, p.likes_count, 
                     (SELECT COUNT(*) FROM comments WHERE post_id = p.id AND status = 'approved') as comments_count
@@ -486,7 +458,7 @@ class AdminStatsController extends Controller {
             ORDER BY p.views DESC
             LIMIT 10"
         );
-        
+
         return [
             'daily' => $dailyData,
             'total_posts' => $totalPosts,
@@ -497,21 +469,18 @@ class AdminStatsController extends Controller {
             'top_posts' => $topPosts
         ];
     }
-    
-    /**
-    * Рендеринг HTML отчета
-    */
+
     private function renderHtmlReport($data, $type, $period) {
         $siteName = \SettingsHelper::get('general', 'site_name', 'BloggyCMS');
         $reportDate = date('d.m.Y H:i:s');
-        
+
         $typeLabels = [
             'full' => 'Полный отчет',
             'publications' => 'Публикации',
             'popular' => 'Популярные посты',
             'comments' => 'Комментарии'
         ];
-        
+
         $periodLabels = [
             'week' => 'Последние 7 дней',
             'month' => 'Последние 30 дней',
@@ -519,10 +488,10 @@ class AdminStatsController extends Controller {
             'year' => 'Последние 12 месяцев',
             'all' => 'За все время'
         ];
-        
+
         $periodLabel = $this->getPeriodLabel($period);
         $typeLabel = $this->getReportTypeLabel($type);
-        
+
         ob_start();
         ?>
         <!DOCTYPE html>
@@ -677,7 +646,7 @@ class AdminStatsController extends Controller {
                 </div>
                 <?php endif; ?>
                 
-                <?php if (($type === 'full' || $type === 'popular') && !empty($data['top_posts'] ?? $data['posts'] ?? null)): 
+                <?php if (($type === 'full' || $type === 'popular') && !empty($data['top_posts'] ?? $data['posts'] ?? null)):
                     $topPosts = $data['top_posts'] ?? $data['posts'] ?? [];
                 ?>
                 <div class="section">
@@ -717,7 +686,7 @@ class AdminStatsController extends Controller {
         <?php
         return ob_get_clean();
     }
-    
+
     private function getReportTypeLabel($type) {
         $labels = [
             'full' => 'Полный отчет',
@@ -732,10 +701,10 @@ class AdminStatsController extends Controller {
         $days = 30;
         if ($period === 'week') $days = 7;
         if ($period === 'quarter') $days = 90;
-        
+
         $dailyData = [];
         $total = 0;
-        
+
         for ($i = $days - 1; $i >= 0; $i--) {
             $date = date('Y-m-d', strtotime("-$i days"));
             $count = (int)$this->db->fetchValue(
@@ -749,15 +718,15 @@ class AdminStatsController extends Controller {
                 'total' => $total
             ];
         }
-        
+
         $totalPosts = (int)$this->db->fetchValue("SELECT COUNT(*) FROM posts WHERE status = 'published'");
-        
+
         return [
             'daily' => $dailyData,
             'total' => $totalPosts
         ];
     }
-    
+
     private function getPopularReportData() {
         $posts = $this->db->fetchAll(
             "SELECT title, views, likes_count, 
@@ -767,20 +736,20 @@ class AdminStatsController extends Controller {
             ORDER BY views DESC
             LIMIT 50"
         );
-        
+
         $totalViews = (int)$this->db->fetchValue("SELECT COALESCE(SUM(views), 0) FROM posts WHERE status = 'published'");
-        
+
         return [
             'posts' => $posts,
             'total_views' => $totalViews,
             'total_posts' => count($posts)
         ];
     }
-    
+
     private function getCommentsReportData($period) {
         $days = 30;
         if ($period === 'week') $days = 7;
-        
+
         $dailyData = [];
         for ($i = $days - 1; $i >= 0; $i--) {
             $date = date('Y-m-d', strtotime("-$i days"));
@@ -804,12 +773,12 @@ class AdminStatsController extends Controller {
                 )
             ];
         }
-        
+
         $totalComments = (int)$this->db->fetchValue("SELECT COUNT(*) FROM comments");
         $approvedComments = (int)$this->db->fetchValue("SELECT COUNT(*) FROM comments WHERE status = 'approved'");
         $pendingComments = (int)$this->db->fetchValue("SELECT COUNT(*) FROM comments WHERE status = 'pending'");
         $spamComments = (int)$this->db->fetchValue("SELECT COUNT(*) FROM comments WHERE status = 'spam'");
-        
+
         $topPosts = $this->db->fetchAll(
             "SELECT p.id, p.title, p.slug, COUNT(c.id) as comments_count
             FROM posts p
@@ -819,7 +788,7 @@ class AdminStatsController extends Controller {
             ORDER BY comments_count DESC
             LIMIT 5"
         );
-        
+
         return [
             'daily' => $dailyData,
             'total_comments' => $totalComments,
@@ -830,9 +799,6 @@ class AdminStatsController extends Controller {
         ];
     }
 
-    /**
-    * Получает название периода
-    */
     private function getPeriodLabel($period) {
         $labels = [
             'week' => 'Последние 7 дней',
@@ -843,5 +809,5 @@ class AdminStatsController extends Controller {
         ];
         return $labels[$period] ?? 'Последние 30 дней';
     }
-    
+
 }

@@ -94,15 +94,15 @@ body {
     body {
         background: #0f1117;
     }
-    
+
     .maintenance-title {
         color: #eef2ff;
     }
-    
+
     .maintenance-message {
         color: #8b9ab0;
     }
-    
+
     .maintenance-icon svg {
         color: #eef2ff;
     }

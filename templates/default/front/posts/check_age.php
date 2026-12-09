@@ -2,19 +2,19 @@
     <div class="tg-container">
         <div class="tg-age-check-card">
             <div class="tg-age-check-icon">
-                <?php echo bloggy_icon('bs', '18-plus-circle', '80', '#dc3545'); ?>
+                <?php echo bloggy_icon('bs', 'exclamation-circle', '80', '#dc3545'); ?>
             </div>
-            
+
             <h1 class="tg-age-check-title"><?php echo LANG_TEMPLATE_AGE_CHECK_TITLE; ?></h1>
-            
+
             <p class="tg-age-check-text">
                 <?php echo sprintf(LANG_TEMPLATE_AGE_CHECK_TEXT, $min_age); ?>
             </p>
-            
+
             <?php if (isset($error)) { ?>
                 <div class="alert alert-danger"><?php echo $error; ?></div>
             <?php } ?>
-            
+
             <form method="POST" class="tg-age-check-form">
                 <div class="tg-age-check-fields">
                     <div class="tg-age-field">
@@ -45,12 +45,12 @@
                         </select>
                     </div>
                 </div>
-                
+
                 <button type="submit" class="btn btn-primary btn-lg">
                     <?php echo LANG_TEMPLATE_AGE_CHECK_BTN; ?>
                 </button>
             </form>
-            
+
             <p class="tg-age-check-footer">
                 <a href="<?php echo BASE_URL; ?>"><?php echo LANG_TEMPLATE_AGE_CHECK_BACK; ?></a>
             </p>

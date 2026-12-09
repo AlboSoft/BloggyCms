@@ -1,7 +1,7 @@
 <div class="container-fluid p-0">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h4 class="mb-0">
-            <?php echo bloggy_icon('bs', 'folder', '24', '#000', 'me-2 controller-svg'); ?> 
+            <?php echo bloggy_icon('bs', 'folder', '24', '#000', 'me-2 controller-svg'); ?>
             <?php echo LANG_TEMPLATE_CATEGORIES_INDEX_TITLE; ?>
         </h4>
         <div class="d-flex gap-2">
@@ -107,7 +107,7 @@
                         <div class="flex-shrink-0">
                             <span class="badge bg-light text-dark fs-6" id="categories-count">
                                 <?php 
-                                echo count($categories) . ' ' . plural_form(count($categories), explode('|', LANG_TEMPLATE_CATEGORIES_INDEX_COUNT_ENDING)); 
+                                echo count($categories) . ' ' . plural_form(count($categories), explode('|', LANG_TEMPLATE_CATEGORIES_INDEX_COUNT_ENDING));
                                 ?>
                             </span>
                         </div>
@@ -120,7 +120,7 @@
                         <span><?php echo html($randomHint); ?></span>
                     </div>
                 <?php } ?>
-                
+
                 <div class="table-responsive">
                     <table class="table table-hover align-middle" id="categories-table">
                         <thead class="table-light">
@@ -144,7 +144,7 @@
                                         </div>
                                         <span class="badge bg-secondary d-block mt-1"><?php echo $category['sort_order'] ?? ($index + 1); ?></span>
                                     </td>
-                                    
+
                                     <td>
                                         <?php if(!empty($category['image'])) { ?>
                                             <img src="/uploads/images/<?php echo html($category['image']); ?>" class="img-thumbnail rounded" style="width: 60px; height: 60px; object-fit: cover;">
@@ -154,7 +154,7 @@
                                             </div>
                                         <?php } ?>
                                     </td>
-                                    
+
                                     <td>
                                         <div class="d-flex align-items-start">
                                             <div class="flex-grow-1">
@@ -178,7 +178,7 @@
                                             </div>
                                         </div>
                                     </td>
-                                    
+
                                     <?php if(SettingsHelper::get('controller_categories', 'show_stat_list') == true) { ?>
                                         <td>
                                             <div class="small">
@@ -194,7 +194,7 @@
                                             </div>
                                         </td>
                                     <?php } ?>
-                                    
+
                                     <td class="text-center">
                                         <div class="d-flex flex-column gap-1">
                                             <?php if($category['password_protected']) { ?>
@@ -206,7 +206,7 @@
                                                     <?php echo bloggy_icon('bs', 'unlock', '12', null, 'me-1'); ?> <?php echo LANG_TEMPLATE_CATEGORIES_INDEX_OPEN_BADGE; ?>
                                                 </span>
                                             <?php } ?>
-                                            
+
                                             <?php if($category['noindex']) { ?>
                                                 <span class="badge bg-danger" title="Noindex" data-bs-toggle="tooltip">
                                                     <?php echo bloggy_icon('bs', 'eye-slash', '12', null, 'me-1'); ?> Noindex
@@ -218,7 +218,7 @@
                                             <?php } ?>
                                         </div>
                                     </td>
-                                    
+
                                     <td>
                                         <?php echo admin_action_group([
                                             ['type' => 'view', 'url' => BASE_URL . '/category/' . $category['slug'], 'target' => '_blank', 'title' => LANG_TEMPLATE_CATEGORIES_INDEX_VIEW_TITLE],

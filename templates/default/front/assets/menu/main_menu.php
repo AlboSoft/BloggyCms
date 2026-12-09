@@ -1,8 +1,5 @@
 <?php
-/**
-* Основное меню
-* Основное меню для шаблона хэдера
-*/
+
 $currentUrl = $_SERVER['REQUEST_URI'];
 ?>
 
@@ -15,7 +12,7 @@ $currentUrl = $_SERVER['REQUEST_URI'];
     $title = html($item['title'] ?? '', ENT_QUOTES, 'UTF-8');
     $target = $item['target'] ?? '_self';
     $iconOnly = !empty($item['icon_only']);
-    
+
     $iconHtml = '';
     if (!empty($item['icon']) && is_array($item['icon']) && !empty($item['icon']['id'])) {
         $iconHtml = bloggy_icon($item['icon']['set'] ?? 'bs', $item['icon']['id'], '18 18', $item['icon']['color'] ?? 'currentColor', 'menu-icon');

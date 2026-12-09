@@ -42,19 +42,19 @@
                                             <span class="text-danger">*</span>
                                         <?php } ?>
                                     </label>
-                                    
+
                                     <?php
                                     $currentValue = $entry['data'][$field['system_name']] ?? null;
                                     $config = $field['config'] ?? [];
                                     ?>
-                                    
+
                                     <?php echo $fieldModel->renderFieldInput(
                                         $field,
                                         $currentValue,
                                         'fragment_entry',
                                         $entry['id'] ?? 0
                                     ); ?>
-                                    
+
                                     <?php if (!empty($field['description'])) { ?>
                                         <div class="form-text"><?php echo html($field['description']); ?></div>
                                     <?php } ?>
@@ -64,7 +64,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-white border-0">
@@ -84,7 +84,7 @@
                                 <?php echo LANG_TEMPLATE_FRAGMENTS_ENTRY_FORM_STATUS_HINT; ?>
                             </div>
                         </div>
-                        
+
                         <?php if (!empty($fragment['entry_template_enabled'])) { ?>
                             <div class="mb-3">
                                 <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_ENTRY_FORM_SLUG_LABEL; ?></label>
@@ -94,7 +94,7 @@
                                        value="<?php echo html($entry['slug'] ?? ''); ?>"
                                        placeholder="primer-zapisi">
                                 <div class="form-text"><?php echo LANG_TEMPLATE_FRAGMENTS_ENTRY_FORM_SLUG_HINT; ?></div>
-                                
+
                                 <?php $entryUrl = !empty($entry) ? \FragmentHelper::getEntryUrl($fragment, $entry) : ''; ?>
                                 <?php if ($entryUrl !== '') { ?>
                                     <div class="small text-muted mt-2">
@@ -106,7 +106,7 @@
                                 <?php } ?>
                             </div>
                         <?php } ?>
-                        
+
                         <?php if ($isEdit && isset($entry)) { ?>
                             <div class="text-muted small">
                                 <div class="mb-1">
@@ -124,7 +124,7 @@
                         <?php } ?>
                     </div>
                 </div>
-                
+
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white border-0">
                         <h5 class="card-title mb-0">
@@ -136,7 +136,7 @@
                         <p class="small text-muted mb-3">
                             <?php echo LANG_TEMPLATE_FRAGMENTS_ENTRY_FORM_SHORTCODES_HINT; ?>
                         </p>
-                        
+
                         <?php foreach ($fields as $field) { ?>
                             <div class="bg-light p-2 rounded mb-2">
                                 <code class="small">{field:<?php echo html($field['system_name']); ?>}</code>
@@ -153,7 +153,7 @@
                 </div>
             </div>
         </div>
-        
+
         <?php if (!empty($fields)) { ?>
             <div class="d-flex gap-2 mt-4">
                 <button type="submit" class="btn btn-primary">

@@ -57,11 +57,6 @@ class VersionHelper {
         return self::$versionData['version']['date'] ?? '';
     }
 
-    /**
-    * Реальная проверка обновлений ядра через GitHub Releases API (или custom update_url из version.ini)
-    * @param bool|null $force Принудительно обновить кеш
-    * @return array
-    */
     public static function checkUpdates(?bool $force = null): array {
         self::loadVersionData();
         $currentVersion = self::getVersion();
@@ -142,9 +137,6 @@ class VersionHelper {
         return $result;
     }
 
-    /**
-    * Сравнение семантических версий (включая суффиксы RC/beta и номер сборки)
-    */
     public static function isNewerVersion(string $candidate, string $current, int $candidateBuild = 0, int $currentBuild = 0): bool {
         $normCandidate = strtolower(str_replace([' ', '_'], '-', trim($candidate)));
         $normCurrent = strtolower(str_replace([' ', '_'], '-', trim($current)));

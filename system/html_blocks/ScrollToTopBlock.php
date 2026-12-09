@@ -19,7 +19,7 @@ class ScrollToTopBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-arrow-up-circle';
+        return 'arrow-up-circle';
     }
 
     public function getAuthor(): string {
@@ -40,7 +40,7 @@ class ScrollToTopBlock extends BaseHtmlBlock {
         $fieldsets = [];
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_SCROLLTOTOP_FIELDSET_MAIN, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::number('scroll_threshold', [
@@ -65,7 +65,7 @@ class ScrollToTopBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_SCROLLTOTOP_FIELDSET_APPEARANCE, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('position', [
@@ -140,7 +140,7 @@ class ScrollToTopBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_SCROLLTOTOP_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('custom_css_class', [

@@ -1,7 +1,4 @@
 <?php
-/**
-* Template Name: Страница всех тегов
-*/
 
 $templatePath = TEMPLATES_PATH . '/' . (function_exists('get_current_template') ? get_current_template() : DEFAULT_TEMPLATE);
 
@@ -23,7 +20,6 @@ $totalTags = (int)($total_tags ?? $pagination['total_items'] ?? count($tags ?? [
 $totalPostsInTags = isset($total_posts_in_tags) ? (int)$total_posts_in_tags : 0;
 $mostPopularTag = $popular_tag ?? null;
 
-// Если контроллер не передал данные — считаем по текущей странице
 if ($mostPopularTag === null) {
     $maxPostsCount = 0;
     foreach ($tags ?? [] as $tag) {

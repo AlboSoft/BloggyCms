@@ -2,20 +2,12 @@
 
 namespace postblocks\actions;
 
-/**
-* Действие обновления существующего пресета постблока
-* @package postblocks\actions
-*/
 class AdminPresetUpdate extends PostBlockAction {
-    
-    /**
-    * Метод выполнения обновления пресета
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
 
             $presetId = $_POST['preset_id'] ?? 0;

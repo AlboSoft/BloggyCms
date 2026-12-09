@@ -48,7 +48,7 @@
                                 <td>
                                     <?php
                                         $userCount = $db->fetchValue(
-                                            "SELECT COUNT(*) FROM users_groups WHERE group_id = ?", 
+                                            "SELECT COUNT(*) FROM users_groups WHERE group_id = ?",
                                             array($group['id'])
                                         );
                                     ?>

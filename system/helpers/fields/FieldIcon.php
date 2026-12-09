@@ -1,29 +1,20 @@
 <?php
 
-/**
-* Поле типа "иконка" для системы полей
-* @package Fields
-*/
 class FieldIcon extends Field {
-    
-    /**
-    * Рендерит HTML-код поля для выбора иконки
-    * @param mixed $currentValue Текущее значение поля (формат: "набор:имя_иконки")
-    * @return string HTML-код поля
-    */
+
     public function render($currentValue = null) {
         $value = $currentValue !== null ? $currentValue : $this->options['default'];
-        
+
         $iconParts = $this->parseIconValue($value);
         $iconSet = $iconParts['set'] ?? '';
         $iconName = $iconParts['name'] ?? '';
-        
+
         $previewHtml = $this->getIconPreview($iconSet, $iconName);
-        
+
         $iconsPageUrl = $this->options['icons_page_url'] ?? BASE_URL . '/admin/icons';
-        
+
         $modalId = 'iconPickerModal_' . $this->name . '_' . uniqid();
-        
+
         ob_start();
         ?>
         <div class="icon-field-wrapper" 
@@ -50,7 +41,7 @@ class FieldIcon extends Field {
                 </div>
                 <?php else: ?>
                 <div class="empty-icon-placeholder text-muted text-center py-3">
-                    <i class="bi bi-question-circle fs-3"></i>
+                    <?php echo bloggy_icon('bs', 'question-circle', null, 'currentColor', 'fs-3'); ?>
                     <div class="mt-1">
                         <small><?php echo LANG_HELPER_FIELDS_ICON_NOT_SELECTED; ?></small>
                     </div>
@@ -63,14 +54,14 @@ class FieldIcon extends Field {
                         class="btn btn-outline-primary btn-sm icon-select-btn"
                         data-bs-toggle="modal" 
                         data-bs-target="#<?= $modalId ?>">
-                    <i class="bi bi-images me-1"></i>
+                    <?php echo bloggy_icon('bs', 'images', null, 'currentColor', 'me-1'); ?>
                     <?php echo LANG_HELPER_FIELDS_ICON_SELECT_BTN; ?>
                 </button>
                 
                 <?php if (!empty($value)): ?>
                 <button type="button" 
                         class="btn btn-outline-danger btn-sm icon-clear-btn">
-                    <i class="bi bi-x-circle me-1"></i>
+                    <?php echo bloggy_icon('bs', 'x-circle', null, 'currentColor', 'me-1'); ?>
                     <?php echo LANG_HELPER_FIELDS_ICON_CLEAR_BTN; ?>
                 </button>
                 <?php endif; ?>
@@ -84,7 +75,7 @@ class FieldIcon extends Field {
                     <div class="modal-content">
                         <div class="modal-header">
                             <h5 class="modal-title">
-                                <i class="bi bi-emoji-smile me-2"></i>
+                                <?php echo bloggy_icon('bs', 'emoji-smile', null, 'currentColor', 'me-2'); ?>
                                 <?php echo LANG_HELPER_FIELDS_ICON_MODAL_TITLE; ?>
                             </h5>
                             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
@@ -93,7 +84,7 @@ class FieldIcon extends Field {
                             <div class="p-3 border-bottom">
                                 <div class="input-group">
                                     <span class="input-group-text">
-                                        <i class="bi bi-search"></i>
+                                        <?php echo bloggy_icon('bs', 'search', null, 'currentColor'); ?>
                                     </span>
                                     <input type="text" 
                                            class="form-control icon-search-input" 
@@ -124,53 +115,38 @@ class FieldIcon extends Field {
             </div>
         </div>
         <?php
-        
+
         $fieldHtml = ob_get_clean();
         return $this->renderFieldGroup($fieldHtml);
     }
-    
-    /**
-    * Разбирает значение иконки на набор и имя
-    * @param string $value Значение поля
-    * @return array Ассоциативный массив с ключами 'set' и 'name'
-    */
+
     private function parseIconValue($value) {
         if (empty($value) || !is_string($value)) {
             return ['set' => '', 'name' => ''];
         }
-        
+
         $parts = explode(':', $value, 2);
         if (count($parts) === 2) {
             return ['set' => $parts[0], 'name' => $parts[1]];
         }
-        
+
         return ['set' => '', 'name' => $value];
     }
-    
-    /**
-    * Генерирует HTML для превью иконки
-    * @param string $set Набор иконок
-    * @param string $name Имя иконки
-    * @return string HTML-код для отображения иконки
-    */
+
     private function getIconPreview($set, $name) {
         if (empty($set) || empty($name)) {
             return '';
         }
-        
+
         if (function_exists('bloggy_icon')) {
             return bloggy_icon($set, $name, '48 48', 'currentColor', 'icon-preview');
         }
-        
-        return '<div class="alert alert-info p-2 m-0">' . 
-               htmlspecialchars($set . ':' . $name) . 
+
+        return '<div class="alert alert-info p-2 m-0">' .
+               htmlspecialchars($set . ':' . $name) .
                '</div>';
     }
-    
-    /**
-    * Переопределяет метод getAttributes для правильного рендеринга 
-    * @return string Пустая строка
-    */
+
     protected function getAttributes() {
         return '';
     }

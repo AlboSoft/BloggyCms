@@ -7,7 +7,7 @@
             this.nameInput = document.querySelector('input[name="name"]');
             this.systemNameInput = document.querySelector('input[name="system_name"]');
             this.isEditMode = document.querySelector('input[name="system_name"]')?.value ? true : false;
-            
+
             this.init();
         }
 
@@ -27,13 +27,13 @@
 
         async loadFieldSettings() {
             const type = this.fieldTypeSelect.value;
-            
+
             if (!type) {
                 this.fieldSettingsContent.innerHTML = `<div class="alert alert-info">${lang === 'ru' ? 'Выберите тип поля чтобы увидеть его настройки' : 'Select a field type to see its settings'}</div>`;
                 return;
             }
             const currentFormData = this.collectFormData();
-            
+
             this.fieldSettingsContent.innerHTML = `
                 <div class="text-center py-3">
                     <div class="spinner-border" role="status"></div>
@@ -43,27 +43,27 @@
 
             try {
                 const response = await fetch(`${this.adminUrl}/fields/get-settings/${type}`);
-                
+
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
-                
+
                 const html = await response.text();
                 this.fieldSettingsContent.innerHTML = html;
                 if (this.isEditMode) {
                     this.restoreFormData(currentFormData);
                 }
-                
+
             } catch (error) {
                 console.error('Error loading field settings:', error);
                 this.fieldSettingsContent.innerHTML = `<div class="alert alert-danger">${lang === 'ru' ? 'Ошибка загрузки настроек поля' : 'Error loading field settings'}</div>`;
             }
         }
- 
+
         collectFormData() {
             const formData = {};
             const inputs = this.fieldSettingsContent.querySelectorAll('input[name^="config["], select[name^="config["], textarea[name^="config["]');
-            
+
             inputs.forEach(input => {
                 const name = input.name;
                 if (input.type === 'checkbox' || input.type === 'radio') {
@@ -72,10 +72,10 @@
                     formData[name] = input.value;
                 }
             });
-            
+
             return formData;
         }
-        
+
         restoreFormData(formData) {
             Object.keys(formData).forEach(name => {
                 const element = this.fieldSettingsContent.querySelector(`[name="${name}"]`);
@@ -99,7 +99,7 @@
             if (this.isEditMode) {
                 return;
             }
-            
+
             if (this.systemNameInput.value) {
                 return;
             }
@@ -113,7 +113,7 @@
                 .replace(/[^a-z0-9]/g, '_')
                 .replace(/_+/g, '_')
                 .replace(/^_|_$/g, '');
-            
+
             this.systemNameInput.value = name;
         }
     }

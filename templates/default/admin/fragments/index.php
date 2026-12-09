@@ -47,7 +47,7 @@
                              </tr>
                         </thead>
                         <tbody>
-                            <?php foreach ($fragments as $fragment) { 
+                            <?php foreach ($fragments as $fragment) {
                                 $stats = $this->fragmentModel->getStats($fragment['id']);
                             ?>
                                 <tr>
@@ -62,7 +62,7 @@
                                         <?php if (mb_strlen($fragment['description'] ?? '') > 100) { ?>...<?php } ?>
                                     </td>
                                     <td>
-                                        <a href="<?php echo ADMIN_URL; ?>/fragments/entries/<?php echo $fragment['id']; ?>" 
+                                        <a href="<?php echo ADMIN_URL; ?>/fragments/entries/<?php echo $fragment['id']; ?>"
                                            class="badge bg-info text-decoration-none">
                                             <?php echo $stats['total']; ?> <?php echo plural_form((int)$stats['total'], explode('|', LANG_TEMPLATE_FRAGMENTS_INDEX_ENTRIES_COUNT)); ?>
                                         </a>

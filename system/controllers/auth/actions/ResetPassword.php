@@ -2,15 +2,8 @@
 
 namespace auth\actions;
 
-/**
-* Класс действия "Сброс пароля"
-*/
 class ResetPassword extends AuthAction {
-    
-    /**
-    * Выполнение действия сброса пароля
-    * @throws \Exception При недействительном токене или ошибках валидации
-    */
+
     public function execute() {
         try {
 
@@ -18,7 +11,7 @@ class ResetPassword extends AuthAction {
 
             $authSettings = $this->getFrontAuthSettings();
             $disableRestore = $authSettings['disable_restore'] ?? false;
-            
+
             if ($disableRestore) {
                 \Notification::error(LANG_ACTION_AUTH_RESETPASSWORD_DISABLED);
                 $this->redirect(BASE_URL . '/login');
@@ -26,13 +19,13 @@ class ResetPassword extends AuthAction {
             }
 
             $token = $_GET['token'] ?? '';
-            
+
             if (empty($token)) {
                 throw new \Exception(LANG_ACTION_AUTH_RESETPASSWORD_TOKEN_MISSING);
             }
 
             $tokenData = $this->validateResetToken($token);
-            
+
             if (!$tokenData) {
                 throw new \Exception(LANG_ACTION_AUTH_RESETPASSWORD_TOKEN_INVALID);
             }
@@ -75,7 +68,7 @@ class ResetPassword extends AuthAction {
 
         } catch (\Exception $e) {
             \Notification::error($e->getMessage());
-            
+
             $this->render('front/auth/reset_password', [
                 'csrf_token' => $this->generateCsrfToken(),
                 'token' => $token ?? '',
@@ -84,20 +77,12 @@ class ResetPassword extends AuthAction {
         }
     }
 
-    /**
-    * Получение настроек авторизации для фронтенда
-    */
     private function getFrontAuthSettings() {
         return [
             'disable_restore' => \SettingsHelper::get('controller_auth', 'disable_restore', false)
         ];
     }
 
-    /**
-    * Валидация токена восстановления пароля
-    * @param string $token Токен восстановления из URL
-    * @return array|false Данные токена или false при недействительном токене
-    */
     private function validateResetToken($token) {
         $tableExists = $this->db->fetch("
             SELECT COUNT(*) as count 
@@ -105,11 +90,11 @@ class ResetPassword extends AuthAction {
             WHERE table_schema = DATABASE() 
             AND table_name = 'password_resets'
         ");
-        
+
         if (!$tableExists || $tableExists['count'] == 0) {
             return false;
         }
-        
+
         $result = $this->db->fetch("
             SELECT pr.*, u.email, u.username 
             FROM password_resets pr
@@ -120,13 +105,10 @@ class ResetPassword extends AuthAction {
             ORDER BY pr.created_at DESC 
             LIMIT 1
         ", [$token]);
-        
+
         return $result;
     }
 
-    /**
-    * Отметка токена восстановления как использованного
-    */
     private function markTokenAsUsed($resetId) {
         $this->db->query(
             "UPDATE password_resets SET used = TRUE WHERE id = ?",
@@ -134,19 +116,13 @@ class ResetPassword extends AuthAction {
         );
     }
 
-    /**
-    * Отправка email-уведомления об изменении пароля
-    * @param string $email Email адрес пользователя
-    * @param string $username Имя пользователя
-    * @return bool Результат отправки email
-    */
     private function sendPasswordChangedEmail($email, $username) {
         try {
             $siteName = \SettingsHelper::get('general', 'site_name', 'BloggyCMS');
             $siteEmail = \SettingsHelper::get('general', 'contact_email', 'noreply@bloggycms.com');
-            
+
             $subject = sprintf(LANG_ACTION_AUTH_RESETPASSWORD_EMAIL_SUBJECT, $siteName);
-            
+
             $message = "
                 <!DOCTYPE html>
                 <html>
@@ -189,9 +165,9 @@ class ResetPassword extends AuthAction {
             $headers .= "Reply-To: " . $siteEmail . "\r\n";
             $headers .= "X-Mailer: PHP/" . phpversion();
             $headers .= "X-Priority: 1 (Highest)" . "\r\n";
-            
+
             return mail($email, '=?UTF-8?B?' . base64_encode($subject) . '?=', $message, $headers);
-            
+
         } catch (\Exception $e) {
             return false;
         }

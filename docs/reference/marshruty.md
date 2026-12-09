@@ -17,7 +17,12 @@
 | `/posts` | posts | Лента всех постов |
 | `/post/{slug}` | posts | Пост по адресу |
 | `/post/like/{id}` | posts | Поставить лайк |
+| `/post/react/{id}` | posts | Поставить/сменить/снять реакцию (если реакции включены) |
 | `/post/bookmark/{id}` | posts | Добавить/убрать закладку |
+| `/post/create` | posts | Форма создания поста на сайте (право `post_create`) |
+| `/post/my` | posts | Мои посты: черновики, на модерации, отклонённые |
+| `/post/edit/{id}` | posts | Правка своего поста (право `post_edit_own`) |
+| `/post/delete/{id}` | posts | Удаление своего поста (право `post_delete_own`) |
 | `/user/bookmarks` | posts | Закладки пользователя |
 | `/post/check-age/{id}` | posts | Подтверждение возраста (18+) |
 | `/post/check-password/{id}` | posts | Ввод пароля к посту |
@@ -42,6 +47,11 @@
 | `/profile/sessions` | profile | Активные сессии |
 | `/profile/terminate-session`, `/profile/terminate-all-sessions` | profile | Завершение сессий |
 | `/profile/delete` | profile | Удаление аккаунта |
+| `/notifications` | notifications | Уведомления пользователя на сайте |
+| `/notifications/read/{id}` | notifications | Отметить одно прочитанным |
+| `/notifications/read-all` | notifications | Отметить все прочитанными |
+
+> Если профиль скрыт настройками приватности, вместо страницы профиля отдаётся заглушка «Участник скрыл свой профиль» (`front/profile/hidden.php`), а данные не отдаются даже частично.
 
 ### Авторизация
 
@@ -92,6 +102,7 @@
 | URL | Назначение |
 |---|---|
 | `/admin/posts`, `/create`, `/edit/{id}`, `/delete/{id}`, `/toggle-status/{id}` | Управление постами |
+| `/admin/posts/moderate/{id}` | Модерация поста: `moderation_action=approve\|reject` (POST) |
 | `/admin/posts/upload-featured-image`, `/upload-gallery-images`, `/upload-block-image` | Загрузка изображений поста |
 | `/admin/pages`, `/create`, `/edit/{id}`, `/delete/{id}`, `/upload-image` | Управление страницами |
 | `/admin/categories`, `/create`, `/edit/{id}`, `/delete/{id}`, `/reorder`, `/upload-image` | Категории |
@@ -120,6 +131,7 @@
 | URL | Назначение |
 |---|---|
 | `/admin/users`, `/create`, `/edit/{id}`, `/delete/{id}`, `/toggle-status/{id}` | Пользователи |
+| `/admin/users/ban/{id}` | Блокировка и разблокировка, история банов (`ban_action=ban\|lift`) |
 | `/admin/users/manage-groups/{id}`, `/quick-assign-achievement/{userId}` | Группы и достижения пользователя |
 | `/admin/user-groups`, `/create`, `/edit/{id}`, `/delete/{id}`, `/permissions/{id}` | Группы и права |
 | `/admin/user-achievements`, `/create`, `/edit/{id}`, `/delete/{id}`, `/toggle/{id}` | Достижения |
@@ -138,9 +150,10 @@
 | `/admin/controllers`, `/admin/controllers/toggle` | Модули |
 | `/admin/seo`, `/settings`, `/schema`, `/clear-cache`, `/test-indexnow`, `/process-queue` | SEO |
 | `/admin/debug`, `/logs`, `/log/{id}`, `/delete/{id}`, `/delete-all`, `/mark-fixed/{id}`, `/stats`, `/toggle` | Отладка |
-| `/admin/notifications`, `/get-unread-count`, `/get-list`, `/mark-as-read/{id}`, `/mark-all-read`, `/delete/{id}`, `/clear` | Уведомления |
+| `/admin/notifications`, `/get-unread-count`, `/get-list`, `/mark-as-read/{id}`, `/mark-all-read`, `/delete/{id}`, `/clear`, `broadcast` | Уведомления |
 | `/admin/search-history`, `/delete/{id}`, `/clear` | История поиска |
-| `/admin/addons`, `/install`, `/upload`, `/analyze`, `/info/{id}`, `/delete/{id}`, `/check-updates` | Дополнения |
+| `/admin/addons`, `/install`, `/upload`, `/analyze`, `/info/{id}`, `/delete/{id}`, `/check-updates` | Дополнения: список, установка пакета, разбор ZIP, удаление |
+| `/admin/addons/install` | Приём `package.ini` + `files/` + `install.php`; тип `core` обновляет ядро |
 | `/admin/home/settings` | Настройки главной страницы |
 
 ---

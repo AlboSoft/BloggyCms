@@ -1,7 +1,4 @@
 <?php
-/**
- * Template Name: Страница просмотра достижения
- */
 
 $currentUserId = $_SESSION['user_id'] ?? null;
 ?>
@@ -15,17 +12,17 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                     <div class="tg-card-body tg-achievement-icon-block">
                         <div class="tg-achievement-icon-large">
                             <?php if (!empty($achievement['image'])) { ?>
-                                <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo html($achievement['image']); ?>" 
+                                <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo html($achievement['image']); ?>"
                                      alt="<?php echo html($achievement['name']); ?>"
                                      class="tg-achievement-image">
                             <?php } else { ?>
-                                <div class="tg-achievement-icon-placeholder" 
+                                <div class="tg-achievement-icon-placeholder"
                                      style="background: <?php echo $achievement['icon_color'] ?? 'var(--tg-primary)'; ?>">
                                     <?php echo bloggy_icon('bs', $achievement['icon'] ?? 'trophy', '48', 'white'); ?>
                                 </div>
                             <?php } ?>
                         </div>
-                        
+
                         <?php if ($userHasAchievement) { ?>
                             <div class="tg-achievement-status">
                                 <span class="tg-badge tg-badge-success">
@@ -34,25 +31,25 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                 </span>
                             </div>
                         <?php } ?>
-                        
+
                         <div class="tg-achievement-stats">
                             <div class="tg-stat tg-stat-large">
                                 <span class="tg-stat-value"><?php echo $total = (int)($achievement['unlocked_count'] ?? 0); ?></span>
                                 <span class="tg-stat-label"><?php echo plural($total, [LANG_TEMPLATE_ACHIEVEMENT_DETAIL_USERS_1, LANG_TEMPLATE_ACHIEVEMENT_DETAIL_USERS_2, LANG_TEMPLATE_ACHIEVEMENT_DETAIL_USERS_3]); ?></span>
                             </div>
-                            
+
                             <div class="tg-stat tg-stat-large">
                                 <span class="tg-stat-value"><?php echo $achievement['percent']; ?>%</span>
                                 <span class="tg-stat-label"><?php echo LANG_TEMPLATE_ACHIEVEMENT_DETAIL_PERCENT_LABEL; ?></span>
                             </div>
-                            
+
                             <div class="tg-progress">
                                 <div class="tg-progress-bar" style="width: <?php echo $achievement['percent']; ?>%;"></div>
                             </div>
                         </div>
                     </div>
                 </div>
-                 
+
                 <?php if (!empty($achievement['formatted_conditions'])) { ?>
                 <div class="tg-card">
                     <div class="tg-card-header">
@@ -74,18 +71,18 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                 </div>
                 <?php } ?>
             </div>
-            
+
             <div class="tg-achievement-main">
                 <div class="tg-card tg-mb-4">
                     <div class="tg-card-body">
                         <h1 class="tg-achievement-title">
                             <?php echo html($achievement['name']); ?>
                         </h1>
-                        
+
                         <p class="tg-achievement-description">
                             <?php echo html($achievement['description']); ?>
                         </p>
-                        
+
                         <div class="tg-achievement-meta">
                             <div class="tg-meta-item">
                                 <span class="tg-meta-label">
@@ -96,7 +93,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                     <?php echo $achievement['type'] == 'auto' ? LANG_TEMPLATE_ACHIEVEMENT_DETAIL_TYPE_AUTO : LANG_TEMPLATE_ACHIEVEMENT_DETAIL_TYPE_MANUAL; ?>
                                 </span>
                             </div>
-                            
+
                             <div class="tg-meta-item">
                                 <span class="tg-meta-label">
                                     <?php echo bloggy_icon('bs', 'calendar', '10', 'currentColor', 'tg-mr-1'); ?>
@@ -106,7 +103,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                     <?php echo date('d.m.Y', strtotime($achievement['created_at'])); ?>
                                 </span>
                             </div>
-                            
+
                             <div class="tg-meta-item">
                                 <span class="tg-meta-label">
                                     <?php echo bloggy_icon('bs', 'star', '10', 'currentColor', 'tg-mr-1'); ?>
@@ -119,7 +116,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="tg-card">
                     <div class="tg-card-header tg-card-header-with-count">
                         <h3 class="tg-card-title">
@@ -130,17 +127,17 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                             <?php echo $pagination['total'] ?? 0; ?>
                         </span>
                     </div>
-                    
+
                     <div class="tg-card-body">
                         <?php if (!empty($users)) { ?>
                             <div class="tg-users-grid tg-users-grid-achievement">
                                 <?php foreach ($users as $user) { ?>
                                     <div class="tg-user-mini-card">
-                                        <a href="<?php echo BASE_URL; ?>/profile/<?php echo html($user['username']); ?>" 
+                                        <a href="<?php echo BASE_URL; ?>/profile/<?php echo html($user['username']); ?>"
                                            class="tg-user-mini-link">
                                             <div class="tg-user-mini-avatar">
                                                 <?php if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') { ?>
-                                                    <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo html($user['avatar']); ?>" 
+                                                    <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo html($user['avatar']); ?>"
                                                          class="tg-avatar tg-avatar-medium"
                                                          alt="<?php echo html($user['display_name'] ?? $user['username']); ?>">
                                                 <?php } else { ?>
@@ -149,7 +146,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                                     </div>
                                                 <?php } ?>
                                             </div>
-                                            
+
                                             <div class="tg-user-mini-info">
                                                 <div class="tg-user-mini-name">
                                                     <?php echo html($user['display_name'] ?? $user['username']); ?>
@@ -159,7 +156,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                                 </div>
                                             </div>
                                         </a>
-                                        
+
                                         <div class="tg-user-mini-date">
                                             <?php echo bloggy_icon('bs', 'calendar3', '10', 'currentColor', 'tg-mr-1'); ?>
                                             <?php echo sprintf(LANG_TEMPLATE_ACHIEVEMENT_DETAIL_UNLOCKED_AT, date('d.m.Y', strtotime($user['unlocked_at']))); ?>
@@ -167,7 +164,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                     </div>
                                 <?php } ?>
                             </div>
-                            
+
                             <?php if (isset($pagination) && $pagination['total_pages'] > 1) { ?>
                                 <div class="tg-pagination tg-mt-4">
                                     <?php if ($pagination['page'] > 1) { ?>
@@ -176,19 +173,19 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                             <?php echo LANG_TEMPLATE_ACHIEVEMENT_DETAIL_BACK_BTN; ?>
                                         </a>
                                     <?php } ?>
-                                    
+
                                     <?php 
                                     $startPage = max(1, $pagination['page'] - 2);
                                     $endPage = min($pagination['total_pages'], $pagination['page'] + 2);
-                                    
-                                    for ($i = $startPage; $i <= $endPage; $i++) { 
+
+                                    for ($i = $startPage; $i <= $endPage; $i++) {
                                     ?>
-                                        <a href="?page=<?php echo $i; ?>" 
+                                        <a href="?page=<?php echo $i; ?>"
                                            class="tg-page-link <?php echo $i == $pagination['page'] ? 'tg-active' : ''; ?>">
                                             <?php echo $i; ?>
                                         </a>
                                     <?php } ?>
-                                    
+
                                     <?php if ($pagination['page'] < $pagination['total_pages']) { ?>
                                         <a href="?page=<?php echo $pagination['page'] + 1; ?>" class="tg-page-link">
                                             <?php echo LANG_TEMPLATE_ACHIEVEMENT_DETAIL_NEXT_BTN; ?>
@@ -197,7 +194,7 @@ $currentUserId = $_SESSION['user_id'] ?? null;
                                     <?php } ?>
                                 </div>
                             <?php } ?>
-                            
+
                         <?php } else { ?>
                             <div class="tg-empty-state tg-empty-state-small">
                                 <div class="tg-empty-state-icon">

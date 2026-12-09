@@ -46,7 +46,7 @@ class AdminSettings extends SeoAction {
                     'submit_delay' => (int)($_POST['indexnow_submit_delay'] ?? 0),
                     'notify_error' => isset($_POST['indexnow_notify_error']) ? 1 : 0
                 ];
-                
+
                 if ($indexnowSettings['enabled']) {
                     if (empty($indexnowSettings['ya_key'])) {
                         $indexnowSettings['ya_key'] = $this->seoModel->generateRandomKey(32);
@@ -70,7 +70,7 @@ class AdminSettings extends SeoAction {
                     'contact_email' => trim($_POST['schema_contact_email'] ?? ''),
                     'contact_phone' => trim($_POST['schema_contact_phone'] ?? '')
                 ];
-                
+
                 if (!empty($schemaSettings['contact_email']) && !filter_var($schemaSettings['contact_email'], FILTER_VALIDATE_EMAIL)) {
                     throw new \Exception(LANG_ACTION_SEO_ADMINSETTINGS_INVALID_EMAIL);
                 }
@@ -80,11 +80,11 @@ class AdminSettings extends SeoAction {
                 $this->seoModel->saveSettings('seo_rss', $rssSettings);
                 $this->seoModel->saveIndexNowSettings($indexnowSettings);
                 $this->seoModel->saveSchemaSettings($schemaSettings);
-                
+
                 $this->forceGenerateFiles($indexnowSettings);
-                
+
                 $this->seoModel->clearCache();
-                
+
                 if (class_exists('\SettingsHelper')) {
                     \SettingsHelper::clearCache('seo_robots');
                     \SettingsHelper::clearCache('seo_sitemap');
@@ -92,9 +92,9 @@ class AdminSettings extends SeoAction {
                     \SettingsHelper::clearCache('seo_indexnow');
                     \SettingsHelper::clearCache('seo_schema');
                 }
-                
+
                 \Notification::success(LANG_ACTION_SEO_ADMINSETTINGS_SUCCESS);
-                
+
             } catch (\Exception $e) {
                 \Notification::error(sprintf(LANG_ACTION_SEO_ADMINSETTINGS_ERROR, $e->getMessage()));
             }
@@ -103,54 +103,54 @@ class AdminSettings extends SeoAction {
         $tab = $_POST['active_tab'] ?? 'indexnow';
         $this->redirect(ADMIN_URL . '/seo?tab=' . $tab);
     }
-    
+
     private function forceGenerateFiles($indexnowSettings = []) {
         $rootPath = defined('ROOT_PATH') ? ROOT_PATH : dirname(dirname(dirname(dirname(__DIR__))));
-        
+
         $robots = $this->seoModel->generateRobots();
         if (!empty($robots)) {
             $robotsPath = $rootPath . '/robots.txt';
             file_put_contents($robotsPath, $robots);
         }
-        
+
         $sitemap = $this->seoModel->generateSitemap();
         if (!empty($sitemap)) {
             $sitemapPath = $rootPath . '/sitemap.xml';
             file_put_contents($sitemapPath, $sitemap);
         }
-        
+
         $rss = $this->seoModel->generateRss();
         if (!empty($rss)) {
             $rssPath = $rootPath . '/rss.xml';
             file_put_contents($rssPath, $rss);
         }
-        
+
         $this->generateIndexNowKeyFiles($rootPath, $indexnowSettings);
     }
-    
+
     private function generateIndexNowKeyFiles($rootPath, $settings) {
         $oldSettings = $this->seoModel->getIndexNowSettings();
-        
+
         if (!empty($oldSettings['ya_key']) && $oldSettings['ya_key'] !== ($settings['ya_key'] ?? '')) {
             $oldYaPath = $rootPath . '/' . $oldSettings['ya_key'] . '.txt';
             if (file_exists($oldYaPath)) {
                 @unlink($oldYaPath);
             }
         }
-        
+
         if (!empty($oldSettings['bing_key']) && $oldSettings['bing_key'] !== ($settings['bing_key'] ?? '')) {
             $oldBingPath = $rootPath . '/' . $oldSettings['bing_key'] . '.txt';
             if (file_exists($oldBingPath)) {
                 @unlink($oldBingPath);
             }
         }
-        
+
         if (!empty($settings['enabled'])) {
             if (!empty($settings['ya_key'])) {
                 $yaPath = $rootPath . '/' . $settings['ya_key'] . '.txt';
                 file_put_contents($yaPath, $settings['ya_key']);
             }
-            
+
             if (!empty($settings['bing_key'])) {
                 $bingPath = $rootPath . '/' . $settings['bing_key'] . '.txt';
                 file_put_contents($bingPath, $settings['bing_key']);

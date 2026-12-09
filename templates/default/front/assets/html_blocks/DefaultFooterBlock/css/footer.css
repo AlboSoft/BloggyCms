@@ -356,70 +356,70 @@
     .footer-main {
         padding: 60px 0 32px;
     }
-    
+
     .footer-grid {
         grid-template-columns: 1fr;
         gap: 28px;
     }
-    
+
     .footer-brand {
         text-align: center;
     }
-    
+
     .footer-brand .footer-logo,
     .footer-brand .footer-site-name,
     .footer-brand .footer-description {
         margin-left: auto;
         margin-right: auto;
     }
-    
+
     .footer-social {
         justify-content: center;
     }
-    
+
     .footer-title {
         text-align: center;
     }
-    
+
     .footer-nav ul {
         align-items: center;
     }
-    
+
     .categories-bar-inner {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.75rem;
     }
-    
+
     .categories-bar-label {
         margin-bottom: 0.25rem;
     }
-    
+
     .categories-bar-list {
         width: 100%;
         justify-content: center;
     }
-    
+
     .contacts-bar-inner {
         flex-direction: column;
         align-items: flex-start;
         gap: 0.75rem;
     }
-    
+
     .contacts-bar-label {
         margin-bottom: 0.25rem;
     }
-    
+
     .contacts-bar-list {
         flex-direction: column;
         gap: 0.5rem;
     }
-    
+
     .footer-bottom-inner {
         flex-direction: column;
         text-align: center;
     }
-    
+
     .footer-legal {
         justify-content: center;
     }
@@ -430,18 +430,18 @@
         width: 36px;
         height: 36px;
     }
-    
+
     .footer-tag {
         padding: 0.25rem 0.625rem;
         font-size: 0.75rem;
     }
-    
+
     .category-pill,
     .category-chip {
         font-size: 0.8125rem;
         padding: 0.25rem 0.625rem;
     }
-    
+
     .footer-legal {
         gap: 1rem;
     }

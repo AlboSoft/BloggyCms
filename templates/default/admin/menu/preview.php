@@ -34,7 +34,7 @@
             </div>
             <div class="row">
                 <div class="col-12">
-                    <strong><?php echo LANG_TEMPLATE_MENU_PREVIEW_PATH_LABEL; ?></strong> 
+                    <strong><?php echo LANG_TEMPLATE_MENU_PREVIEW_PATH_LABEL; ?></strong>
                     <code>templates/<?php echo html($currentTheme); ?>/front/assets/menu/<?php echo html($menu['template']); ?>.php</code>
                 </div>
             </div>
@@ -50,7 +50,7 @@
                 <strong><?php echo LANG_TEMPLATE_MENU_PREVIEW_TEMPLATE_LABEL; ?></strong> <code><?php echo html($menu['template']); ?></code>
                 | <strong><?php echo LANG_TEMPLATE_MENU_PREVIEW_THEME_LABEL; ?></strong> <code><?php echo html($currentTheme); ?></code>
             </div>
-            
+
             <div class="border rounded p-4 bg-light">
                 <h6 class="text-muted mb-3"><?php echo LANG_TEMPLATE_MENU_PREVIEW_APPEARANCE_TITLE; ?></h6>
                 <?php

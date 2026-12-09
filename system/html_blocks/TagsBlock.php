@@ -1,7 +1,7 @@
 <?php
 
 class TagsBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_TAGS_NAME;
     }
@@ -27,17 +27,17 @@ class TagsBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-tags';
+        return 'tags';
     }
 
     public $tags = [];
 
     public function getSettingsForm($currentSettings = []): string {
-        
+
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_HEADER, [
-            'icon' => 'bi bi-pencil',
+            'icon' => 'pencil',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('badge', [
@@ -67,7 +67,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_DISPLAY, [
-            'icon' => 'bi bi-grid-3x3',
+            'icon' => 'grid-3x3',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('display_style', [
@@ -119,7 +119,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_IMAGES, [
-            'icon' => 'bi bi-image',
+            'icon' => 'image',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('image_style', [
@@ -160,7 +160,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_SORTING, [
-            'icon' => 'bi bi-arrow-up-short',
+            'icon' => 'arrow-up-short',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('order_by', [
@@ -179,7 +179,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_FILTER, [
-            'icon' => 'bi bi-funnel',
+            'icon' => 'funnel',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::textarea('exclude_ids', [
@@ -200,7 +200,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_COLORS, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::select('theme', [
@@ -243,7 +243,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_PADDING, [
-            'icon' => 'bi bi-arrows-expand',
+            'icon' => 'arrows-expand',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::number('padding_top', [
@@ -264,7 +264,7 @@ class TagsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_TAGS_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('custom_css_class', [
@@ -298,7 +298,7 @@ class TagsBlock extends BaseHtmlBlock {
             $limit = (int)($settings['limit'] ?? 20);
             $minPosts = (int)($settings['min_posts'] ?? 1);
             $orderBy = $settings['order_by'] ?? 'posts_count DESC';
-            
+
             $excludeIds = [];
             if (!empty($settings['exclude_ids'])) {
                 $ids = explode(',', $settings['exclude_ids']);
@@ -340,7 +340,7 @@ class TagsBlock extends BaseHtmlBlock {
             $filteredTags = [];
             foreach ($tags as $tag) {
                 $tag['posts_count'] = $this->getTagPostsCount($tag['id']);
-                
+
                 if ($tag['posts_count'] >= $minPosts) {
                     if (!empty($excludeIds) && in_array($tag['id'], $excludeIds)) {
                         continue;
@@ -385,15 +385,15 @@ class TagsBlock extends BaseHtmlBlock {
             if (!API::hasModel('posts')) {
                 return 0;
             }
-            
+
             $allPosts = API::posts()->getAll();
             $count = 0;
-            
+
             foreach ($allPosts as $post) {
                 if ($post['status'] !== 'published') {
                     continue;
                 }
-                
+
                 $postTags = API::posts()->getPostTags($post['id']);
                 foreach ($postTags as $tag) {
                     if ($tag['id'] == $tagId) {
@@ -402,7 +402,7 @@ class TagsBlock extends BaseHtmlBlock {
                     }
                 }
             }
-            
+
             return $count;
         } catch (Exception $e) {
             return 0;
@@ -439,12 +439,12 @@ class TagsBlock extends BaseHtmlBlock {
             }
             return '/uploads/tags/' . $tag['image'];
         }
-        
+
         $defaultImage = \SettingsHelper::get('controller_tags', 'default_tag_image');
         if (!empty($defaultImage)) {
             return '/uploads/settings/tags/' . $defaultImage;
         }
-        
+
         return '/uploads/default/default-tag.jpg';
     }
 

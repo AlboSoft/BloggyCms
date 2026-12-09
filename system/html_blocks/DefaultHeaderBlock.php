@@ -1,7 +1,7 @@
 <?php
 
 class DefaultHeaderBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_DEFAULTHEADER_NAME;
     }
@@ -27,12 +27,12 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-window-dock';
+        return 'window-dock';
     }
 
     public function getSettingsForm($currentSettings = []): string {
         $allMenus = MenuRenderer::getAllMenusForSelect();
-        
+
         $settings = array_merge([
             'theme' => 'dark',
             'logo_path' => '',
@@ -45,16 +45,17 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
             'show_search' => 1,
             'search_placeholder' => LANG_HTMLBLOCK_DEFAULTHEADER_DEFAULT_SEARCH_PLACEHOLDER,
             'search_page' => '/search',
+            'show_notifications' => 1,
             'sticky_header' => 1,
             'show_shadow' => 1,
             'container_type' => 'container',
             'header_height' => 'md',
             'mobile_breakpoint' => 992,
         ], $currentSettings);
-        
+
         $fieldsets = [
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_THEME, [
-                'icon' => 'bi bi-palette',
+                'icon' => 'palette',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::select('theme', [
@@ -69,9 +70,9 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
                     ])
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_BRANDING, [
-                'icon' => 'bi bi-brush',
+                'icon' => 'brush',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::blockImage('logo_path', [
@@ -110,9 +111,9 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
                     ])
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_NAVIGATION, [
-                'icon' => 'bi bi-menu-button-wide',
+                'icon' => 'menu-button-wide',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::select('main_menu_id', [
@@ -130,9 +131,9 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
                     ])
                 ]
             ]),
-            
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_SEARCH, [
-                'icon' => 'bi bi-search',
+                'icon' => 'search',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::checkbox('show_search', [
@@ -160,9 +161,23 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
                     ])
                 ]
             ]),
-            
+
+            new \Fieldset(LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_NOTIFICATIONS, [
+                'icon' => 'bell',
+                'columns' => 'custom',
+                'fields' => [
+                    \FieldFactory::checkbox('show_notifications', [
+                        'title' => LANG_HTMLBLOCK_DEFAULTHEADER_FIELD_SHOW_NOTIFICATIONS,
+                        'default' => $settings['show_notifications'],
+                        'switch' => true,
+                        'column' => '12',
+                        'hint' => LANG_HTMLBLOCK_DEFAULTHEADER_FIELD_SHOW_NOTIFICATIONS_HINT
+                    ])
+                ]
+            ]),
+
             new \Fieldset(LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_APPEARANCE, [
-                'icon' => 'bi bi-sliders',
+                'icon' => 'sliders',
                 'columns' => 'custom',
                 'fields' => [
                     \FieldFactory::checkbox('sticky_header', [
@@ -207,7 +222,7 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
                 ]
             ])
         ];
-        
+
         ob_start();
         ?>
         <div class="row">
@@ -223,12 +238,12 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
         if (!is_array($settings)) {
             return [false, [LANG_HTMLBLOCK_DEFAULTHEADER_VALIDATION_ERROR]];
         }
-        
+
         $errors = [];
         if (empty($settings['main_menu_id'])) {
             $errors[] = LANG_HTMLBLOCK_DEFAULTHEADER_VALIDATION_MAIN_MENU_REQUIRED;
         }
-        
+
         return [empty($errors), $errors];
     }
 
@@ -236,14 +251,14 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
         if (!is_array($settings)) {
             return [];
         }
-        
+
         $uploadResult = BlockImageHelper::handleUpload('logo_path', $this->getSystemName(), $settings['logo_path'] ?? '');
         if ($uploadResult['success']) {
             $settings['logo_path'] = $uploadResult['value'];
         }
         $settings['logo_path'] = BlockImageHelper::handleDelete('logo_path', $settings['logo_path'] ?? '');
         unset($settings['logo_path_file'], $settings['remove_logo_path']);
-        
+
         $settings['theme'] = in_array($settings['theme'] ?? '', ['dark', 'light']) ? $settings['theme'] : 'dark';
         $settings['logo_alt'] = trim($settings['logo_alt'] ?? LANG_HTMLBLOCK_DEFAULTHEADER_DEFAULT_LOGO_ALT);
         $settings['site_name'] = trim($settings['site_name'] ?? SettingsHelper::get('general', 'site_name', 'BloggyCMS'));
@@ -254,12 +269,13 @@ class DefaultHeaderBlock extends BaseHtmlBlock {
         $settings['show_search'] = isset($settings['show_search']) ? (int)$settings['show_search'] : 1;
         $settings['search_placeholder'] = trim($settings['search_placeholder'] ?? LANG_HTMLBLOCK_DEFAULTHEADER_DEFAULT_SEARCH_PLACEHOLDER);
         $settings['search_page'] = $settings['search_page'] ?? '/search';
+        $settings['show_notifications'] = isset($settings['show_notifications']) ? (int)$settings['show_notifications'] : 1;
         $settings['sticky_header'] = isset($settings['sticky_header']) ? (int)$settings['sticky_header'] : 1;
         $settings['show_shadow'] = isset($settings['show_shadow']) ? (int)$settings['show_shadow'] : 1;
         $settings['container_type'] = $settings['container_type'] ?? 'container';
         $settings['header_height'] = in_array($settings['header_height'] ?? '', ['sm', 'md', 'lg']) ? $settings['header_height'] : 'md';
         $settings['mobile_breakpoint'] = (int)($settings['mobile_breakpoint'] ?? 992);
-        
+
         return $settings;
     }
 }

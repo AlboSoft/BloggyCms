@@ -1,0 +1,17 @@
+<?php
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TITLE', 'Уведомления');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TAB_ALL', 'Все');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TAB_UNREAD', 'Непрочитанные');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_READ_ALL', 'Прочитать все');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_MARK_READ', 'Отметить прочитанным');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_EMPTY_TITLE', 'Уведомлений пока нет');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_EMPTY_TEXT', 'Здесь появятся сообщения о комментариях, достижениях и важных событиях аккаунта.');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_COMMENT_PENDING', 'Модерация комментария');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_COMMENT_APPROVED', 'Комментарий опубликован');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_COMMENT_REJECTED', 'Комментарий отклонён');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_ACHIEVEMENT', 'Достижение');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_BAN', 'Блокировка');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_BROADCAST', 'Сообщение от администрации');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_MODERATION', 'Модерация');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_NEW_USER', 'Пользователь');
+define('LANG_TEMPLATE_NOTIFICATIONS_FRONT_TYPE_DEFAULT', 'Уведомление');

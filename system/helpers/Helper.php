@@ -1,47 +1,27 @@
 <?php
 
-/**
-* Функция для перенаправления на главную страницу фронта.
-* @return void
-*/
 function go_home(): void {
     header('Location: /');
     exit;
 }
 
-/**
-* Функция для получения URL главной страницы.
-* @return string URL главной страницы.
-*/
 function get_home_url(): string {
     return BASE_URL;
 }
 
-/**
-* Функция для генерации пути к изображению в шаблоне.
-* @param string $file Имя файла изображения (например, "logo.png").
-* @param string $subpath Подпапка внутри assets/img/ (например, "logo/").
-* @return string Полный URL к изображению.
-*/
 function front_image(string $file, string $subpath = ''): string {
     $subpath = trim($subpath, '/');
-    
+
     if (!empty($subpath)) {
         $subpath .= '/';
     }
-    
+
     $template = function_exists('get_current_template') ? get_current_template() : (defined('DEFAULT_TEMPLATE') ? DEFAULT_TEMPLATE : 'default');
     return BASE_URL . '/templates/' . $template . '/front/assets/img/' . $subpath . $file;
 }
 
-/**
-* Глобальный массив для хранения зарегистрированных блоков
-*/
 $GLOBALS['_registered_blocks_slugs'] = [];
 
-/**
-* Возвращает общий для запроса менеджер типов HTML-блоков.
-*/
 function get_html_block_type_manager($db = null) {
     static $manager = null;
     if ($manager === null) {
@@ -50,11 +30,6 @@ function get_html_block_type_manager($db = null) {
     return $manager;
 }
 
-/**
-* Выводит содержимое HTML-блока по его slug.
-* @param string $slug Уникальный идентификатор блока.
-* @return void
-*/
 function render_html_block(string $slug): void {
     if (!in_array($slug, $GLOBALS['_registered_blocks_slugs'], true)) {
         $GLOBALS['_registered_blocks_slugs'][] = $slug;
@@ -112,29 +87,18 @@ function render_html_block(string $slug): void {
     echo $blockTypeManager->renderBlockFront($blockType, $settings, $templateToUse);
 }
 
-/**
-* Строит путь кеша для ресурсов текущей темы.
-*/
 function get_blocks_assets_cache_file(string $extension): string {
     $theme = get_current_template();
     $safeTheme = preg_replace('/[^A-Za-z0-9_-]/', '_', $theme);
     return CACHE_DIR . '/blocks_assets_' . $safeTheme . '.' . ltrim($extension, '.');
 }
 
-/**
-* Строит путь к общему CSS-файлу ресурсов текущей темы.
-*/
 function get_blocks_css_cache_file(): string {
     $theme = get_current_template();
     $safeTheme = preg_replace('/[^A-Za-z0-9_-]/', '_', $theme);
     return CACHE_DIR . '/blocks_' . $safeTheme . '.css';
 }
 
-/**
-* Получает ассеты HTML-блоков, совместимых с активной темой, с кешированием.
-* @param bool $forceRefresh Принудительно обновить кеш
-* @return array Массив с ассетами блоков текущей темы
-*/
 function get_all_blocks_assets_cached($forceRefresh = false): array {
     $cacheFile = get_blocks_assets_cache_file('cache');
     $cacheTime = 3600;
@@ -260,9 +224,6 @@ function get_all_blocks_assets_cached($forceRefresh = false): array {
     return $allAssets;
 }
 
-/**
-* Генерирует общий CSS-файл для совместимых с активной темой HTML-блоков.
-*/
 function regenerate_blocks_css(): string {
     $cacheFile = get_blocks_css_cache_file();
     $allAssets = get_all_blocks_assets_cached(true);
@@ -296,11 +257,6 @@ function regenerate_blocks_css(): string {
     return $cacheFile;
 }
 
-/**
-* Загружает JavaScript ассеты конкретного экземпляра блока.
-* Системные ресурсы типа загружает HtmlBlockTypeManager.
-* @param array $block Данные блока
-*/
 function load_block_js_assets($block): void {
     if (!empty($block['js_files'])) {
         $jsFiles = json_decode($block['js_files'], true);
@@ -318,25 +274,16 @@ function load_block_js_assets($block): void {
     }
 }
 
-/**
-* Минификация CSS
-* @param string $css Исходный CSS
-* @return string Минифицированный CSS
-*/
 function minify_css(string $css): string {
     $css = preg_replace('!/\*[^*]*\*+([^/][^*]*\*+)*/!', '', $css);
     $css = str_replace(["\r\n", "\r", "\n", "\t"], '', $css);
     $css = preg_replace('/\s+/', ' ', $css);
     $css = preg_replace('/\s*([{}|:;,])\s*/', '$1', $css);
     $css = str_replace(';}', '}', $css);
-    
+
     return trim($css);
 }
 
-/**
-* Получает URL сгенерированного CSS файла блоков
-* @return string URL для подключения
-*/
 function get_blocks_css_url(): string {
     $cacheFile = get_blocks_css_cache_file();
 
@@ -349,9 +296,6 @@ function get_blocks_css_url(): string {
     return BASE_URL . '/cache/' . rawurlencode(basename($cacheFile)) . '?v=' . $version . '&theme=' . $theme;
 }
 
-/**
-* Инициализация системы кеширования ресурсов активной темы.
-*/
 function init_blocks_cache(): void {
     $cacheFile = get_blocks_css_cache_file();
 
@@ -360,9 +304,6 @@ function init_blocks_cache(): void {
     }
 }
 
-/**
-* Очищает старый общий кеш и все тематические кеши HTML-блоков.
-*/
 function clear_blocks_assets_cache(): void {
     $patterns = [
         CACHE_DIR . '/blocks_assets.cache',
@@ -380,14 +321,9 @@ function clear_blocks_assets_cache(): void {
     }
 }
 
-/**
-* Форматирует дату в формате "23 июня 2025".
-* @param string $date Дата в формате, понятном для strtotime
-* @return string Отформатированная дата
-*/
 function format_date($date) {
     if (!$date) return '';
-    
+
     $months = [
         1 => LANG_HELPER_FUNCTIONS_MONTH_JANUARY,
         2 => LANG_HELPER_FUNCTIONS_MONTH_FEBRUARY,
@@ -402,27 +338,22 @@ function format_date($date) {
         11 => LANG_HELPER_FUNCTIONS_MONTH_NOVEMBER,
         12 => LANG_HELPER_FUNCTIONS_MONTH_DECEMBER
     ];
-    
+
     $timestamp = strtotime($date);
     $day = date('j', $timestamp);
     $month = $months[date('n', $timestamp)];
     $year = date('Y', $timestamp);
-    
+
     return "$day $month $year";
 }
 
-/**
-* Возвращает время, прошедшее с указанной даты в человекочитаемом формате
-* @param string $date Дата в формате, понятном для strtotime
-* @return string Отформатированное время
-*/
 function time_ago($date) {
     if (!$date) return '';
-    
+
     $timestamp = strtotime($date);
     $current = time();
     $diff = $current - $timestamp;
-    
+
     $intervals = [
         'year'   => 31536000,
         'month'  => 2592000,
@@ -431,7 +362,7 @@ function time_ago($date) {
         'hour'   => 3600,
         'minute' => 60
     ];
-    
+
     $forms = [
         'year'   => [LANG_HELPER_FUNCTIONS_YEAR_1, LANG_HELPER_FUNCTIONS_YEAR_2, LANG_HELPER_FUNCTIONS_YEAR_3],
         'month'  => [LANG_HELPER_FUNCTIONS_MONTH_1, LANG_HELPER_FUNCTIONS_MONTH_2, LANG_HELPER_FUNCTIONS_MONTH_3],
@@ -440,26 +371,21 @@ function time_ago($date) {
         'hour'   => [LANG_HELPER_FUNCTIONS_HOUR_1, LANG_HELPER_FUNCTIONS_HOUR_2, LANG_HELPER_FUNCTIONS_HOUR_3],
         'minute' => [LANG_HELPER_FUNCTIONS_MINUTE_1, LANG_HELPER_FUNCTIONS_MINUTE_2, LANG_HELPER_FUNCTIONS_MINUTE_3]
     ];
-    
+
     foreach ($intervals as $interval => $seconds) {
         $count = floor($diff / $seconds);
         if ($count > 0) {
             $form = function($n, $forms) {
                 return $n%10==1 && $n%100!=11 ? $forms[0] : ($n%10>=2 && $n%10<=4 && ($n%100<10 || $n%100>=20) ? $forms[1] : $forms[2]);
             };
-            
+
             return $count . ' ' . $form($count, $forms[$interval]) . ' ' . LANG_HELPER_FUNCTIONS_AGO;
         }
     }
-    
+
     return LANG_HELPER_FUNCTIONS_JUST_NOW;
 }
 
-/**
-* Форматирует число в сокращенном виде
-* @param int $number Число для форматирования.
-* @return string Отформатированное число.
-*/
 function format_number(int $number): string {
     if ($number < 1000) {
         return (string)$number;
@@ -470,13 +396,6 @@ function format_number(int $number): string {
     }
 }
 
-/**
-* Функция для вывода selected в select-опциях
-* @param mixed $value Значение опции
-* @param mixed $current Текущее значение
-* @param bool $echo Выводить или возвращать
-* @return string HTML-атрибут selected
-*/
 function selected($value, $current, $echo = true) {
     $result = $value == $current ? 'selected="selected"' : '';
     if ($echo) {
@@ -485,13 +404,6 @@ function selected($value, $current, $echo = true) {
     return $result;
 }
 
-/**
-* Функция для вывода checked в checkbox-опциях
-* @param mixed $value Значение опции
-* @param mixed $current Текущее значение
-* @param bool $echo Выводить или возвращать
-* @return string HTML-атрибут checked
-*/
 function checked($value, $current, $echo = true) {
     $result = $value == $current ? 'checked="checked"' : '';
     if ($echo) {
@@ -500,23 +412,14 @@ function checked($value, $current, $echo = true) {
     return $result;
 }
 
-/**
-* Подключает фавиконку
-* @param string|null $path Путь к фавиконке
-* @return string HTML-тег link для фавиконки
-*/
 function favicon($path = null) {
     if ($path === null) {
         $path = BASE_URL . '/templates/default/admin/assets/img/favicon.png';
     }
-    
+
     return '<link rel="icon" type="image/png" href="' . htmlspecialchars($path) . '">' . "\n";
 }
 
-/**
-* Возвращает название текущего активного шаблона
-* @return string Название шаблона
-*/
 function get_current_template(): string {
     try {
         if (class_exists('SettingsHelper')) {
@@ -542,10 +445,6 @@ function get_current_template(): string {
     return 'default';
 }
 
-/**
-* Проверяет, совместим ли тип HTML-блока с активной темой.
-* Значения all и пустая область означают доступность для всех тем.
-*/
 function is_block_available_for_template($blockTemplate): bool {
     if (!is_string($blockTemplate) || trim($blockTemplate) === '' || strcasecmp(trim($blockTemplate), 'all') === 0) {
         return true;
@@ -554,20 +453,14 @@ function is_block_available_for_template($blockTemplate): bool {
     return strcasecmp(trim($blockTemplate), get_current_template()) === 0;
 }
 
-/**
-* Склонение числительных в русском языке.
-* @param int $number Число
-* @param array $titles Массив форм слова
-* @return string Правильная форма слова
-*/
 function plural($number, $titles) {
     $lastTwoDigits = abs($number) % 100;
     $lastDigit = $lastTwoDigits % 10;
-    
+
     if ($lastTwoDigits >= 11 && $lastTwoDigits <= 14) {
         return $titles[2];
     }
-    
+
     if ($lastDigit == 1) {
         return $titles[0];
     } elseif ($lastDigit >= 2 && $lastDigit <= 4) {

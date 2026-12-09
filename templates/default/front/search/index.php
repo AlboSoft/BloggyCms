@@ -1,7 +1,5 @@
 <?php
-/**
- * Template Name: Страница поиска 
- */
+
 ?>
 
 <div class="tg-search-page">
@@ -16,7 +14,7 @@
                 <?php echo LANG_TEMPLATE_SEARCH_DESCRIPTION; ?>
             </p>
         </div>
-        
+
         <div class="tg-search-form-container tg-mb-5">
             <div class="tg-card">
                 <div class="tg-card-body">
@@ -24,9 +22,9 @@
                         <div class="tg-search-wrapper">
                             <div class="tg-search-input-wrapper">
                                 <?php echo bloggy_icon('bs', 'search', '18', 'var(--tg-text-secondary)', 'tg-search-icon'); ?>
-                                <input type="text" 
-                                       name="q" 
-                                       class="tg-search-input" 
+                                <input type="text"
+                                       name="q"
+                                       class="tg-search-input"
                                        placeholder="<?php echo LANG_TEMPLATE_SEARCH_PLACEHOLDER; ?>"
                                        value="<?php echo html($query ?? ''); ?>"
                                        autocomplete="off"
@@ -45,7 +43,7 @@
                 </div>
             </div>
         </div>
-        
+
         <?php if (isset($error)) { ?>
         <div class="tg-alert tg-alert-error tg-mb-4">
             <div class="tg-alert-icon">
@@ -57,7 +55,7 @@
             </div>
         </div>
         <?php } ?>
-        
+
         <?php if (empty($query)) { ?>
         <div class="tg-search-suggestions">
             <div class="row">
@@ -72,13 +70,13 @@
                         </div>
                         <div class="tg-card-body">
                             <div class="tg-popular-queries">
-                                <?php foreach ($popularQueries as $popularQuery) { 
+                                <?php foreach ($popularQueries as $popularQuery) {
                                     $queryText = is_array($popularQuery) ? ($popularQuery['query'] ?? '') : $popularQuery;
                                     $queryCount = is_array($popularQuery) ? ($popularQuery['count'] ?? 1) : 1;
-                                    
+
                                     if (empty($queryText)) continue;
                                 ?>
-                                <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($queryText); ?>" 
+                                <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($queryText); ?>"
                                    class="tg-popular-query-item">
                                     <span class="tg-popular-query-text">
                                         <?php echo bloggy_icon('bs', 'search', '14', 'var(--tg-text-secondary)', 'tg-mr-2'); ?>
@@ -92,7 +90,7 @@
                     </div>
                 </div>
                 <?php } ?>
-                
+
                 <?php if (!empty($suggestedSearches) && is_array($suggestedSearches)) { ?>
                 <div class="col-lg-6 tg-mb-4">
                     <div class="tg-card h-100">
@@ -104,12 +102,12 @@
                         </div>
                         <div class="tg-card-body">
                             <div class="tg-suggested-searches">
-                                <?php foreach ($suggestedSearches as $suggested) { 
+                                <?php foreach ($suggestedSearches as $suggested) {
                                     $suggestedText = is_array($suggested) ? ($suggested['query'] ?? '') : $suggested;
-                                    
+
                                     if (empty($suggestedText)) continue;
                                 ?>
-                                <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($suggestedText); ?>" 
+                                <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($suggestedText); ?>"
                                    class="tg-suggested-search-item">
                                     <?php echo bloggy_icon('bs', 'arrow-right', '14', 'var(--tg-primary)', 'tg-mr-2'); ?>
                                     <?php echo html($suggestedText); ?>
@@ -121,7 +119,7 @@
                 </div>
                 <?php } ?>
             </div>
-            
+
             <div class="tg-quick-links tg-mt-4">
                 <div class="tg-card">
                     <div class="tg-card-body">
@@ -161,7 +159,7 @@
                 </div>
             </div>
         </div>
-        
+
         <?php } elseif (!empty($results) && $total > 0) { ?>
         <div class="tg-search-results">
             <div class="tg-search-stats tg-mb-4">
@@ -179,15 +177,15 @@
                                 <span class="tg-text-muted tg-mr-2"><?php echo LANG_TEMPLATE_SEARCH_MAYBE_YOU_MEANT; ?></span>
                                 <?php 
                                 $suggestedCount = 0;
-                                foreach ($suggestedSearches as $suggested) { 
+                                foreach ($suggestedSearches as $suggested) {
                                     if ($suggestedCount >= 3) break;
-                                    
+
                                     $suggestedText = is_array($suggested) ? ($suggested['query'] ?? '') : $suggested;
                                     if (empty($suggestedText)) continue;
-                                    
+
                                     $suggestedCount++;
                                 ?>
-                                <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($suggestedText); ?>" 
+                                <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($suggestedText); ?>"
                                    class="tg-suggestion-link">
                                     <?php echo html($suggestedText); ?>
                                 </a>
@@ -198,16 +196,16 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="tg-results-list">
-                <?php foreach ($results as $item) { 
+                <?php foreach ($results as $item) {
                     $contentType = $item['content_type'] ?? $item['type'] ?? 'post';
                     $featuredImage = null;
                     $showCoverInList = !isset($item['show_cover_in_list']) || (int)$item['show_cover_in_list'] === 1;
                     if ($contentType == 'post' && !empty($item['featured_image']) && $showCoverInList) {
                         $featuredImage = BASE_URL . '/uploads/images/' . html($item['featured_image']);
                     }
-                    
+
                     $isPasswordProtected = isset($item['password_protected']) && $item['password_protected'] == 1;
                     $rawTitle = (string)($item['title'] ?? '');
                     $rawDesc = mb_strimwidth(strip_tags((string)($item['description'] ?? $item['short_description'] ?? '')), 0, 200, '...');
@@ -324,7 +322,7 @@
                             }
                             $stats = '';
                             break;
-                            
+
                         default:
                             $url = '#';
                             $typeLabel = LANG_TEMPLATE_SEARCH_TYPE_POST;
@@ -339,12 +337,12 @@
                             <div class="tg-search-result-content">
                                 <?php if ($contentType == 'post' && $featuredImage) { ?>
                                 <a href="<?php echo html($url); ?>" class="tg-search-result-image">
-                                    <img src="<?php echo $featuredImage; ?>" 
+                                    <img src="<?php echo $featuredImage; ?>"
                                          alt="<?php echo html($item['title'] ?? ''); ?>"
                                          loading="lazy">
                                 </a>
                                 <?php } ?>
-                                
+
                                 <div class="tg-search-result-info <?php echo ($contentType != 'post' || !$featuredImage) ? 'tg-full-width' : ''; ?>">
                                     <div class="tg-search-result-meta-top">
                                         <span class="tg-badge tg-badge-<?php echo $typeClass; ?>">
@@ -352,7 +350,7 @@
                                         </span>
                                         <?php echo $metaInfo; ?>
                                     </div>
-                                    
+
                                     <h2 class="tg-search-result-title">
                                         <a href="<?php echo html($url); ?>">
                                             <?php echo $title; ?>
@@ -363,19 +361,19 @@
                                             </span>
                                         <?php } ?>
                                     </h2>
-                                    
+
                                     <?php if (!empty($description)) { ?>
                                     <p class="tg-search-result-excerpt">
                                         <?php echo $description; ?>
                                     </p>
                                     <?php } ?>
-                                    
+
                                     <div class="tg-search-result-footer">
                                         <div class="tg-search-result-meta">
                                             <?php if ($contentType == 'post' && !empty($item['tags'])) { ?>
                                             <div class="tg-search-result-tags">
                                                 <?php foreach (array_slice($item['tags'], 0, 3) as $tag) { ?>
-                                                <a href="<?php echo html(BASE_URL . '/tag/' . rawurlencode((string)$tag['slug'])); ?>" 
+                                                <a href="<?php echo html(BASE_URL . '/tag/' . rawurlencode((string)$tag['slug'])); ?>"
                                                    class="tg-tag">
                                                     #<?php echo html($tag['name']); ?>
                                                 </a>
@@ -385,15 +383,15 @@
                                                 <?php } ?>
                                             </div>
                                             <?php } ?>
-                                            
+
                                             <?php if (!empty($stats)) { ?>
                                             <div class="tg-search-result-stats">
                                                 <?php echo $stats; ?>
                                             </div>
                                             <?php } ?>
                                         </div>
-                                        
-                                        <a href="<?php echo html($url); ?>" 
+
+                                        <a href="<?php echo html($url); ?>"
                                            class="tg-btn tg-btn-sm tg-btn-outline">
                                             <?php echo $contentType == 'post' ? LANG_TEMPLATE_SEARCH_READ_BTN : LANG_TEMPLATE_SEARCH_GO_BTN; ?>
                                             <?php echo bloggy_icon('bs', 'arrow-right', '12', 'currentColor', 'tg-ml-1'); ?>
@@ -406,35 +404,35 @@
                 </div>
                 <?php } ?>
             </div>
-            
+
             <?php if ($pages > 1) { ?>
             <div class="tg-pagination tg-mt-5">
                 <div class="tg-pagination-info tg-text-center tg-mb-3 tg-text-muted">
                     <?php echo sprintf(LANG_TEMPLATE_SEARCH_PAGINATION_INFO, $current_page, $pages); ?>
                 </div>
-                
+
                 <div class="tg-pagination-links">
                     <?php if ($current_page > 1) { ?>
-                    <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query); ?>&page=<?php echo $current_page - 1; ?>" 
+                    <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query); ?>&page=<?php echo $current_page - 1; ?>"
                        class="tg-pagination-prev">
                         <?php echo bloggy_icon('bs', 'arrow-left', '16', 'currentColor'); ?>
                     </a>
                     <?php } ?>
-                    
+
                     <?php
                     $start = max(1, $current_page - 2);
                     $end = min($pages, $current_page + 2);
-                    
-                    for ($i = $start; $i <= $end; $i++) { 
+
+                    for ($i = $start; $i <= $end; $i++) {
                     ?>
-                    <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query); ?>&page=<?php echo $i; ?>" 
+                    <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query); ?>&page=<?php echo $i; ?>"
                        class="tg-pagination-link <?php echo $i == $current_page ? 'tg-active' : ''; ?>">
                         <?php echo $i; ?>
                     </a>
                     <?php } ?>
-                    
+
                     <?php if ($current_page < $pages) { ?>
-                    <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query); ?>&page=<?php echo $current_page + 1; ?>" 
+                    <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($query); ?>&page=<?php echo $current_page + 1; ?>"
                        class="tg-pagination-next">
                         <?php echo bloggy_icon('bs', 'arrow-right', '16', 'currentColor'); ?>
                     </a>
@@ -442,9 +440,9 @@
                 </div>
             </div>
             <?php } ?>
-            
+
         </div>
-        
+
         <?php } elseif (!empty($query)) { ?>
         <div class="tg-search-empty">
             <div class="tg-card">
@@ -456,22 +454,22 @@
                     <p class="tg-empty-state-text tg-text-muted">
                         <?php echo sprintf(LANG_TEMPLATE_SEARCH_NO_RESULTS_TEXT, html($query)); ?>
                     </p>
-                    
+
                     <?php if (!empty($suggestedSearches) && is_array($suggestedSearches)) { ?>
                     <div class="tg-search-alternatives tg-mt-4">
                         <h4 class="tg-alternatives-title tg-mb-3"><?php echo LANG_TEMPLATE_SEARCH_MAYBE_YOU_MEANT; ?></h4>
                         <div class="tg-alternatives-list">
                             <?php 
                             $suggestedCount = 0;
-                            foreach ($suggestedSearches as $suggested) { 
+                            foreach ($suggestedSearches as $suggested) {
                                 if ($suggestedCount >= 6) break;
-                                
+
                                 $suggestedText = is_array($suggested) ? ($suggested['query'] ?? '') : $suggested;
                                 if (empty($suggestedText)) continue;
-                                
+
                                 $suggestedCount++;
                             ?>
-                            <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($suggestedText); ?>" 
+                            <a href="<?php echo BASE_URL; ?>/search?q=<?php echo urlencode($suggestedText); ?>"
                                class="tg-alternative-item">
                                 <?php echo html($suggestedText); ?>
                             </a>
@@ -479,7 +477,7 @@
                         </div>
                     </div>
                     <?php } ?>
-                    
+
                     <div class="tg-empty-actions tg-mt-4">
                         <a href="<?php echo BASE_URL; ?>/posts" class="tg-btn tg-btn-primary">
                             <?php echo bloggy_icon('bs', 'file-text', '16', 'currentColor', 'tg-mr-1'); ?>

@@ -1,25 +1,13 @@
 <?php
 
-/**
-* Модель попыток входа в систему
-* @package models
-*/
 class LoginAttemptModel {
-    
+
     private $db;
-    
-    /**
-    * Конструктор модели попыток входа
-    * @param Database $db Объект подключения к базе данных
-    */
+
     public function __construct($db) {
         $this->db = $db;
     }
 
-    /**
-    * Получение текущего IP адреса клиента
-    * @return string IP адрес клиента
-    */
     public function getClientIP() {
         $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
 
@@ -38,11 +26,6 @@ class LoginAttemptModel {
         return filter_var($remoteAddr, FILTER_VALIDATE_IP) ? $remoteAddr : '0.0.0.0';
     }
 
-    /**
-    * Получение информации о попытках входа для IP адреса
-    * @param string|null $ip IP адрес (если null, используется текущий)
-    * @return array|null Данные о попытках входа или null если записей нет
-    */
     public function getLoginAttempts($ip = null) {
         if (!$ip) {
             $ip = $this->getClientIP();
@@ -55,19 +38,13 @@ class LoginAttemptModel {
 
         if ($result) {
             $this->cleanupOldRecords();
-            
+
             return $result;
         }
 
         return null;
     }
 
-    /**
-    * Увеличение счетчика попыток входа
-    * @param string|null $ip IP адрес (если null, используется текущий)
-    * @param int $maxAttempts Максимальное количество попыток до блокировки
-    * @param int $blockTimeMinutes Время блокировки в минутах
-    */
     public function incrementAttempt($ip = null, $maxAttempts = 3, $blockTimeMinutes = 20) {
         if (!$ip) {
             $ip = $this->getClientIP();
@@ -107,11 +84,6 @@ class LoginAttemptModel {
         }
     }
 
-    /**
-    * Сброс счетчика попыток входа
-    * @param string|null $ip IP адрес (если null, используется текущий)
-    * @return void
-    */
     public function resetAttempts($ip = null) {
         if (!$ip) {
             $ip = $this->getClientIP();
@@ -123,11 +95,6 @@ class LoginAttemptModel {
         );
     }
 
-    /**
-    * Проверка блокировки IP адреса
-    * @param string|null $ip IP адрес (если null, используется текущий)
-    * @return bool true если IP заблокирован
-    */
     public function isBlocked($ip = null) {
         if (!$ip) {
             $ip = $this->getClientIP();
@@ -141,11 +108,6 @@ class LoginAttemptModel {
         return $result !== false;
     }
 
-    /**
-    * Получение времени разблокировки IP
-    * @param string|null $ip IP адрес (если null, используется текущий)
-    * @return int Временная метка разблокировки или 0 если нет блокировки
-    */
     public function getUnlockTime($ip = null) {
         if (!$ip) {
             $ip = $this->getClientIP();
@@ -159,10 +121,6 @@ class LoginAttemptModel {
         return $result ? strtotime($result['blocked_until']) : 0;
     }
 
-    /**
-    * Очистка старых записей о попытках входа
-    * @return void
-    */
     public function cleanupOldRecords() {
         $this->db->query(
             "DELETE FROM login_attempts WHERE 
@@ -171,17 +129,13 @@ class LoginAttemptModel {
         );
     }
 
-    /**
-    * Получение статистики по попыткам входа для IP
-    * @param string|null $ip IP адрес (если null, используется текущий)
-    */
     public function getAttemptsInfo($ip = null) {
         if (!$ip) {
             $ip = $this->getClientIP();
         }
 
         $attempts = $this->getLoginAttempts($ip);
-        
+
         if (!$attempts) {
             return [
                 'attempts' => 0,
@@ -197,26 +151,19 @@ class LoginAttemptModel {
         ];
     }
 
-    /**
-    * Умное увеличение счетчика попыток входа
-    * @param string|null $username Имя пользователя (дополнительный идентификатор)
-    * @param int $maxAttempts Максимальное количество попыток для идентификатора клиента
-    * @param int $blockTimeMinutes Время блокировки в минутах
-    * @return bool true если любой из идентификаторов заблокирован
-    */
     public function smartIncrementAttempt($username = null, $maxAttempts = 5, $blockTimeMinutes = 30) {
 
         $client = $this->getClientIdentifier();
-        
+
         $clientAttempts = $this->incrementByIdentifier($client['identifier'], $maxAttempts, $blockTimeMinutes);
-        
+
         $ipAttempts = $this->incrementByIP($client['ip'], $maxAttempts + 3, $blockTimeMinutes);
-        
+
         if ($username) {
             $usernameAttempts = $this->incrementByUsername($username, $maxAttempts - 1, $blockTimeMinutes);
         }
-        
-        return $clientAttempts['is_blocked'] || $ipAttempts['is_blocked'] || 
+
+        return $clientAttempts['is_blocked'] || $ipAttempts['is_blocked'] ||
                (isset($usernameAttempts) && $usernameAttempts['is_blocked']);
     }
 }

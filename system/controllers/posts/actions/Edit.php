@@ -2,17 +2,8 @@
 
 namespace posts\actions;
 
-/**
-* Действие редактирования поста в административной панели 
-* @package posts\actions
-*/
 class Edit extends PostAction {
-    
-    /**
-    * Метод выполнения редактирования поста
-    * @return void
-    * @throws \Exception Если ID не указан
-    */
+
     public function execute() {
         $id = $this->params['id'] ?? null;
         if (!$id) {
@@ -21,11 +12,11 @@ class Edit extends PostAction {
 
         try {
             $post = $this->loadPost($id);
-            
+
             $this->addBreadcrumb(LANG_ACTION_POSTS_EDIT_BREADCRUMB_DASHBOARD, ADMIN_URL);
             $this->addBreadcrumb(LANG_ACTION_POSTS_EDIT_BREADCRUMB_POSTS, ADMIN_URL . '/posts');
             $this->addBreadcrumb(sprintf(LANG_ACTION_POSTS_EDIT_BREADCRUMB_EDIT, $post['title']));
-            
+
             $this->postBlockManager->loadAllPostBlockAssets();
             $categories = $this->categoryModel->getAll();
             $tags = $this->tagModel->getAll();
@@ -45,12 +36,6 @@ class Edit extends PostAction {
         }
     }
 
-    /**
-    * Загружает пост по ID и проверяет его существование 
-    * @param int $id ID поста
-    * @return array Данные поста
-    * @throws \Exception Если пост не найден
-    */
     private function loadPost($id) {
         $post = $this->postModel->getById($id);
         if (!$post) {
@@ -59,41 +44,31 @@ class Edit extends PostAction {
         return $post;
     }
 
-    /**
-    * Загружает и подготавливает блоки поста для отображения в форме
-    * @param int $postId ID поста
-    * @return array Массив подготовленных блоков
-    */
     private function loadPostBlocks($postId) {
         $blocks = $this->postBlockModel->getByPost($postId);
         $preparedBlocks = [];
-        
+
         foreach ($blocks as $block) {
             $preparedBlocks[] = $this->prepareBlockData($block);
         }
-        
+
         return $preparedBlocks;
     }
 
-    /**
-    * Подготавливает данные одного блока для отображения в форме 
-    * @param array $block Данные блока из БД
-    * @return array Подготовленные данные блока
-    */
     private function prepareBlockData($block) {
         $content = $block['content'];
         $settings = $block['settings'];
-        
+
         if (is_string($content)) {
             $decoded = json_decode($content, true);
             $content = (json_last_error() === JSON_ERROR_NONE) ? $decoded : $content;
         }
-        
+
         if (is_string($settings)) {
             $decodedSettings = json_decode($settings, true);
             $settings = (json_last_error() === JSON_ERROR_NONE) ? $decodedSettings : [];
         }
-        
+
         return [
             'id' => 'block_' . $block['id'],
             'type' => $block['type'],
@@ -103,17 +78,6 @@ class Edit extends PostAction {
         ];
     }
 
-    /**
-    * Обрабатывает POST-запрос на сохранение изменений поста
-    * @param int $id ID поста
-    * @param array $post Исходные данные поста
-    * @param array $categories Список категорий
-    * @param array $tags Список всех тегов
-    * @param array $postTags Текущие теги поста
-    * @param array $preparedBlocks Подготовленные блоки
-    * @param bool $hasCategories Флаг наличия категорий
-    * @return void
-    */
     private function handlePostRequest($id, $post, $categories, $tags, $postTags, $preparedBlocks, $hasCategories) {
         $this->validateRequiredFields($hasCategories);
         if (isset($_POST['post_blocks'])) {
@@ -131,27 +95,21 @@ class Edit extends PostAction {
         $this->handleUpdateSuccess();
     }
 
-    /**
-    * Валидирует обязательные поля формы 
-    * @param bool $hasCategories Флаг наличия категорий
-    * @throws \Exception При ошибках валидации
-    * @return void
-    */
     private function validateRequiredFields($hasCategories) {
         if (empty($_POST['title'])) {
             throw new \Exception(LANG_ACTION_POSTS_EDIT_ERROR_TITLE_REQUIRED);
         }
-        
+
         if ($hasCategories && empty($_POST['category_id'])) {
             throw new \Exception(LANG_ACTION_POSTS_EDIT_ERROR_CATEGORY_REQUIRED);
         }
 
         if (!empty($_POST['tags_json'])) {
             $tagsData = json_decode($_POST['tags_json'], true);
-            
+
             if (is_array($tagsData) && !empty($tagsData)) {
                 $maxTags = \SettingsHelper::get('controller_tags', 'max_tags_per_post', 10);
-                
+
                 if (count($tagsData) > $maxTags) {
                     throw new \Exception(sprintf(LANG_ACTION_POSTS_EDIT_ERROR_MAX_TAGS, $maxTags, count($tagsData)));
                 }
@@ -162,28 +120,21 @@ class Edit extends PostAction {
             $publishDate = $_POST['publish_date'];
             $selectedDate = new \DateTime($publishDate);
             $currentDate = new \DateTime();
-            
+
             if ($selectedDate > $currentDate) {
                 throw new \Exception(LANG_ACTION_POSTS_EDIT_ERROR_FUTURE_DATE);
             }
         }
     }
 
-    /**
-    * Подготавливает данные поста для обновления
-    * @param int $id ID поста
-    * @param array $post Текущие данные поста
-    * @param bool $hasCategories Флаг наличия категорий
-    * @return array Подготовленные данные
-    */
     private function preparePostData($id, $post, $hasCategories) {
         $categoryId = null;
         if ($hasCategories && isset($_POST['category_id']) && $_POST['category_id'] !== '') {
             $categoryId = (int)$_POST['category_id'];
         }
-        
+
         $commentsDisabled = !empty($_POST['disable_comments']) || !empty($_POST['allow_comments']);
-        
+
         $data = [
             'title' => trim($_POST['title']),
             'short_description' => $_POST['short_description'] ?? null,
@@ -211,11 +162,6 @@ class Edit extends PostAction {
         return $data;
     }
 
-    /**
-    * Обрабатывает загрузку/обновление главного изображения 
-    * @param array $post Текущие данные поста
-    * @return string|null Путь к изображению или null
-    */
     private function processFeaturedImage($post) {
         if (!empty($_POST['uploaded_image_path'])) {
             $candidate = basename((string)$_POST['uploaded_image_path']);
@@ -259,11 +205,6 @@ class Edit extends PostAction {
         }
     }
 
-    /**
-    * Обновляет блоки поста
-    * @param int $postId ID поста
-    * @return void
-    */
     private function updatePostBlocks($postId) {
         if (!empty($_POST['post_blocks'])) {
             $blocksData = json_decode($_POST['post_blocks'], true);
@@ -273,21 +214,16 @@ class Edit extends PostAction {
         }
     }
 
-    /**
-    * Обновляет теги поста 
-    * @param int $postId ID поста
-    * @return void
-    */
     private function updatePostTags($postId) {
         $this->db->query("DELETE FROM post_tags WHERE post_id = ?", [$postId]);
-        
+
         if (!empty($_POST['tags_json'])) {
             $tagsData = json_decode($_POST['tags_json'], true);
-            
+
             if (is_array($tagsData) && !empty($tagsData)) {
                 foreach ($tagsData as $tag) {
                     $tagId = is_array($tag) ? ($tag['id'] ?? $tag) : $tag;
-                    
+
                     if (!empty($tagId)) {
                         $this->db->query(
                             "INSERT INTO post_tags (post_id, tag_id) VALUES (?, ?)",
@@ -299,12 +235,6 @@ class Edit extends PostAction {
         }
     }
 
-    /**
-    * Обновляет пользовательские поля поста 
-    * @param int $postId ID поста
-    * @throws \Exception При ошибках валидации
-    * @return void
-    */
     private function updateCustomFields($postId) {
         $fieldModel = new \FieldModel($this->db);
         $fieldManager = new \FieldManager($this->db);
@@ -321,13 +251,6 @@ class Edit extends PostAction {
         }
     }
 
-    /**
-    * Получает текущие значения пользовательских полей
-    * @param array $customFields Массив полей
-    * @param int $postId ID поста
-    * @param \FieldModel $fieldModel Модель полей
-    * @return array Массив текущих значений
-    */
     private function getCurrentFieldValues($customFields, $postId, $fieldModel) {
         $currentValues = [];
         foreach ($customFields as $field) {
@@ -336,63 +259,43 @@ class Edit extends PostAction {
         return $currentValues;
     }
 
-    /**
-    * Валидирует пользовательские поля
-    * @param array $customFields Массив полей
-    * @param array $currentValues Текущие значения
-    * @param \FieldManager $fieldManager Менеджер полей
-    * @return array Массив ошибок валидации
-    */
     private function validateCustomFields($customFields, $currentValues, $fieldManager) {
         $errors = [];
-        
+
         foreach ($customFields as $field) {
             $currentValue = $currentValues[$field['system_name']] ?? null;
             $validationResult = $fieldManager->validateFieldValue($field, $currentValue, $_POST, $_FILES);
-            
+
             if (!$validationResult['is_valid']) {
                 $errors[] = $validationResult['message'];
             }
         }
-        
+
         return $errors;
     }
 
-    /**
-    * Сохраняет одно пользовательское поле 
-    * @param array $field Данные поля
-    * @param int $postId ID поста
-    * @param array $currentValues Текущие значения
-    * @param \FieldModel $fieldModel Модель полей
-    * @param \FieldManager $fieldManager Менеджер полей
-    * @return void
-    */
     private function saveCustomField($field, $postId, $currentValues, $fieldModel, $fieldManager) {
         try {
             $value = $fieldManager->processFieldValue($field, $_POST, $_FILES, $currentValues);
             $config = is_array($field['config']) ? $field['config'] : json_decode($field['config'] ?? '{}', true);
-            
+
             $fieldModel->saveFieldValue(
                 'post',
                 $postId,
                 $field['system_name'],
                 $value
             );
-            
+
         } catch (\Exception $e) {
             \Notification::error(sprintf(LANG_ACTION_POSTS_EDIT_ERROR_FIELD_PROCESS, $field['name'], $e->getMessage()));
         }
     }
 
-    /**
-    * Обрабатывает успешное обновление поста
-    * @return void
-    */
     private function handleUpdateSuccess() {
         if ($this->isAjaxRequest()) {
             header('Content-Type: application/json');
             echo json_encode([
-                'success' => true, 
+                'success' => true,
                 'message' => LANG_ACTION_POSTS_EDIT_SUCCESS,
                 'redirect' => ADMIN_URL . '/posts'
             ]);
@@ -403,16 +306,6 @@ class Edit extends PostAction {
         $this->redirect(ADMIN_URL . '/posts');
     }
 
-    /**
-    * Отображает форму редактирования поста
-    * @param array $post Данные поста
-    * @param array $categories Список категорий
-    * @param array $tags Список всех тегов
-    * @param array $postTags Текущие теги поста
-    * @param array $preparedBlocks Подготовленные блоки
-    * @param bool $hasCategories Флаг наличия категорий
-    * @return void
-    */
     private function renderEditForm($post, $categories, $tags, $postTags, $preparedBlocks, $hasCategories) {
         $this->render('admin/posts/edit', [
             'post' => $post,
@@ -426,20 +319,8 @@ class Edit extends PostAction {
         ]);
     }
 
-    /**
-    * Обрабатывает ошибки при редактировании поста
-    * @param \Exception $e Исключение
-    * @param array|null $post Данные поста
-    * @param array $categories Список категорий
-    * @param array $tags Список тегов
-    * @param array $postTags Текущие теги поста
-    * @param array $preparedBlocks Подготовленные блоки
-    * @param bool $hasCategories Флаг наличия категорий
-    * @return void
-    */
     private function handleError($e, $post, $categories, $tags, $postTags, $preparedBlocks, $hasCategories) {
-        // При неудачной валидации возвращаем редактору отправленные, а не
-        // сохранённые в БД блоки, чтобы пользователь не потерял правки.
+
         if (isset($_POST['post_blocks'])) {
             $submittedBlocks = json_decode($_POST['post_blocks'], true);
             if (is_array($submittedBlocks)) {
@@ -449,14 +330,14 @@ class Edit extends PostAction {
         if ($this->isAjaxRequest()) {
             header('Content-Type: application/json');
             echo json_encode([
-                'success' => false, 
+                'success' => false,
                 'message' => $e->getMessage()
             ]);
             exit;
         }
 
         \Notification::error($e->getMessage());
-        
+
         $this->render('admin/posts/edit', [
             'post' => array_merge($post ?? [], $_POST),
             'categories' => $categories,

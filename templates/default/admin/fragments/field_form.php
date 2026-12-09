@@ -1,6 +1,6 @@
 <?php
     add_admin_js('templates/default/admin/assets/js/controllers/fields-form.js');
-    
+
     $config = array();
     if (isset($field) && !empty($field['config'])) {
         if (is_array($field['config'])) {
@@ -29,21 +29,21 @@
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_NAME_LABEL; ?> <span class="text-danger">*</span></label>
-                            <input type="text" 
-                                   name="name" 
-                                   class="form-control" 
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
                                    value="<?php echo html($field['name'] ?? ''); ?>"
                                    required>
                             <div class="form-text"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_NAME_HINT; ?></div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_SYSTEM_NAME_LABEL; ?> <span class="text-danger">*</span></label>
-                            <input type="text" 
-                                   name="system_name" 
-                                   class="form-control" 
+                            <input type="text"
+                                   name="system_name"
+                                   class="form-control"
                                    value="<?php echo html($field['system_name'] ?? ''); ?>"
                                    pattern="[a-z0-9_]+"
                                    required>
@@ -51,14 +51,14 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_TYPE_LABEL; ?> <span class="text-danger">*</span></label>
                             <select name="type" class="form-select" id="field-type">
                                 <?php foreach ($fieldTypes as $type => $typeName) { ?>
-                                    <option value="<?php echo html($type); ?>" 
+                                    <option value="<?php echo html($type); ?>"
                                             <?php echo (($field['type'] ?? 'string') == $type) ? 'selected' : ''; ?>>
                                         <?php echo html($typeName); ?>
                                     </option>
@@ -66,27 +66,27 @@
                             </select>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_DESCRIPTION_LABEL; ?></label>
-                            <input type="text" 
-                                   name="description" 
-                                   class="form-control" 
+                            <input type="text"
+                                   name="description"
+                                   class="form-control"
                                    value="<?php echo html($field['description'] ?? ''); ?>"
                                    placeholder="<?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_DESCRIPTION_PLACEHOLDER; ?>">
                             <div class="form-text"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_DESCRIPTION_HINT; ?></div>
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="row">
                     <div class="col-md-4">
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input type="checkbox" 
-                                       name="is_required" 
-                                       class="form-check-input" 
+                                <input type="checkbox"
+                                       name="is_required"
+                                       class="form-check-input"
                                        id="is_required"
                                        value="1"
                                        <?php echo (!empty($field['is_required'])) ? 'checked' : ''; ?>>
@@ -94,13 +94,13 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input type="checkbox" 
-                                       name="is_active" 
-                                       class="form-check-input" 
+                                <input type="checkbox"
+                                       name="is_active"
+                                       class="form-check-input"
                                        id="is_active"
                                        value="1"
                                        <?php echo (!isset($field['is_active']) || $field['is_active'] == 1) ? 'checked' : ''; ?>>
@@ -108,13 +108,13 @@
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="col-md-4">
                         <div class="mb-3">
                             <div class="form-check form-switch">
-                                <input type="checkbox" 
-                                       name="show_in_list" 
-                                       class="form-check-input" 
+                                <input type="checkbox"
+                                       name="show_in_list"
+                                       class="form-check-input"
                                        id="show_in_list"
                                        value="1"
                                        <?php echo (!empty($field['show_in_list'])) ? 'checked' : ''; ?>>
@@ -123,14 +123,14 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="mb-3" id="field-settings">
                     <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_SETTINGS_LABEL; ?></label>
                     <div id="field-settings-content">
                         <div class="alert alert-info"><?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_SETTINGS_HINT; ?></div>
                     </div>
                 </div>
-                
+
                 <div class="mt-4 d-flex justify-content-end gap-2">
                     <a href="<?php echo ADMIN_URL; ?>/fragments/fields/<?php echo $fragment['id']; ?>" class="btn btn-secondary">
                         <?php echo LANG_TEMPLATE_FRAGMENTS_FIELD_FORM_CANCEL_BTN; ?>

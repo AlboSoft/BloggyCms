@@ -1,48 +1,31 @@
 <?php
 
-/**
-* AdminActionsHelper — единая система кнопок действий админ-панели.
-* @package Helpers
-*/
 class AdminActionsHelper {
 
-    /**
-    * Реестр типов действий: тип => иконка по умолчанию.
-    * Цвета, микро-анимации и прочая стилистика задаются в actions.css
-    * по классу .act--{type}.
-    *
-    * @return array
-    */
     public static function types(): array {
         return [
-            'view'        => ['icon' => 'eye'],                  // просмотр на сайте
-            'edit'        => ['icon' => 'pencil'],               // редактировать
-            'delete'      => ['icon' => 'trash'],                // удалить
-            'publish'     => ['icon' => 'check-lg'],             // опубликовать / одобрить
-            'draft'       => ['icon' => 'archive'],              // в черновики
-            'approve'     => ['icon' => 'check-lg'],             // подтвердить
-            'ban'         => ['icon' => 'lock'],                 // заблокировать
-            'unban'       => ['icon' => 'unlock'],               // разблокировать
-            'add'         => ['icon' => 'plus-circle'],          // добавить (например, дочерний пункт)
-            'info'        => ['icon' => 'info-circle'],          // информация
-            'chat'        => ['icon' => 'chat-dots'],            // к комментариям
-            'assign'      => ['icon' => 'trophy'],               // выдать достижение
-            'settings'    => ['icon' => 'gear-fill'],            // настройки
-            'permissions' => ['icon' => 'shield-lock'],          // права доступа
-            'list'        => ['icon' => 'list-ul'],              // элементы списка
-            'fields'      => ['icon' => 'input-cursor-text'],    // пользовательские поля
-            'toggle'      => ['icon' => 'power'],                // включить/выключить
-            'goto'        => ['icon' => 'arrow-right'],          // перейти
-            'custom'      => ['icon' => 'dot'],                  // произвольная (иконка через 'icon')
+            'view'        => ['icon' => 'eye'],
+            'edit'        => ['icon' => 'pencil'],
+            'delete'      => ['icon' => 'trash'],
+            'publish'     => ['icon' => 'check-lg'],
+            'draft'       => ['icon' => 'archive'],
+            'approve'     => ['icon' => 'check-lg'],
+            'ban'         => ['icon' => 'lock'],
+            'unban'       => ['icon' => 'unlock'],
+            'add'         => ['icon' => 'plus-circle'],
+            'info'        => ['icon' => 'info-circle'],
+            'chat'        => ['icon' => 'chat-dots'],
+            'assign'      => ['icon' => 'trophy'],
+            'settings'    => ['icon' => 'gear-fill'],
+            'permissions' => ['icon' => 'shield-lock'],
+            'list'        => ['icon' => 'list-ul'],
+            'fields'      => ['icon' => 'input-cursor-text'],
+            'toggle'      => ['icon' => 'power'],
+            'goto'        => ['icon' => 'arrow-right'],
+            'custom'      => ['icon' => 'dot'],
         ];
     }
 
-    /**
-    * Рендер одной кнопки действия.
-    *
-    * @param array $action Параметры кнопки
-    * @return string HTML
-    */
     public static function button(array $action): string {
         $types = self::types();
 
@@ -110,13 +93,6 @@ class AdminActionsHelper {
         return '<' . $tag . ' class="' . $classes . '"' . $attrs . '>' . $iconHtml . '</' . $tag . '>';
     }
 
-    /**
-    * Рендер группы («рельса») с кнопками действий.
-    *
-    * @param array $actions Массив кнопок;
-    * @param array $options
-    * @return string HTML
-    */
     public static function group(array $actions, array $options = []): string {
         $wrap = array_key_exists('wrap', $options) ? (bool)$options['wrap'] : true;
         $align = (string)($options['align'] ?? 'end');
@@ -155,23 +131,14 @@ class AdminActionsHelper {
 }
 
 if (!function_exists('admin_action_group')) {
-    /**
-    * Группа кнопок действий
-    * @param array $actions Массив кнопок
-    * @param array $options Опции группы
-    * @return string HTML
-    */
+
     function admin_action_group(array $actions, array $options = []): string {
         return AdminActionsHelper::group($actions, $options);
     }
 }
 
 if (!function_exists('admin_action')) {
-    /**
-    * Одна кнопка действия
-    * @param array $action Параметры кнопки
-    * @return string HTML
-    */
+
     function admin_action(array $action): string {
         return AdminActionsHelper::button($action);
     }

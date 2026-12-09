@@ -1,32 +1,13 @@
 <?php
 
-/**
-* Отслеживание активных сессий пользователей.
-* Использует таблицу user_sessions_online из штатной схемы БД.
-* @package Core
-*/
 class SessionTracker {
 
-    /**
-    * Имя таблицы с онлайн-сессиями (без префикса БД)
-    */
     const TABLE = 'user_sessions_online';
 
-    /**
-    * Ключ сессии, в котором хранится идентификатор отслеживаемой сессии
-    */
     const SESSION_KEY = 'bloggy_tracked_session';
 
-    /**
-    * @var bool|null Кеш результата проверки наличия таблицы
-    */
     private static $tableExists = null;
 
-    /**
-    * Проверяет наличие таблицы онлайн-сессий
-    * @param object $db Подключение к базе данных
-    * @return bool
-    */
     public static function tableExists($db) {
         if (self::$tableExists !== null) {
             return self::$tableExists;
@@ -46,12 +27,6 @@ class SessionTracker {
         return self::$tableExists;
     }
 
-    /**
-    * Записывает текущую сессию пользователя в БД
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @return bool
-    */
     public static function touch($db, $userId) {
         if (!$userId || !self::tableExists($db)) {
             return false;
@@ -89,12 +64,6 @@ class SessionTracker {
         }
     }
 
-    /**
-    * Проверяет, что текущая сессия не была завершена, и обновляет её активность
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @return bool false, если сессия была завершена
-    */
     public static function validateAndTouch($db, $userId) {
         if (!$userId || !self::tableExists($db)) {
             return true;
@@ -137,18 +106,11 @@ class SessionTracker {
             return true;
         }
 
-        // Если запись не удалась (например, нет прав на таблицу), не разлогиниваем пользователя
         self::touch($db, $userId);
 
         return true;
     }
 
-    /**
-    * Возвращает активные сессии пользователя
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @return array
-    */
     public static function getForUser($db, $userId) {
         if (!$userId || !self::tableExists($db)) {
             return [];
@@ -181,13 +143,6 @@ class SessionTracker {
         return $sessions;
     }
 
-    /**
-    * Удаляет старые записи о сессиях пользователя
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @param int $days Количество дней хранения
-    * @return void
-    */
     public static function cleanup($db, $userId, $days = 30) {
         if (!$userId || !self::tableExists($db)) {
             return;
@@ -199,17 +154,10 @@ class SessionTracker {
                 [(int)$userId]
             );
         } catch (\Throwable $e) {
-            // игнорируем ошибку очистки
+
         }
     }
 
-    /**
-    * Завершает указанную сессию пользователя
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @param string $sessionId Идентификатор сессии
-    * @return bool
-    */
     public static function terminate($db, $userId, $sessionId) {
         if (!$userId || $sessionId === '' || $sessionId === session_id() || !self::tableExists($db)) {
             return false;
@@ -227,12 +175,6 @@ class SessionTracker {
         }
     }
 
-    /**
-    * Удаляет запись о текущей сессии (используется при выходе из аккаунта)
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @return bool
-    */
     public static function terminateCurrent($db, $userId) {
         if (!$userId || !self::tableExists($db)) {
             return false;
@@ -261,12 +203,6 @@ class SessionTracker {
         }
     }
 
-    /**
-    * Завершает все сессии пользователя, кроме текущей
-    * @param object $db Подключение к базе данных
-    * @param int $userId ID пользователя
-    * @return bool
-    */
     public static function terminateAllExceptCurrent($db, $userId) {
         if (!$userId || !self::tableExists($db)) {
             return false;

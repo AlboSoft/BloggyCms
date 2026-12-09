@@ -15,7 +15,7 @@ function copyIconCode(code) {
     document.body.appendChild(textarea);
     textarea.select();
     textarea.setSelectionRange(0, 99999);
-    
+
     try {
     document.execCommand('copy');
         if (window.notificationSystem) {
@@ -27,7 +27,7 @@ function copyIconCode(code) {
             window.notificationSystem.showNotification(lang === 'ru' ? 'Не удалось скопировать код' : 'Failed to copy code', 'danger');
         }
     }
-    
+
     document.body.removeChild(textarea);
 }
 
@@ -45,7 +45,7 @@ document.addEventListener("DOMContentLoaded", function() {
             tab.show();
         }
     }
-    
+
     document.querySelectorAll('#iconTabs button').forEach(button => {
         button.addEventListener("click", function() {
             localStorage.setItem("activeIconTab", `#${this.id}`);

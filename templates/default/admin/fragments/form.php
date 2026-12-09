@@ -33,10 +33,10 @@
                                 <?php echo LANG_TEMPLATE_FRAGMENTS_FORM_NAME_LABEL; ?>
                                 <span class="text-danger">*</span>
                             </label>
-                            <input type="text" 
-                                   name="name" 
-                                   class="form-control form-control-lg" 
-                                   value="<?php echo html($fragment['name'] ?? ''); ?>" 
+                            <input type="text"
+                                   name="name"
+                                   class="form-control form-control-lg"
+                                   value="<?php echo html($fragment['name'] ?? ''); ?>"
                                    placeholder="<?php echo LANG_TEMPLATE_FRAGMENTS_FORM_NAME_PLACEHOLDER; ?>"
                                    required>
                             <div class="form-text"><?php echo LANG_TEMPLATE_FRAGMENTS_FORM_NAME_HINT; ?></div>
@@ -49,10 +49,10 @@
                             </label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light">{ctype:</span>
-                                <input type="text" 
-                                       name="system_name" 
-                                       class="form-control" 
-                                       value="<?php echo html($fragment['system_name'] ?? ''); ?>" 
+                                <input type="text"
+                                       name="system_name"
+                                       class="form-control"
+                                       value="<?php echo html($fragment['system_name'] ?? ''); ?>"
                                        placeholder="slider_gallery"
                                        pattern="[a-z0-9_]+"
                                        required>
@@ -65,9 +65,9 @@
 
                         <div class="mb-4">
                             <label class="form-label"><?php echo LANG_TEMPLATE_FRAGMENTS_FORM_DESCRIPTION_LABEL; ?></label>
-                            <textarea name="description" 
-                                      class="form-control" 
-                                      rows="3" 
+                            <textarea name="description"
+                                      class="form-control"
+                                      rows="3"
                                       placeholder="<?php echo LANG_TEMPLATE_FRAGMENTS_FORM_DESCRIPTION_PLACEHOLDER; ?>"><?php echo html($fragment['description'] ?? ''); ?></textarea>
                         </div>
                     </div>
@@ -266,10 +266,10 @@
                                     <small class="text-muted"><?php echo LANG_TEMPLATE_FRAGMENTS_FORM_STATS_INACTIVE; ?></small>
                                 </div>
                             </div>
-                            
+
                             <div class="mt-3">
                                 <div class="progress" style="height: 4px;">
-                                    <div class="progress-bar bg-success" 
+                                    <div class="progress-bar bg-success"
                                          style="width: <?php echo $stats['total'] > 0 ? ($stats['active'] / $stats['total'] * 100) : 0; ?>%"></div>
                                 </div>
                                 <div class="small text-muted mt-2 text-center">
@@ -312,14 +312,14 @@
                         <p class="small text-muted mb-3">
                             <?php echo LANG_TEMPLATE_FRAGMENTS_FORM_HOWTO_TEXT; ?>
                         </p>
-                        
+
                         <div class="bg-light p-2 rounded mb-2">
                             <code class="small">{<?php echo html($fragment['system_name'] ?? 'имя_фрагмента'); ?>}</code>
                             <div class="text-muted small mt-1">
                                 <?php echo LANG_TEMPLATE_FRAGMENTS_FORM_HOWTO_SIMPLE; ?>
                             </div>
                         </div>
-                        
+
                         <div class="bg-light p-2 rounded mb-2">
                             <code class="small">{ctype:<?php echo html($fragment['system_name'] ?? 'имя_фрагмента'); ?>}
     &lt;div class="item"&gt;
@@ -331,14 +331,14 @@
                                 <?php echo LANG_TEMPLATE_FRAGMENTS_FORM_HOWTO_CUSTOM; ?>
                             </div>
                         </div>
-                        
+
                         <div class="bg-light p-2 rounded mb-2">
                             <code class="small">{url}</code>
                             <div class="text-muted small mt-1">
                                 <?php echo LANG_TEMPLATE_FRAGMENTS_FORM_HOWTO_ENTRY_URL; ?>
                             </div>
                         </div>
-                        
+
                         <div class="bg-light p-2 rounded">
                             <code class="small">{field:название_поля}</code>
                             <div class="text-muted small mt-1">
@@ -368,7 +368,7 @@
 document.addEventListener('DOMContentLoaded', function() {
     const cssContainer = document.getElementById('css-files-container');
     const addCssBtn = document.getElementById('add-css-file');
-    
+
     addCssBtn.addEventListener('click', function() {
         const newRow = document.createElement('div');
         newRow.className = 'input-group mb-2 css-file-row';
@@ -381,10 +381,10 @@ document.addEventListener('DOMContentLoaded', function() {
         cssContainer.appendChild(newRow);
         attachRemoveHandler(newRow.querySelector('.remove-asset'));
     });
-    
+
     const jsContainer = document.getElementById('js-files-container');
     const addJsBtn = document.getElementById('add-js-file');
-    
+
     addJsBtn.addEventListener('click', function() {
         const newRow = document.createElement('div');
         newRow.className = 'input-group mb-2 js-file-row';
@@ -397,55 +397,55 @@ document.addEventListener('DOMContentLoaded', function() {
         jsContainer.appendChild(newRow);
         attachRemoveHandler(newRow.querySelector('.remove-asset'));
     });
-    
+
     function attachRemoveHandler(btn) {
         btn.addEventListener('click', function() {
             this.closest('.input-group').remove();
         });
     }
-    
+
     document.querySelectorAll('.remove-asset').forEach(attachRemoveHandler);
-    
+
     const entryTemplateToggle = document.getElementById('entry_template_enabled');
     const entryTemplateContainer = document.getElementById('entry-template-container');
     let entryTemplateEditor = null;
-    
+
     function toggleEntryTemplate() {
         if (!entryTemplateToggle || !entryTemplateContainer) {
             return;
         }
         entryTemplateContainer.style.display = entryTemplateToggle.checked ? 'block' : 'none';
-        
+
         if (entryTemplateToggle.checked && entryTemplateEditor) {
             setTimeout(function() {
                 entryTemplateEditor.resize();
             }, 50);
         }
     }
-    
+
     if (entryTemplateToggle) {
         entryTemplateToggle.addEventListener('change', toggleEntryTemplate);
         toggleEntryTemplate();
     }
-    
+
     const systemNameInput = document.querySelector('input[name="system_name"]');
     const entryUrlPreview = document.getElementById('entry-url-preview');
-    
+
     function updateEntryUrlPreview() {
         if (!systemNameInput || !entryUrlPreview) {
             return;
         }
-        
+
         const systemName = systemNameInput.value.trim() || '{system_name}';
         const baseUrl = <?php echo json_encode(rtrim(BASE_URL, '/'), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
         entryUrlPreview.textContent = baseUrl + '/f-' + systemName + '/{slug}.html';
     }
-    
+
     if (systemNameInput) {
         systemNameInput.addEventListener('input', updateEntryUrlPreview);
         updateEntryUrlPreview();
     }
-    
+
     if (typeof ace !== 'undefined') {
         const cssEditor = ace.edit("inline-css-editor", {
             theme: "ace/theme/monokai",
@@ -454,19 +454,19 @@ document.addEventListener('DOMContentLoaded', function() {
             fontSize: "14px",
             tabSize: 4
         });
-        
+
         const cssTextarea = document.getElementById('inline_css');
         if (cssTextarea.value) {
             cssEditor.setValue(cssTextarea.value);
         }
-        
+
         const form = document.querySelector('form');
         if (form) {
             form.addEventListener('submit', function() {
                 cssTextarea.value = cssEditor.getValue();
             });
         }
-        
+
         const jsEditor = ace.edit("inline-js-editor", {
             theme: "ace/theme/monokai",
             mode: "ace/mode/javascript",
@@ -474,18 +474,18 @@ document.addEventListener('DOMContentLoaded', function() {
             fontSize: "14px",
             tabSize: 4
         });
-        
+
         const jsTextarea = document.getElementById('inline_js');
         if (jsTextarea.value) {
             jsEditor.setValue(jsTextarea.value);
         }
-        
+
         form.addEventListener('submit', function() {
             jsTextarea.value = jsEditor.getValue();
         });
-        
+
         const entryTemplateTextarea = document.getElementById('entry_template');
-        
+
         if (entryTemplateTextarea) {
             entryTemplateEditor = ace.edit("entry-template-editor", {
                 theme: "ace/theme/monokai",
@@ -494,11 +494,11 @@ document.addEventListener('DOMContentLoaded', function() {
                 fontSize: "14px",
                 tabSize: 4
             });
-            
+
             if (entryTemplateTextarea.value) {
                 entryTemplateEditor.setValue(entryTemplateTextarea.value);
             }
-            
+
             form.addEventListener('submit', function() {
                 entryTemplateTextarea.value = entryTemplateEditor.getValue();
             });

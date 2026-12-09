@@ -1,6 +1,6 @@
 <?php
 class GalleryBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_GALLERY_NAME;
     }
@@ -14,7 +14,7 @@ class GalleryBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-images';
+        return 'images';
     }
 
     public function getCategory(): string {
@@ -73,7 +73,7 @@ class GalleryBlock extends BasePostBlock {
     public function getContentForm($currentContent = []): string {
         $currentContent = $this->validateAndNormalizeContent($currentContent);
         $images = $currentContent['images'] ?? [];
-        
+
         ob_start();
         ?>
         <div class="gallery-block-wrapper">
@@ -89,7 +89,7 @@ class GalleryBlock extends BasePostBlock {
                             <div class="row align-items-start">
                                 <div class="col-auto pe-0">
                                     <span class="gallery-item-handle text-muted">
-                                        <i class="bi bi-grip-vertical fs-5"></i>
+                                        <?php echo bloggy_icon('bs', 'grip-vertical', null, 'currentColor', 'fs-5'); ?>
                                     </span>
                                 </div>
                                 <div class="col">
@@ -103,7 +103,7 @@ class GalleryBlock extends BasePostBlock {
                                                     accept="image/*"
                                                     required>
                                                 <div class="form-text small text-muted">
-                                                    <i class="bi bi-info-circle me-1"></i>
+                                                    <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-1'); ?>
                                                     <?php echo LANG_POSTBLOCK_GALLERY_FORM_IMAGE_HINT; ?>
                                                 </div>
                                             </div>
@@ -138,7 +138,7 @@ class GalleryBlock extends BasePostBlock {
                                 </div>
                                 <div class="col-auto">
                                     <button type="button" class="btn btn-light btn-sm remove-gallery-item" disabled>
-                                        <i class="bi bi-trash3"></i>
+                                        <?php echo bloggy_icon('bs', 'trash3', null, 'currentColor'); ?>
                                     </button>
                                 </div>
                             </div>
@@ -151,7 +151,7 @@ class GalleryBlock extends BasePostBlock {
                                 <div class="row align-items-start">
                                     <div class="col-auto pe-0">
                                         <span class="gallery-item-handle text-muted">
-                                            <i class="bi bi-grip-vertical fs-5"></i>
+                                            <?php echo bloggy_icon('bs', 'grip-vertical', null, 'currentColor', 'fs-5'); ?>
                                         </span>
                                     </div>
                                     <div class="col">
@@ -166,7 +166,7 @@ class GalleryBlock extends BasePostBlock {
                                                             accept="image/*"
                                                             required>
                                                         <div class="form-text small text-muted">
-                                                            <i class="bi bi-info-circle me-1"></i>
+                                                            <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-1'); ?>
                                                             <?php echo LANG_POSTBLOCK_GALLERY_FORM_IMAGE_HINT; ?>
                                                         </div>
                                                     </div>
@@ -190,7 +190,7 @@ class GalleryBlock extends BasePostBlock {
                                                                         value="1" 
                                                                         id="removeImage<?= $index ?>">
                                                                     <label class="form-check-label small text-danger" for="removeImage<?= $index ?>">
-                                                                        <i class="bi bi-trash3 me-1"></i><?php echo LANG_POSTBLOCK_GALLERY_FORM_DELETE; ?>
+                                                                        <?php echo bloggy_icon('bs', 'trash3', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_GALLERY_FORM_DELETE; ?>
                                                                     </label>
                                                                 </div>
                                                             </div>
@@ -229,7 +229,7 @@ class GalleryBlock extends BasePostBlock {
                                     </div>
                                     <div class="col-auto">
                                         <button type="button" class="btn btn-light btn-sm remove-gallery-item" title="<?php echo LANG_POSTBLOCK_GALLERY_FORM_DELETE_TITLE; ?>">
-                                            <i class="bi bi-trash3"></i>
+                                            <?php echo bloggy_icon('bs', 'trash3', null, 'currentColor'); ?>
                                         </button>
                                     </div>
                                 </div>
@@ -240,7 +240,7 @@ class GalleryBlock extends BasePostBlock {
             </div>
             
             <button type="button" class="btn btn-outline-primary mt-3" id="add-gallery-item">
-                <i class="bi bi-plus-lg me-2"></i><?php echo LANG_POSTBLOCK_GALLERY_FORM_ADD_IMAGE_BTN; ?>
+                <?php echo bloggy_icon('bs', 'plus-lg', null, 'currentColor', 'me-2'); ?><?php echo LANG_POSTBLOCK_GALLERY_FORM_ADD_IMAGE_BTN; ?>
             </button>
         </div>
 
@@ -250,7 +250,7 @@ class GalleryBlock extends BasePostBlock {
                     <div class="row align-items-start">
                         <div class="col-auto pe-0">
                             <span class="gallery-item-handle text-muted">
-                                <i class="bi bi-grip-vertical fs-5"></i>
+                                <?php echo bloggy_icon('bs', 'grip-vertical', null, 'currentColor', 'fs-5'); ?>
                             </span>
                         </div>
                         <div class="col">
@@ -264,7 +264,7 @@ class GalleryBlock extends BasePostBlock {
                                             accept="image/*"
                                             required>
                                         <div class="form-text small text-muted">
-                                            <i class="bi bi-info-circle me-1"></i>
+                                            <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor', 'me-1'); ?>
                                             <?php echo LANG_POSTBLOCK_GALLERY_FORM_IMAGE_HINT; ?>
                                         </div>
                                     </div>
@@ -299,7 +299,7 @@ class GalleryBlock extends BasePostBlock {
                         </div>
                         <div class="col-auto">
                             <button type="button" class="btn btn-light btn-sm remove-gallery-item" title="<?php echo LANG_POSTBLOCK_GALLERY_FORM_DELETE_TITLE; ?>">
-                                <i class="bi bi-trash3"></i>
+                                <?php echo bloggy_icon('bs', 'trash3', null, 'currentColor'); ?>
                             </button>
                         </div>
                     </div>
@@ -337,7 +337,7 @@ class GalleryBlock extends BasePostBlock {
         if ($imageCount === 0) {
             return '
             <div class="post-block-gallery-preview text-center p-4 border rounded bg-light">
-                <i class="bi bi-images display-4 text-muted d-block mb-2"></i>
+                ' . bloggy_icon('bs', 'images', null, 'currentColor', 'display-4 text-muted d-block mb-2') . '
                 <span class="text-muted">' . LANG_POSTBLOCK_GALLERY_EDITOR_EMPTY . '</span>
             </div>';
         }
@@ -345,12 +345,12 @@ class GalleryBlock extends BasePostBlock {
         $previewHtml = '
         <div class="post-block-gallery-preview">
             <div class="d-flex align-items-center mb-2">
-                <i class="bi bi-images text-primary me-2"></i>
+                ' . bloggy_icon('bs', 'images', null, 'currentColor', 'text-primary me-2') . '
                 <strong>' . LANG_POSTBLOCK_GALLERY_EDITOR_TITLE . '</strong>
                 <span class="badge bg-secondary ms-2">' . $imageCount . ' ' . LANG_POSTBLOCK_GALLERY_EDITOR_IMAGES_COUNT . '</span>
             </div>
             <div class="gallery-preview-grid">';
-        
+
         $previewImages = array_slice($images, 0, 4);
         foreach ($previewImages as $image) {
             if (!empty($image['image_url'])) {
@@ -378,9 +378,9 @@ class GalleryBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         $images = [];
-        
+
         if (isset($_POST['content']['images']) && is_array($_POST['content']['images'])) {
             foreach ($_POST['content']['images'] as $index => $imageData) {
                 $image = [
@@ -388,7 +388,7 @@ class GalleryBlock extends BasePostBlock {
                     'alt_text' => trim($imageData['alt_text'] ?? ''),
                     'caption' => trim($imageData['caption'] ?? '')
                 ];
-                
+
                 $fileInputName = 'gallery_image_' . $index;
                 if (isset($_FILES[$fileInputName]) && $_FILES[$fileInputName]['error'] === UPLOAD_ERR_OK) {
                     $uploadResult = $this->handleImageUpload($_FILES[$fileInputName]);
@@ -396,7 +396,7 @@ class GalleryBlock extends BasePostBlock {
                         $image['image_url'] = $uploadResult['file_path'];
                     }
                 }
-                
+
                 $removeInputName = 'remove_gallery_image_' . $index;
                 if (isset($_POST[$removeInputName]) && $_POST[$removeInputName] == '1') {
                     if (!empty($image['image_url']) && file_exists($image['image_url'])) {
@@ -404,13 +404,13 @@ class GalleryBlock extends BasePostBlock {
                     }
                     $image['image_url'] = '';
                 }
-                
+
                 if (!empty($image['image_url'])) {
                     $images[] = $image;
                 }
             }
         }
-        
+
         $content['images'] = $images;
         return $content;
     }
@@ -419,11 +419,11 @@ class GalleryBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         if (isset($_POST['settings']) && is_array($_POST['settings'])) {
             $settings = array_merge($settings, $_POST['settings']);
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }
@@ -434,7 +434,7 @@ class GalleryBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $images = $content['images'] ?? [];
         $customClass = $settings['custom_class'] ?? '';
 
@@ -445,14 +445,14 @@ class GalleryBlock extends BasePostBlock {
         if (empty($template)) {
             $template = $this->getTemplateForRendering($settings);
         }
-        
+
         $template = str_replace('{custom_class}', html($customClass), $template);
-        
+
         if (strpos($template, '{gallery_items}') !== false && strpos($template, '{/gallery_items}') !== false) {
             preg_match('/\{gallery_items\}(.*?)\{\/gallery_items\}/s', $template, $matches);
             $itemTemplate = $matches[1] ?? '';
             $itemsHtml = '';
-            
+
             foreach ($images as $image) {
                 if (empty($image['image_url'])) {
                     continue;
@@ -467,17 +467,17 @@ class GalleryBlock extends BasePostBlock {
                 }
 
                 $itemHtml = $itemTemplate;
-                
+
                 $itemHtml = str_replace('{image_url}', html($imageUrl), $itemHtml);
                 $itemHtml = str_replace('{alt_text}', html($altText), $itemHtml);
-                
+
                 if (!empty($caption)) {
                     $captionHtml = '<div class="caption">' . html($caption) . '</div>';
                     $itemHtml = str_replace('{caption}', $captionHtml, $itemHtml);
                 } else {
                     $itemHtml = str_replace('{caption}', '', $itemHtml);
                 }
-                
+
                 $itemsHtml .= $itemHtml;
             }
 
@@ -514,7 +514,7 @@ class GalleryBlock extends BasePostBlock {
             $result = str_replace('{gallery_items}', $itemsHtml, $template);
             $result = str_replace('{/gallery_items}', '', $result);
         }
-        
+
         $result = str_replace('{block_type}', $this->getSystemName(), $result);
         $result = str_replace('{block_name}', $this->getName(), $result);
 
@@ -529,7 +529,7 @@ class GalleryBlock extends BasePostBlock {
 
             $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
             $fileType = mime_content_type($file['tmp_name']);
-            
+
             if (!in_array($fileType, $allowedTypes)) {
                 return ['success' => false, 'error' => LANG_POSTBLOCK_GALLERY_UPLOAD_INVALID_TYPE];
             }
@@ -555,7 +555,7 @@ class GalleryBlock extends BasePostBlock {
             }
 
             return [
-                'success' => true, 
+                'success' => true,
                 'file_path' => '/' . $filePath,
                 'file_name' => $fileName
             ];
@@ -595,12 +595,12 @@ class GalleryBlock extends BasePostBlock {
                     'caption' => ''
                 ];
             }
-            
+
             if (!empty($images)) {
                 return ['images' => $images];
             }
         }
-        
+
         return null;
     }
 
@@ -609,15 +609,15 @@ class GalleryBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['images' => []];
         }
-        
+
         if (!is_array($content)) {
             return ['images' => []];
         }
-        
+
         if (!isset($content['images']) || !is_array($content['images'])) {
             $content['images'] = [];
         }
-        
+
         return $content;
     }
 
@@ -626,26 +626,26 @@ class GalleryBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $images = $content['images'] ?? [];
         $customClass = $settings['custom_class'] ?? '';
         $validImages = array_filter($images, function($image) {
             return !empty($image['image_url']);
         });
-        
+
         $imageCount = count($validImages);
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-GalleryBlock full-content-preview">
@@ -653,7 +653,7 @@ class GalleryBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-images"></i>
+                            <?php echo bloggy_icon('bs', 'images', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -670,7 +670,7 @@ class GalleryBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -681,7 +681,7 @@ class GalleryBlock extends BasePostBlock {
                             <div class="gallery-preview-grid" style="display: grid; grid-template-columns: repeat(<?= min($imageCount, 4) ?>, 1fr); gap: 8px;">
                                 <?php 
                                 $previewImages = array_slice($validImages, 0, 4);
-                                foreach ($previewImages as $index => $image) { 
+                                foreach ($previewImages as $index => $image) {
                                     $imageUrl = $image['image_url'];
                                     $altText = $image['alt_text'] ?? '';
                                 ?>
@@ -702,14 +702,14 @@ class GalleryBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-images"></i>
+                            <?php echo bloggy_icon('bs', 'images', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_GALLERY_PREVIEW_EMPTY_TITLE; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_GALLERY_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_GALLERY_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_GALLERY_PREVIEW_EMPTY_HINT; ?>
                             </div>
                         </div>

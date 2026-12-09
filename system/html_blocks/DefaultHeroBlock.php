@@ -1,7 +1,7 @@
 <?php
 
 class DefaultHeroBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_DEFAULTHERO_NAME;
     }
@@ -27,15 +27,15 @@ class DefaultHeroBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-stars';
+        return 'stars';
     }
 
     public function getSettingsForm($currentSettings = []): string {
-        
+
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTHERO_FIELDSET_CONTENT, [
-            'icon' => 'bi bi-pencil',
+            'icon' => 'pencil',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::string('badge', [
@@ -60,7 +60,7 @@ class DefaultHeroBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTHERO_FIELDSET_BUTTONS, [
-            'icon' => 'bi bi-ui-radios',
+            'icon' => 'ui-radios',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::repeater('buttons', [
@@ -91,7 +91,7 @@ class DefaultHeroBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTHERO_FIELDSET_IMAGE, [
-            'icon' => 'bi bi-image',
+            'icon' => 'image',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::blockImage('image', [
@@ -123,7 +123,7 @@ class DefaultHeroBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTHERO_FIELDSET_COLORS, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('theme', [
@@ -158,7 +158,7 @@ class DefaultHeroBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTHERO_FIELDSET_PADDING, [
-            'icon' => 'bi bi-arrows-expand',
+            'icon' => 'arrows-expand',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('align', [

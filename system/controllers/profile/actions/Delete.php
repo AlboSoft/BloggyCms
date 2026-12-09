@@ -2,15 +2,8 @@
 
 namespace profile\actions;
 
-/**
-* Действие удаления аккаунта пользователя
-*/
 class Delete extends ProfileAction {
 
-    /**
-    * Метод выполнения удаления аккаунта
-    * @return void
-    */
     public function execute() {
         header('Content-Type: application/json; charset=utf-8');
 
@@ -61,7 +54,7 @@ class Delete extends ProfileAction {
                 try {
                     \SessionTracker::terminateAllExceptCurrent($this->db, $userId);
                 } catch (\Throwable $e) {
-                    // не мешаем удалению аккаунта
+
                 }
             }
 
@@ -78,11 +71,6 @@ class Delete extends ProfileAction {
         }
     }
 
-    /**
-    * Удаляет аватар пользователя
-    * @param array $user Данные пользователя
-    * @return void
-    */
     private function deleteUserAvatar($user) {
         if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') {
             $avatarPath = UPLOADS_PATH . '/avatars/' . $user['avatar'];
@@ -92,10 +80,6 @@ class Delete extends ProfileAction {
         }
     }
 
-    /**
-    * Полностью уничтожает текущую сессию
-    * @return void
-    */
     private function destroySession() {
         $_SESSION = [];
 

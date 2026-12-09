@@ -39,3 +39,10 @@ define('LANG_TEMPLATE_CATEGORIES_FORM_ACCESS_PASSWORD_HINT', 'All posts in this 
 define('LANG_TEMPLATE_CATEGORIES_FORM_SUBMIT_CREATE', 'Create Category');
 define('LANG_TEMPLATE_CATEGORIES_FORM_SUBMIT_UPDATE', 'Update Category');
 define('LANG_TEMPLATE_CATEGORIES_FORM_CANCEL_BTN', 'Cancel');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_TITLE', 'User post publishing');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_HINT', 'Rules for creating posts in this category by site users. Administrators can always create posts.');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_MODE_ALL', 'Allowed for all users with the post creation permission');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_MODE_GROUPS', 'Post creation allowed only for groups');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_MODE_NONE', 'Forbid users to create posts in this category');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_GROUPS_LABEL', 'User groups');
+define('LANG_TEMPLATE_CATEGORIES_FORM_USER_POSTS_GROUPS_HINT', 'If no group is selected, nobody except administrators can create posts in this category.');

@@ -164,11 +164,11 @@
 }
 
 @keyframes fadeInUp {
-    from { 
+    from {
         opacity: 0;
         transform: translateY(5px);
     }
-    to { 
+    to {
         opacity: 1;
         transform: translateY(0);
     }
@@ -238,34 +238,34 @@
 
 .code-block-wrapper.theme-default { background: #1e1e1e; }
 
-.code-block-wrapper.theme-dark { 
-    background: #0d1117; 
+.code-block-wrapper.theme-dark {
+    background: #0d1117;
 }
 .code-block-wrapper.theme-dark .code-header { background: #161b22; }
 .code-block-wrapper.theme-dark .code-container pre.line-numbers::before { background: #0f1419; }
 
-.code-block-wrapper.theme-material { 
-    background: #263238; 
+.code-block-wrapper.theme-material {
+    background: #263238;
 }
 .code-block-wrapper.theme-material .code-header { background: #1c2529; }
 
-.code-block-wrapper.theme-github { 
-    background: #f6f8fa; 
-    border-color: #e1e4e8; 
+.code-block-wrapper.theme-github {
+    background: #f6f8fa;
+    border-color: #e1e4e8;
 }
-.code-block-wrapper.theme-github .code-header { 
-    background: #f6f8fa; 
-    border-bottom-color: #e1e4e8; 
+.code-block-wrapper.theme-github .code-header {
+    background: #f6f8fa;
+    border-bottom-color: #e1e4e8;
 }
 .code-block-wrapper.theme-github .code-container pre { color: #24292e; }
-.code-block-wrapper.theme-github .code-container pre.line-numbers::before { 
-    color: #6a737d; 
-    background: #f6f8fa; 
-    border-right-color: #e1e4e8; 
+.code-block-wrapper.theme-github .code-container pre.line-numbers::before {
+    color: #6a737d;
+    background: #f6f8fa;
+    border-right-color: #e1e4e8;
 }
-.code-block-wrapper.theme-github .code-filename { 
-    color: #24292e; 
-    background: rgba(0, 0, 0, 0.05); 
+.code-block-wrapper.theme-github .code-filename {
+    color: #24292e;
+    background: rgba(0, 0, 0, 0.05);
 }
 
 .code-container pre::-webkit-scrollbar {
@@ -291,27 +291,27 @@
     .code-header {
         padding: 8px 12px;
     }
-    
+
     .code-meta {
         width: 100%;
         justify-content: flex-start;
     }
-    
+
     .code-container pre {
         padding: 12px;
         font-size: 13px;
     }
-    
+
     .code-container pre.line-numbers {
         padding-left: 40px;
     }
-    
+
     .code-container pre.line-numbers::before {
         width: 35px;
         font-size: 11px;
         padding-right: 10px;
     }
-    
+
     .btn-copy-code {
         padding: 5px 10px;
         min-width: auto;

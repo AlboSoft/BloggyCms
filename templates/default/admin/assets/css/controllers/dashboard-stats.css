@@ -159,15 +159,15 @@ canvas {
         flex-direction: column;
         align-items: stretch;
     }
-    
+
     .period-selector {
         justify-content: center;
     }
-    
+
     canvas {
         max-height: 150px !important;
     }
-    
+
     .publications-stats {
         flex-direction: row;
         flex-wrap: wrap;
@@ -234,17 +234,17 @@ canvas {
     .quick-actions {
         display: none !important;
     }
-    
+
     .dashboard-stats-container {
         margin-top: 0 !important;
     }
-    
+
     .card {
         break-inside: avoid;
         page-break-inside: avoid;
         border: 1px solid #ddd !important;
     }
-    
+
     canvas {
         max-height: 250px !important;
     }

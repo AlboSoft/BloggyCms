@@ -2,10 +2,6 @@
 
 namespace addons\actions;
 
-/**
-* Действие проверки обновлений для установленных пакетов дополнений
-* @package addons\actions
-*/
 class AdminCheckUpdates extends AddonAction {
 
     public function execute() {
@@ -37,9 +33,6 @@ class AdminCheckUpdates extends AddonAction {
         }
     }
 
-    /**
-    * Проверяет наличие новой версии пакета через update_url манифеста или GitHub Releases репозитория автора
-    */
     private function checkForUpdate(array $addon): ?array {
         $sysName = preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($addon['system_name'] ?? ''));
         $currentVersion = (string)($addon['version_string'] ?? '0.0.0');

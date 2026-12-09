@@ -44,6 +44,10 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
                 <b><?php echo (int)$blocksStats['enabled_pages']; ?></b>
                 <span><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_STAT_PAGES; ?></span>
             </div>
+            <div class="pbm-stat">
+                <b><?php echo (int)($blocksStats['enabled_frontend'] ?? 0); ?></b>
+                <span><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_STAT_FRONTEND; ?></span>
+            </div>
             <div class="pbm-stat is-accent">
                 <b><?php echo (int)$blocksStats['presets']; ?></b>
                 <span><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_STAT_PRESETS; ?></span>
@@ -57,13 +61,13 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
 
     <div class="pbm-toolbar">
         <div class="pbm-search">
-            <i class="bi bi-search"></i>
+            <?php echo bloggy_icon('bs', 'search', null, 'currentColor'); ?>
             <input type="text" id="pbm-search-input"
                    placeholder="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_SEARCH_PLACEHOLDER); ?>"
                    autocomplete="off">
             <button type="button" class="pbm-search-clear" id="pbm-search-clear"
                     aria-label="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_SEARCH_CLEAR); ?>">
-                <i class="bi bi-x"></i>
+                <?php echo bloggy_icon('bs', 'x', null, 'currentColor'); ?>
             </button>
         </div>
         <div class="pbm-chips" id="pbm-category-chips">
@@ -85,14 +89,14 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
 
     <?php if (empty($postBlocks)) { ?>
         <div class="pbm-empty">
-            <i class="bi bi-boxes"></i>
+            <?php echo bloggy_icon('bs', 'boxes', null, 'currentColor'); ?>
             <h5><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_EMPTY_TITLE; ?></h5>
             <p><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_EMPTY_TEXT; ?></p>
         </div>
     <?php } else { ?>
         <div class="pbm-grid" id="pbm-grid">
             <?php foreach ($postBlocks as $block) {
-                $iconClass = $block['icon'] ?? 'bi bi-square';
+                $iconClass = $block['icon'] ?? 'square';
                 $category = $block['category'] ?? 'general';
                 ?>
                 <article class="pbm-card"
@@ -100,7 +104,7 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
                          data-system-name="<?php echo html($block['system_name']); ?>"
                          data-search="<?php echo html(mb_strtolower($block['name'] . ' ' . $block['description'] . ' ' . $block['system_name'], 'UTF-8')); ?>">
                     <div class="pbm-card-top">
-                        <div class="pbm-card-icon"><i class="<?php echo html($iconClass); ?>"></i></div>
+                        <div class="pbm-card-icon"><?php echo bloggy_icon('bs', $iconClass, '22', 'currentColor'); ?></div>
                         <div class="pbm-card-heading">
                             <h5 class="pbm-card-title"><?php echo html($block['name']); ?></h5>
                             <div class="pbm-card-cat"><?php echo html($categoryLabels[$category] ?? ucfirst($category)); ?></div>
@@ -117,24 +121,24 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
                     <div class="pbm-card-badges">
                         <?php if ($block['presets_count'] > 0) { ?>
                             <span class="pbm-badge is-preset" title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_BADGE_PRESETS_HINT); ?>">
-                                <i class="bi bi-stars"></i><?php echo (int)$block['presets_count']; ?>
+                                <?php echo bloggy_icon('bs', 'stars', null, 'currentColor'); ?><?php echo (int)$block['presets_count']; ?>
                             </span>
                         <?php } ?>
                         <?php if ($block['has_custom_template']) { ?>
                             <span class="pbm-badge is-template" title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_BADGE_CUSTOM_TEMPLATE_HINT); ?>">
-                                <i class="bi bi-filetype-html"></i><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_BADGE_CUSTOM_TEMPLATE; ?>
+                                <?php echo bloggy_icon('bs', 'filetype-html', null, 'currentColor'); ?><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_BADGE_CUSTOM_TEMPLATE; ?>
                             </span>
                         <?php } else { ?>
                             <span class="pbm-badge is-muted"><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_BADGE_DEFAULT_TEMPLATE; ?></span>
                         <?php } ?>
                         <?php if ((int)$block['used_in_posts'] > 0) { ?>
                             <span class="pbm-badge is-usage" title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_USAGE_POSTS); ?>">
-                                <i class="bi bi-file-text"></i><?php echo (int)$block['used_in_posts']; ?>
+                                <?php echo bloggy_icon('bs', 'file-text', null, 'currentColor'); ?><?php echo (int)$block['used_in_posts']; ?>
                             </span>
                         <?php } ?>
                         <?php if ((int)$block['used_in_pages'] > 0) { ?>
                             <span class="pbm-badge is-usage" title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_USAGE_PAGES); ?>">
-                                <i class="bi bi-file-earmark"></i><?php echo (int)$block['used_in_pages']; ?>
+                                <?php echo bloggy_icon('bs', 'file-earmark', null, 'currentColor'); ?><?php echo (int)$block['used_in_pages']; ?>
                             </span>
                         <?php } ?>
                     </div>
@@ -153,17 +157,23 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
                                 <span class="pbm-switch-track"><span class="pbm-switch-thumb"></span></span>
                                 <span class="pbm-switch-label"><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_PAGES; ?></span>
                             </label>
+                            <label class="pbm-switch" title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_FRONTEND_HINT); ?>">
+                                <input type="checkbox" class="pbm-switch-input" data-target="allow_frontend"
+                                    <?php echo !empty($block['allow_frontend']) ? 'checked' : ''; ?>>
+                                <span class="pbm-switch-track"><span class="pbm-switch-thumb"></span></span>
+                                <span class="pbm-switch-label"><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_FRONTEND; ?></span>
+                            </label>
                         </div>
                         <div class="pbm-card-actions">
                             <button type="button" class="pbm-act" data-pbm-action="preview"
                                     title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_PREVIEW_BTN); ?>"
                                     aria-label="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_PREVIEW_BTN); ?>">
-                                <i class="bi bi-eye"></i>
+                                <?php echo bloggy_icon('bs', 'eye', null, 'currentColor'); ?>
                             </button>
                             <a class="pbm-act" href="<?php echo ADMIN_URL; ?>/post-blocks/edit?system_name=<?php echo html($block['system_name']); ?>"
                                title="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_SETTINGS_BTN); ?>"
                                aria-label="<?php echo html(LANG_TEMPLATE_POSTBLOCKS_INDEX_SETTINGS_BTN); ?>">
-                                <i class="bi bi-sliders"></i>
+                                <?php echo bloggy_icon('bs', 'sliders', null, 'currentColor'); ?>
                             </a>
                         </div>
                     </div>
@@ -172,7 +182,7 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
         </div>
 
         <div class="pbm-nothing" id="pbm-nothing" style="display: none;">
-            <i class="bi bi-search"></i>
+            <?php echo bloggy_icon('bs', 'search', null, 'currentColor'); ?>
             <div><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_NOTHING_FOUND; ?></div>
         </div>
     <?php } ?>
@@ -184,7 +194,7 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    <i class="bi bi-eye me-2"></i><span id="pbm-preview-title"></span>
+                    <?php echo bloggy_icon('bs', 'eye', null, 'currentColor', 'me-2'); ?><span id="pbm-preview-title"></span>
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -197,7 +207,7 @@ foreach (array_keys($postBlocksByCategory) as $cat) {
             </div>
             <div class="modal-footer">
                 <a href="#" id="pbm-preview-edit" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-sliders me-1"></i><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_SETTINGS_BTN; ?>
+                    <?php echo bloggy_icon('bs', 'sliders', null, 'currentColor', 'me-1'); ?><?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_SETTINGS_BTN; ?>
                 </a>
                 <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
                     <?php echo LANG_TEMPLATE_POSTBLOCKS_INDEX_PREVIEW_CLOSE; ?>

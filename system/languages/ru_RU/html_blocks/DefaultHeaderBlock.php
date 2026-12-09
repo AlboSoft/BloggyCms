@@ -48,3 +48,12 @@ define('LANG_HTMLBLOCK_DEFAULTHEADER_FIELD_MOBILE_BREAKPOINT', 'Точка пе�
 define('LANG_HTMLBLOCK_DEFAULTHEADER_FIELD_MOBILE_BREAKPOINT_HINT', 'Ширина экрана для мобильного меню');
 define('LANG_HTMLBLOCK_DEFAULTHEADER_VALIDATION_ERROR', 'Настройки должны быть массивом');
 define('LANG_HTMLBLOCK_DEFAULTHEADER_VALIDATION_MAIN_MENU_REQUIRED', 'Необходимо выбрать главное меню');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_FIELDSET_NOTIFICATIONS', 'Уведомления');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_FIELD_SHOW_NOTIFICATIONS', 'Показывать иконку уведомлений');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_FIELD_SHOW_NOTIFICATIONS_HINT', 'Иконка с количеством непрочитанных уведомлений отображается в шапке для авторизованных пользователей');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_TITLE', 'Уведомления');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_ALL', 'Все уведомления');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_EMPTY', 'Уведомлений пока нет');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_ARIA', 'Уведомления');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_MY_POSTS', 'Мои посты');
+define('LANG_HTMLBLOCK_DEFAULTHEADER_CREATE_POST', 'Написать пост');

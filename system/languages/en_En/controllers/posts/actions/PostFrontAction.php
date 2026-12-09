@@ -1,0 +1,22 @@
+<?php
+define('LANG_ACTION_POSTS_FRONT_NO_CREATE_PERMISSION', 'You do not have permission to create posts on this site.');
+define('LANG_ACTION_POSTS_FRONT_BREADCRUMB_HOME', 'Home');
+define('LANG_ACTION_POSTS_FRONT_BREADCRUMB_MY', 'My posts');
+define('LANG_ACTION_POSTS_FRONT_CREATE_TITLE', 'New post');
+define('LANG_ACTION_POSTS_FRONT_EDIT_TITLE', 'Edit post');
+define('LANG_ACTION_POSTS_FRONT_MY_TITLE', 'My posts');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CSRF', 'Invalid security token. Reload the page and try again.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_TITLE_REQUIRED', 'Enter the post title.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CATEGORY_REQUIRED', 'Select a post category.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CATEGORY_NOT_FOUND', 'Category not found.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_CATEGORY_FORBIDDEN', 'You cannot create posts in this category.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_BLOCK_FORBIDDEN', 'The block "%s" is not available when creating posts on the site.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_SAVE', 'Failed to save the post.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_NOT_FOUND', 'Post not found.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_EDIT_DENIED', 'You cannot edit this post.');
+define('LANG_ACTION_POSTS_FRONT_ERROR_DELETE_DENIED', 'You cannot delete this post.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_PENDING', 'The post has been sent for moderation.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_PUBLISHED', 'The post is published.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_DRAFT', 'The post is saved as a draft.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_UPDATED', 'Changes saved.');
+define('LANG_ACTION_POSTS_FRONT_SUCCESS_DELETED', 'The post has been deleted.');

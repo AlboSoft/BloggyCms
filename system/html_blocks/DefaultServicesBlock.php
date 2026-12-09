@@ -1,7 +1,7 @@
 <?php
 
 class DefaultServicesBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_DEFAULTSERVICES_NAME;
     }
@@ -27,15 +27,15 @@ class DefaultServicesBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-grid-1x2';
+        return 'grid-1x2';
     }
 
     public function getSettingsForm($currentSettings = []): string {
-        
+
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTSERVICES_FIELDSET_HEADER, [
-            'icon' => 'bi bi-pencil',
+            'icon' => 'pencil',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::string('badge', [
@@ -60,7 +60,7 @@ class DefaultServicesBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTSERVICES_FIELDSET_SERVICES, [
-            'icon' => 'bi bi-grid-3x3',
+            'icon' => 'grid-3x3',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('columns', [
@@ -111,7 +111,7 @@ class DefaultServicesBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTSERVICES_FIELDSET_BUTTONS, [
-            'icon' => 'bi bi-ui-radios',
+            'icon' => 'ui-radios',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::repeater('buttons', [
@@ -141,7 +141,7 @@ class DefaultServicesBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTSERVICES_FIELDSET_COLORS, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('theme', [
@@ -183,7 +183,7 @@ class DefaultServicesBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTSERVICES_FIELDSET_PADDING, [
-            'icon' => 'bi bi-arrows-expand',
+            'icon' => 'arrows-expand',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('align', [
@@ -229,13 +229,13 @@ class DefaultServicesBlock extends BaseHtmlBlock {
         if (isset($settings['services']) && is_array($settings['services'])) {
             $repeaterName = 'services';
             $currentItems = $settings['services'];
-            
+
             $updates = BlockImageHelper::handleRepeaterUploads(
                 $repeaterName,
                 $this->getSystemName(),
                 $currentItems
             );
-            
+
             $settings['services'] = BlockImageHelper::applyRepeaterUpdates($currentItems, $updates);
 
             foreach ($settings['services'] as &$item) {

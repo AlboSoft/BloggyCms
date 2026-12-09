@@ -82,7 +82,7 @@ FieldFactory::number('adult_min_age', [
 ```php
 <?php
 $fieldset = new Fieldset('Основные настройки', [
-    'icon'    => 'bi bi-gear',
+    'icon'    => 'gear',
     'columns' => '12',          // 'custom' — если ширину задаёт каждое поле
     'fields'  => [
         FieldFactory::string('title', ['title' => 'Заголовок', 'column' => '6']),
@@ -128,7 +128,7 @@ class TagForm extends AdminForm
     {
         return [
             new Fieldset('Основное', [
-                'icon'    => 'bi bi-info-circle',
+                'icon'    => 'info-circle',
                 'columns' => 'custom',
                 'fields'  => [
                     FieldFactory::string('name', [

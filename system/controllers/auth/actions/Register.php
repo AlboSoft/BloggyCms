@@ -2,28 +2,21 @@
 
 namespace auth\actions;
 
-/**
-* Класс действия "Регистрация"
-*/
 class Register extends AuthAction {
-    
-    /**
-    * Выполнение действия регистрации пользователя
-    * Управляет полным процессом регистрации от отображения формы до создания учетной записи
-    */
+
     public function execute() {
         try {
             $this->addBreadcrumb(LANG_ACTION_AUTH_REGISTER_BREADCRUMB_HOME, BASE_URL);
             $this->addBreadcrumb(LANG_ACTION_AUTH_REGISTER_BREADCRUMB_REGISTER);
             $this->pageTitle = LANG_ACTION_AUTH_REGISTER_PAGE_TITLE;
-            
+
             $authSettings = $this->getFrontAuthSettings();
-            
+
             $enableRegisterSetting = $authSettings['enable_register'] ?? '0';
-            
+
             if ($enableRegisterSetting === '1' || $enableRegisterSetting === 1 || $enableRegisterSetting === true) {
                 $disableRegisterReason = $authSettings['disable_register_reason'] ?? LANG_ACTION_AUTH_REGISTER_DISABLED_DEFAULT;
-                
+
                 $this->render('front/auth/register', [
                     'csrf_token' => $this->generateCsrfToken(),
                     'error' => $disableRegisterReason,
@@ -109,7 +102,7 @@ class Register extends AuthAction {
                 if ($groupName) {
                     $message .= sprintf(LANG_ACTION_AUTH_REGISTER_GROUP_ADDED, $groupName);
                 }
-                
+
                 \Notification::success($message);
                 $this->redirect(BASE_URL);
                 return;
@@ -122,7 +115,7 @@ class Register extends AuthAction {
 
         } catch (\Exception $e) {
             \Notification::error($e->getMessage());
-            
+
             $this->render('front/auth/register', [
                 'username' => $_POST['username'] ?? '',
                 'email' => $_POST['email'] ?? '',
@@ -133,10 +126,6 @@ class Register extends AuthAction {
         }
     }
 
-    /**
-    * Получение настроек авторизации для фронтенда
-    * Извлекает параметры регистрации из системы настроек
-    */
     private function getFrontAuthSettings() {
         return [
             'enable_register' => \SettingsHelper::get('controller_auth', 'enable_register', '0'),

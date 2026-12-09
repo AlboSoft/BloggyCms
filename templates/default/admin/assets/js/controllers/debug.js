@@ -11,7 +11,7 @@
         loadLogs();
         loadStats();
         initEventListeners();
-        
+
         setInterval(function() {
             if (document.hasFocus()) {
                 loadLogs(currentPage);
@@ -52,7 +52,7 @@
     function loadLogs(page = 1) {
         currentPage = page;
         const url = `${ADMIN_URL}/debug/logs?page=${page}&per_page=20&type=${currentFilters.type}&only_unfixed=${currentFilters.only_unfixed ? '1' : '0'}`;
-        
+
         fetch(url, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
@@ -69,19 +69,19 @@
 
     function renderLogsTable(logs) {
         const tbody = document.getElementById('logs-tbody');
-        
+
         if (!logs || logs.length === 0) {
             tbody.innerHTML = '<tr><td colspan="6" class="text-center py-5 text-muted">' + (lang === 'ru' ? 'Нет записей' : 'No records') + '</td></tr>';
             return;
         }
-        
+
         let html = '';
         logs.forEach(log => {
             const isFixed = log.is_fixed == 1 || log.is_fixed === '1' || log.is_fixed === true;
             const fixedClass = isFixed ? 'log-row-fixed' : '';
             const message = escapeHtml(log.message.length > 100 ? log.message.substring(0, 100) + '...' : log.message);
             const fileInfo = log.file ? `${log.file.split('/').pop()}:${log.line}` : '-';
-            
+
             html += `
                 <tr class="${fixedClass}" data-log-id="${log.id}">
                     <td class="text-center">
@@ -119,17 +119,17 @@
                 </tr>
             `;
         });
-        
+
         tbody.innerHTML = html;
-        
+
         document.querySelectorAll('.view-log').forEach(btn => {
             btn.addEventListener('click', () => viewLogDetail(btn.dataset.id));
         });
-        
+
         document.querySelectorAll('.mark-fixed').forEach(btn => {
             btn.addEventListener('click', () => markAsFixed(btn.dataset.id));
         });
-        
+
         document.querySelectorAll('.delete-log').forEach(btn => {
             btn.addEventListener('click', () => deleteLog(btn.dataset.id));
         });
@@ -141,33 +141,33 @@
             container.innerHTML = '';
             return;
         }
-        
+
         let html = '<ul class="pagination justify-content-center mb-0">';
-        
+
         if (currentPage > 1) {
             html += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage - 1}">«</a></li>`;
         } else {
             html += '<li class="page-item disabled"><span class="page-link">«</span></li>';
         }
-        
+
         let start = Math.max(1, currentPage - 2);
         let end = Math.min(totalPages, start + 4);
         if (end - start < 4) start = Math.max(1, end - 4);
-        
+
         for (let i = start; i <= end; i++) {
             const activeClass = i === currentPage ? 'active' : '';
             html += `<li class="page-item ${activeClass}"><a class="page-link" href="#" data-page="${i}">${i}</a></li>`;
         }
-        
+
         if (currentPage < totalPages) {
             html += `<li class="page-item"><a class="page-link" href="#" data-page="${currentPage + 1}">»</a></li>`;
         } else {
             html += '<li class="page-item disabled"><span class="page-link">»</span></li>';
         }
-        
+
         html += '</ul>';
         container.innerHTML = html;
-        
+
         container.querySelectorAll('.page-link[data-page]').forEach(link => {
             link.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -198,7 +198,7 @@
         currentLogId = id;
         const modalBody = document.getElementById('log-detail-content');
         modalBody.innerHTML = '<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>';
-        
+
         fetch(`${ADMIN_URL}/debug/log/${id}`, {
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
         })
@@ -218,9 +218,9 @@
         const markBtn = document.getElementById('mark-fixed-btn');
 
         const isFixed = log.is_fixed == 1 || log.is_fixed === '1' || log.is_fixed === true;
-        
+
         markBtn.style.display = isFixed ? 'none' : 'inline-block';
-        
+
         let traceHtml = '';
         if (log.trace_decoded && log.trace_decoded.length > 0) {
             traceHtml = '<div class="context-section"><h6>' + (lang === 'ru' ? 'Стек вызовов:' : 'Call stack:') + '</h6>';
@@ -239,11 +239,11 @@
             });
             traceHtml += '</div>';
         }
-        
+
         let contextHtml = '';
         if (log.context_decoded) {
             contextHtml = '<div class="context-section"><h6>' + (lang === 'ru' ? 'Контекст ошибки:' : 'Error context:') + '</h6>';
-            
+
             if (log.context_decoded.get) {
                 contextHtml += `<div class="mb-3"><strong>${lang === 'ru' ? 'GET параметры:' : 'GET parameters:'}</strong><pre class="context-pre">${escapeHtml(JSON.stringify(log.context_decoded.get, null, 2))}</pre></div>`;
             }
@@ -256,10 +256,10 @@
             if (log.context_decoded.server) {
                 contextHtml += `<div class="mb-3"><strong>${lang === 'ru' ? 'Информация о запросе:' : 'Request information:'}</strong><pre class="context-pre">${escapeHtml(JSON.stringify(log.context_decoded.server, null, 2))}</pre></div>`;
             }
-            
+
             contextHtml += '</div>';
         }
-        
+
         const html = `
             <div class="row">
                 <div class="col-md-6">
@@ -329,7 +329,7 @@
             ${traceHtml}
             ${contextHtml}
         `;
-        
+
         modalBody.innerHTML = html;
     }
 
@@ -343,10 +343,10 @@
             if (data.success) {
                 loadLogs(currentPage);
                 loadStats();
-                
+
                 const modal = bootstrap.Modal.getInstance(document.getElementById('logDetailModal'));
                 if (modal) modal.hide();
-                
+
                 showNotification(lang === 'ru' ? 'Ошибка отмечена как исправленная' : 'Error marked as fixed', 'success');
             }
         })
@@ -355,7 +355,7 @@
 
     function deleteLog(id) {
         if (!confirm(lang === 'ru' ? 'Удалить эту запись?' : 'Delete this record?')) return;
-        
+
         fetch(`${ADMIN_URL}/debug/delete/${id}`, {
             method: 'POST',
             headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -408,12 +408,12 @@
 
     function getTypeIcon(type) {
         const icons = {
-            error: '<i class="bi bi-exclamation-triangle-fill"></i>',
-            warning: '<i class="bi bi-exclamation-triangle"></i>',
-            notice: '<i class="bi bi-info-circle-fill"></i>',
-            exception: '<i class="bi bi-bug-fill"></i>'
+            error: '' + bloggyIcon('exclamation-triangle-fill', '1em', 'currentColor') + '',
+            warning: '' + bloggyIcon('exclamation-triangle', '1em', 'currentColor') + '',
+            notice: '' + bloggyIcon('info-circle-fill', '1em', 'currentColor') + '',
+            exception: '' + bloggyIcon('bug-fill', '1em', 'currentColor') + ''
         };
-        return icons[type] || '<i class="bi bi-question-circle-fill"></i>';
+        return icons[type] || '' + bloggyIcon('question-circle-fill', '1em', 'currentColor') + '';
     }
 
     function escapeHtml(text) {

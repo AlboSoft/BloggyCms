@@ -6,7 +6,7 @@ class CategoriesSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_CATEGORIES_SETTINGS_FIELDSET_GENERAL, [
-                'icon' => 'bi bi-palette',
+                'icon' => 'palette',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::checkbox('show_stat', [
@@ -34,7 +34,7 @@ class CategoriesSettings {
                 ]
             ]),
             new \Fieldset(LANG_CONTROLLER_CATEGORIES_SETTINGS_FIELDSET_FRONTEND, [
-                'icon' => 'bi bi-display',
+                'icon' => 'display',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::select('category_layout', [

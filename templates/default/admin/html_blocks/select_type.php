@@ -28,12 +28,12 @@
                 <?php if (!empty($currentTemplate)) { ?>
                     <div class="hbc-hero-meta">
                         <span class="hbc-theme-pill">
-                            <i class="bi bi-palette2"></i>
+                            <?php echo bloggy_icon('bs', 'palette2', null, 'currentColor'); ?>
                             <?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_ACTIVE_TEMPLATE; ?>
                             <code><?php echo html($currentTemplate); ?></code>
                         </span>
                         <span class="hbc-theme-pill">
-                            <i class="bi bi-boxes"></i>
+                            <?php echo bloggy_icon('bs', 'boxes', null, 'currentColor'); ?>
                             <?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_STAT_AVAILABLE; ?>:
                             <strong><?php echo $totalAvailable; ?></strong>
                         </span>
@@ -56,7 +56,7 @@
     <?php if (empty($blockTypes)) { ?>
         <div class="hbc-empty-state">
             <div class="hbc-empty-icon">
-                <i class="bi bi-inbox"></i>
+                <?php echo bloggy_icon('bs', 'inbox', null, 'currentColor'); ?>
             </div>
             <h4 class="hbc-empty-title"><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_TITLE; ?></h4>
             <p class="hbc-empty-text mb-0"><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_NO_TYPES; ?></p>
@@ -64,14 +64,14 @@
     <?php } else { ?>
         <div class="hbc-toolbar">
             <div class="hbc-search-wrap">
-                <i class="bi bi-search hbc-search-icon"></i>
+                <?php echo bloggy_icon('bs', 'search', null, 'currentColor', 'hbc-search-icon'); ?>
                 <input type="text"
                        id="hbcSelectSearch"
                        class="hbc-search-input"
                        placeholder="<?php echo html(LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_SEARCH_PLACEHOLDER); ?>"
                        autocomplete="off">
                 <button type="button" id="hbcSelectSearchClear" class="hbc-search-clear" aria-label="Clear">
-                    <i class="bi bi-x-lg"></i>
+                    <?php echo bloggy_icon('bs', 'x-lg', null, 'currentColor'); ?>
                 </button>
             </div>
 
@@ -103,14 +103,10 @@
                 $accent = $isFeatured ? 'sky' : $accents[$idx % count($accents)];
                 $idx++;
 
-                $rawIcon = trim($type['icon'] ?? 'bi-puzzle');
-                if (strpos($rawIcon, 'bi ') !== 0 && strpos($rawIcon, 'bi-') === 0) {
-                    $iconClass = 'bi ' . $rawIcon;
-                } elseif (strpos($rawIcon, 'bi') !== 0) {
-                    $iconClass = 'bi bi-' . $rawIcon;
-                } else {
-                    $iconClass = $rawIcon;
-                }
+                $iconName = trim($type['icon'] ?? 'puzzle');
+                $iconName = preg_replace('/^bi\s+/', '', $iconName);
+                $iconName = preg_replace('/^bi-/', '', $iconName);
+                $iconName = $iconName !== '' ? $iconName : 'puzzle';
 
                 $desc = trim($type['description'] ?? '');
                 $shortDesc = trim($type['short_description'] ?? '');
@@ -135,7 +131,7 @@
                     <div class="hbc-card-top">
                         <div class="hbc-card-identity">
                             <div class="hbc-card-icon">
-                                <i class="<?php echo html($iconClass); ?>"></i>
+                                <?php echo bloggy_icon('bs', $iconName, '22', 'currentColor'); ?>
                             </div>
                             <div class="hbc-card-titles">
                                 <h3 class="hbc-card-name"><?php echo html($type['name'] ?? $systemName); ?></h3>
@@ -147,7 +143,7 @@
 
                         <?php if ($isFeatured) { ?>
                             <span class="hbc-status-badge status-universal">
-                                <i class="bi bi-lightning-charge-fill"></i>
+                                <?php echo bloggy_icon('bs', 'lightning-charge-fill', null, 'currentColor'); ?>
                                 <?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_UNIVERSAL_BADGE; ?>
                             </span>
                         <?php } ?>
@@ -165,37 +161,37 @@
                         <div class="hbc-meta-chips">
                             <?php if ($templateScope === 'all' || $templateScope === '' || $templateScope === null) { ?>
                                 <span class="hbc-chip chip-theme-all">
-                                    <i class="bi bi-globe2"></i>
+                                    <?php echo bloggy_icon('bs', 'globe2', null, 'currentColor'); ?>
                                     <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_ALL_TEMPLATES; ?></span>
                                 </span>
                             <?php } else { ?>
                                 <span class="hbc-chip chip-theme-custom">
-                                    <i class="bi bi-palette"></i>
+                                    <?php echo bloggy_icon('bs', 'palette', null, 'currentColor'); ?>
                                     <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_TEMPLATE_LABEL; ?> <?php echo html($templateScope); ?></span>
                                 </span>
                             <?php } ?>
 
                             <?php if ($source === 'template' && !empty($type['source_template'])) { ?>
                                 <span class="hbc-chip chip-source-theme">
-                                    <i class="bi bi-folder-symlink"></i>
+                                    <?php echo bloggy_icon('bs', 'folder-symlink', null, 'currentColor'); ?>
                                     <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_PROVIDED_BY_THEME; ?> <?php echo html($type['source_template']); ?></span>
                                 </span>
                             <?php } else { ?>
                                 <span class="hbc-chip">
-                                    <i class="bi bi-hdd-stack"></i>
+                                    <?php echo bloggy_icon('bs', 'hdd-stack', null, 'currentColor'); ?>
                                     <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_SYSTEM_SOURCE; ?></span>
                                 </span>
                             <?php } ?>
 
                             <?php if ($blocksCount > 0) { ?>
                                 <span class="hbc-chip chip-usage-active">
-                                    <i class="bi bi-layers"></i>
+                                    <?php echo bloggy_icon('bs', 'layers', null, 'currentColor'); ?>
                                     <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_USED_BLOCKS; ?> <?php echo $blocksCount; ?></span>
                                 </span>
                             <?php } ?>
 
                             <span class="hbc-chip">
-                                <i class="bi bi-tag"></i>
+                                <?php echo bloggy_icon('bs', 'tag', null, 'currentColor'); ?>
                                 <span>v<?php echo html($type['version'] ?? '1.0.0'); ?></span>
                             </span>
                         </div>
@@ -204,7 +200,7 @@
                     <div class="hbc-card-footer">
                         <div class="hbc-author-box">
                             <span class="hbc-author-avatar">
-                                <i class="bi bi-person"></i>
+                                <?php echo bloggy_icon('bs', 'person', null, 'currentColor'); ?>
                             </span>
                             <?php if (!empty($type['author_website'])) { ?>
                                 <a href="<?php echo html($type['author_website']); ?>"
@@ -221,7 +217,7 @@
 
                         <a href="<?php echo html($createUrl); ?>" class="hbc-select-cta">
                             <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_CREATE_BTN; ?></span>
-                            <i class="bi bi-arrow-right"></i>
+                            <?php echo bloggy_icon('bs', 'arrow-right', null, 'currentColor'); ?>
                         </a>
                     </div>
                 </article>
@@ -230,12 +226,12 @@
 
         <div class="hbc-empty-state" id="hbcSelectNoResults" style="display: none;">
             <div class="hbc-empty-icon">
-                <i class="bi bi-search"></i>
+                <?php echo bloggy_icon('bs', 'search', null, 'currentColor'); ?>
             </div>
             <h4 class="hbc-empty-title"><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_NO_RESULTS_TITLE; ?></h4>
             <p class="hbc-empty-text"><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_NO_RESULTS_TEXT; ?></p>
             <button type="button" class="hbc-btn hbc-btn-outline" id="hbcSelectResetBtn">
-                <i class="bi bi-arrow-counterclockwise"></i>
+                <?php echo bloggy_icon('bs', 'arrow-counterclockwise', null, 'currentColor'); ?>
                 <span><?php echo LANG_TEMPLATE_HTMLBLOCKS_SELECT_TYPE_RESET_FILTER; ?></span>
             </button>
         </div>

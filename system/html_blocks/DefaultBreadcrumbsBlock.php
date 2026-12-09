@@ -1,7 +1,7 @@
 <?php
 
 class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_DEFAULTBREADCRUMBS_NAME;
     }
@@ -27,16 +27,16 @@ class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi-signpost-split';
+        return 'signpost-split';
     }
 
     public function getSettingsForm($currentSettings = []): string {
         $settings = array_merge([], $currentSettings);
-        
+
         $fieldsets = [];
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTBREADCRUMBS_FIELDSET_MAIN, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::checkbox('show_home', [
@@ -58,7 +58,7 @@ class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTBREADCRUMBS_FIELDSET_APPEARANCE, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('separator', [
@@ -92,7 +92,7 @@ class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
         ]);
 
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_DEFAULTBREADCRUMBS_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-three-dots',
+            'icon' => 'three-dots',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::checkbox('enable_schema', [
@@ -147,41 +147,41 @@ class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
         if (class_exists('BreadcrumbsHelper')) {
             $breadcrumbs = BreadcrumbsHelper::getManager();
         }
-        
+
         if (!$breadcrumbs || $breadcrumbs->isEmpty()) {
             return '';
         }
-        
+
         if (!empty($settings['hide_on_front']) && $this->isFrontPage()) {
             return '';
         }
-        
+
         $items = $breadcrumbs->getAll();
-        
+
         if (empty($settings['show_home'])) {
             array_shift($items);
         }
-        
+
         if (empty($settings['show_current'])) {
             array_pop($items);
         }
-        
+
         if (empty($items)) {
             return '';
         }
-        
+
         $data = $settings;
         $data['items'] = $items;
         $data['separator_char'] = $this->getSeparatorChar($settings);
         $data['container_class'] = $this->getContainerClass($settings);
-        
+
         if (!empty($settings['enable_schema'])) {
             $data['schema_markup'] = $this->generateSchemaMarkup($items);
         }
-        
+
         return parent::processFrontend($data, $templateName);
     }
-    
+
     private function getSeparatorChar($settings) {
         $map = [
             'chevron' => '›',
@@ -189,32 +189,32 @@ class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
             'arrow' => '→',
             'dot' => '•',
         ];
-        
+
         return $map[$settings['separator']] ?? '›';
     }
-    
+
     private function getContainerClass($settings) {
         $classes = ['tg-breadcrumbs'];
-        
+
         if (!empty($settings['alignment'])) {
             $classes[] = 'text-' . $settings['alignment'];
         }
-        
+
         if (!empty($settings['custom_css_class'])) {
             $classes[] = $settings['custom_css_class'];
         }
-        
+
         return implode(' ', $classes);
     }
-    
+
     private function generateSchemaMarkup($items) {
         $schemaItems = [];
-        
+
         foreach ($items as $index => $item) {
             if (empty($item['url'])) {
                 continue;
             }
-            
+
             $schemaItems[] = [
                 '@type' => 'ListItem',
                 'position' => $index + 1,
@@ -222,29 +222,29 @@ class DefaultBreadcrumbsBlock extends BaseHtmlBlock {
                 'item' => $this->getFullUrl($item['url'])
             ];
         }
-        
+
         if (empty($schemaItems)) {
             return '';
         }
-        
+
         $schema = [
             '@context' => 'https://schema.org',
             '@type' => 'BreadcrumbList',
             'itemListElement' => $schemaItems
         ];
-        
+
         return '<script type="application/ld+json">' . json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>';
     }
-    
+
     private function getFullUrl($path) {
         if (strpos($path, 'http') === 0) {
             return $path;
         }
-        
+
         $base = defined('BASE_URL') ? BASE_URL : '';
         return rtrim($base, '/') . '/' . ltrim($path, '/');
     }
-    
+
     private function isFrontPage() {
         $uri = $_SERVER['REQUEST_URI'] ?? '/';
         $uri = strtok($uri, '?');

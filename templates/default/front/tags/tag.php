@@ -1,7 +1,4 @@
 <?php
-/**
-* Template Name: Страница тега
-*/
 
 $templatePath = TEMPLATES_PATH . '/' . (function_exists('get_current_template') ? get_current_template() : DEFAULT_TEMPLATE);
 

@@ -1,6 +1,6 @@
 <?php
 class AlertBlock extends BasePostBlock {
-    
+
     public function getName(): string {
         return LANG_POSTBLOCK_ALERT_NAME;
     }
@@ -14,7 +14,7 @@ class AlertBlock extends BasePostBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-exclamation-triangle';
+        return 'exclamation-triangle';
     }
 
     public function getCategory(): string {
@@ -53,26 +53,26 @@ class AlertBlock extends BasePostBlock {
     public function getPreviewHtml($content = [], $settings = []): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $title = $content['title'] ?? LANG_POSTBLOCK_ALERT_DEFAULT_TITLE;
         $contentText = $content['content'] ?? LANG_POSTBLOCK_ALERT_DEFAULT_CONTENT;
         $type = $settings['type'] ?? 'warning';
         $dismissible = $settings['dismissible'] ?? false;
         $customClass = $settings['custom_class'] ?? '';
         $showIcon = $settings['show_icon'] ?? true;
-        
+
         $iconClass = match($type) {
-            'success' => 'bi bi-check-circle',
-            'danger' => 'bi bi-x-circle',
-            'info' => 'bi bi-info-circle',
-            'primary' => 'bi bi-bell',
-            'secondary' => 'bi bi-exclamation-circle',
-            'dark' => 'bi bi-moon',
-            default => 'bi bi-exclamation-triangle'
+            'success' => 'check-circle',
+            'danger' => 'x-circle',
+            'info' => 'info-circle',
+            'primary' => 'bell',
+            'secondary' => 'exclamation-circle',
+            'dark' => 'moon',
+            default => 'exclamation-triangle'
         };
-        
+
         $typeText = $this->getTypeName($type);
-        
+
         ob_start();
         ?>
         <div class="post-block-preview post-block-preview-AlertBlock full-content-preview">
@@ -80,7 +80,7 @@ class AlertBlock extends BasePostBlock {
                 <div class="preview-header">
                     <div class="preview-header-content">
                         <div class="preview-icon">
-                            <i class="bi bi-exclamation-triangle"></i>
+                            <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor'); ?>
                         </div>
                         <div class="preview-info">
                             <div class="preview-title">
@@ -99,7 +99,7 @@ class AlertBlock extends BasePostBlock {
                     <div class="preview-actions">
                         <button type="button" class="btn btn-xs btn-outline-secondary preview-edit-btn" 
                                 onclick="postBlocksManager.editBlock('{block_id}')">
-                            <i class="bi bi-pencil"></i>
+                            <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor'); ?>
                         </button>
                     </div>
                 </div>
@@ -141,20 +141,20 @@ class AlertBlock extends BasePostBlock {
                                 <div class="row">
                                     <div class="col-6">
                                         <div>
-                                            <i class="bi bi-circle-fill text-<?= html($type) ?> me-1"></i>
+                                            <?php echo bloggy_icon('bs', 'record-circle-fill', null, 'currentColor', 'text-' . html($type) . ' me-1'); ?>
                                             <?php echo LANG_POSTBLOCK_ALERT_PREVIEW_TYPE; ?> <strong><?= html($typeText) ?></strong>
                                         </div>
                                         <div>
-                                            <i class="bi bi-<?= $showIcon ? 'eye' : 'eye-slash' ?> me-1"></i>
+                                            <?= bloggy_icon('bs', $showIcon ? 'eye' : 'eye-slash', '1em', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_POSTBLOCK_ALERT_PREVIEW_ICON; ?> <strong><?= $showIcon ? LANG_POSTBLOCK_ALERT_YES : LANG_POSTBLOCK_ALERT_NO ?></strong>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <?php if ($customClass) { ?>
-                                            <div><i class="bi bi-tag me-1"></i><?php echo LANG_POSTBLOCK_ALERT_PREVIEW_CLASS; ?> <strong><?= html($customClass) ?></strong></div>
+                                            <div><?php echo bloggy_icon('bs', 'tag', null, 'currentColor', 'me-1'); ?><?php echo LANG_POSTBLOCK_ALERT_PREVIEW_CLASS; ?> <strong><?= html($customClass) ?></strong></div>
                                         <?php } ?>
                                         <div>
-                                            <i class="bi bi-<?= $dismissible ? 'x-circle' : 'circle' ?> me-1"></i>
+                                            <?= bloggy_icon('bs', $dismissible ? 'x-circle' : 'circle', '1em', 'currentColor', 'me-1') ?>
                                             <?php echo LANG_POSTBLOCK_ALERT_PREVIEW_DISMISSIBLE_LABEL; ?> <strong><?= $dismissible ? LANG_POSTBLOCK_ALERT_YES : LANG_POSTBLOCK_ALERT_NO ?></strong>
                                         </div>
                                     </div>
@@ -163,14 +163,14 @@ class AlertBlock extends BasePostBlock {
                         </div>
                     <?php } else { ?>
                         <div class="preview-empty-state">
-                            <i class="bi bi-exclamation-triangle"></i>
+                            <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor'); ?>
                             <div class="empty-text"><?php echo LANG_POSTBLOCK_ALERT_PREVIEW_EMPTY_TITLE; ?></div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-2" 
                                     onclick="postBlocksManager.editBlock('{block_id}')">
-                                <i class="bi bi-plus-circle"></i> <?php echo LANG_POSTBLOCK_ALERT_PREVIEW_ADD_BTN; ?>
+                                <?php echo bloggy_icon('bs', 'plus-circle', null, 'currentColor'); ?> <?php echo LANG_POSTBLOCK_ALERT_PREVIEW_ADD_BTN; ?>
                             </button>
                             <div class="mt-3 small text-muted">
-                                <i class="bi bi-info-circle"></i>
+                                <?php echo bloggy_icon('bs', 'info-circle', null, 'currentColor'); ?>
                                 <?php echo LANG_POSTBLOCK_ALERT_PREVIEW_HINT; ?>
                             </div>
                         </div>
@@ -227,14 +227,14 @@ class AlertBlock extends BasePostBlock {
                 <div class="mb-4">
                     <label class="form-label"><?php echo LANG_POSTBLOCK_ALERT_SETTINGS_TYPE; ?></label>
                     <select name="settings[type]" class="form-select" id="alert-type-select">
-                        <option value="primary" <?= $type === 'primary' ? 'selected' : '' ?> data-icon="bi bi-bell"><?php echo LANG_POSTBLOCK_ALERT_TYPE_PRIMARY; ?></option>
-                        <option value="secondary" <?= $type === 'secondary' ? 'selected' : '' ?> data-icon="bi bi-exclamation-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_SECONDARY; ?></option>
-                        <option value="success" <?= $type === 'success' ? 'selected' : '' ?> data-icon="bi bi-check-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_SUCCESS; ?></option>
-                        <option value="danger" <?= $type === 'danger' ? 'selected' : '' ?> data-icon="bi bi-x-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_DANGER; ?></option>
-                        <option value="warning" <?= $type === 'warning' ? 'selected' : '' ?> data-icon="bi bi-exclamation-triangle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_WARNING; ?></option>
-                        <option value="info" <?= $type === 'info' ? 'selected' : '' ?> data-icon="bi bi-info-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_INFO; ?></option>
-                        <option value="light" <?= $type === 'light' ? 'selected' : '' ?> data-icon="bi bi-lightbulb"><?php echo LANG_POSTBLOCK_ALERT_TYPE_LIGHT; ?></option>
-                        <option value="dark" <?= $type === 'dark' ? 'selected' : '' ?> data-icon="bi bi-moon"><?php echo LANG_POSTBLOCK_ALERT_TYPE_DARK; ?></option>
+                        <option value="primary" <?= $type === 'primary' ? 'selected' : '' ?> data-icon="bell"><?php echo LANG_POSTBLOCK_ALERT_TYPE_PRIMARY; ?></option>
+                        <option value="secondary" <?= $type === 'secondary' ? 'selected' : '' ?> data-icon="exclamation-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_SECONDARY; ?></option>
+                        <option value="success" <?= $type === 'success' ? 'selected' : '' ?> data-icon="check-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_SUCCESS; ?></option>
+                        <option value="danger" <?= $type === 'danger' ? 'selected' : '' ?> data-icon="x-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_DANGER; ?></option>
+                        <option value="warning" <?= $type === 'warning' ? 'selected' : '' ?> data-icon="exclamation-triangle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_WARNING; ?></option>
+                        <option value="info" <?= $type === 'info' ? 'selected' : '' ?> data-icon="info-circle"><?php echo LANG_POSTBLOCK_ALERT_TYPE_INFO; ?></option>
+                        <option value="light" <?= $type === 'light' ? 'selected' : '' ?> data-icon="lightbulb"><?php echo LANG_POSTBLOCK_ALERT_TYPE_LIGHT; ?></option>
+                        <option value="dark" <?= $type === 'dark' ? 'selected' : '' ?> data-icon="moon"><?php echo LANG_POSTBLOCK_ALERT_TYPE_DARK; ?></option>
                     </select>
                 </div>
             </div>
@@ -309,7 +309,7 @@ class AlertBlock extends BasePostBlock {
                             default => 'exclamation-triangle'
                         };
                         ?>
-                        <i class="bi bi-<?= $icon ?> me-3 flex-shrink-0" style="font-size: 1.2rem;"></i>
+                        <?= bloggy_icon('bs', $icon, '1.2rem', 'currentColor', 'me-3 flex-shrink-0') ?>
                     <?php } ?>
                     
                     <div class="flex-grow-1">
@@ -395,7 +395,7 @@ class AlertBlock extends BasePostBlock {
     protected function renderWithTemplate($content, $settings, $template): string {
         $content = $this->validateAndNormalizeContent($content);
         $settings = $this->validateAndNormalizeSettings($settings);
-        
+
         $title = $content['title'] ?? '';
         $contentText = $content['content'] ?? '';
         $type = $settings['type'] ?? 'warning';
@@ -438,7 +438,7 @@ class AlertBlock extends BasePostBlock {
         }
 
         $result = $template;
-        
+
         $replacements = [
             '{type}' => $type,
             '{title}' => html($title),
@@ -453,7 +453,7 @@ class AlertBlock extends BasePostBlock {
             '{block_type}' => $this->getSystemName(),
             '{block_name}' => $this->getName()
         ];
-        
+
         foreach ($replacements as $shortcode => $replacement) {
             $result = str_replace($shortcode, $replacement, $result);
         }
@@ -503,7 +503,7 @@ class AlertBlock extends BasePostBlock {
             $lines = preg_split('/\r\n|\r|\n/', $cleanContent);
             $title = '';
             $content = '';
-            
+
             if (count($lines) > 0) {
                 $firstLine = trim($lines[0]);
                 if (strlen($firstLine) < 100 && !empty($firstLine)) {
@@ -513,7 +513,7 @@ class AlertBlock extends BasePostBlock {
                     $content = $cleanContent;
                 }
             }
-            
+
             if (!empty($cleanContent)) {
                 return [
                     'title' => $title,
@@ -521,14 +521,14 @@ class AlertBlock extends BasePostBlock {
                 ];
             }
         }
-        
+
         if (preg_match('/([A-ZА-Я][^.!?]*![^.!?]*[.!?])/', $html, $matches)) {
             return [
                 'title' => '',
                 'content' => trim($matches[1])
             ];
         }
-        
+
         return null;
     }
 
@@ -550,11 +550,11 @@ class AlertBlock extends BasePostBlock {
             $decoded = json_decode($content, true);
             return is_array($decoded) ? $decoded : ['title' => '', 'content' => $content];
         }
-        
+
         if (!is_array($content)) {
             return ['title' => '', 'content' => (string)$content];
         }
-        
+
         return $content;
     }
 
@@ -563,11 +563,11 @@ class AlertBlock extends BasePostBlock {
             $decoded = json_decode($settings, true);
             return is_array($decoded) ? $decoded : [];
         }
-        
+
         if (!is_array($settings)) {
             return [];
         }
-        
+
         return $settings;
     }
 
@@ -575,7 +575,7 @@ class AlertBlock extends BasePostBlock {
         if (!is_array($content)) {
             $content = [];
         }
-        
+
         if (isset($_POST['content']) && is_array($_POST['content'])) {
             if (isset($_POST['content']['title'])) {
                 $content['title'] = trim($_POST['content']['title']);
@@ -584,7 +584,7 @@ class AlertBlock extends BasePostBlock {
                 $content['content'] = trim($_POST['content']['content']);
             }
         }
-        
+
         if (!isset($content['title'])) {
             $content['title'] = '';
         }
@@ -599,12 +599,12 @@ class AlertBlock extends BasePostBlock {
         if (!is_array($settings)) {
             $settings = [];
         }
-        
+
         $currentSettings = $this->getBlockSettings();
-        
+
         if (isset($_POST['settings']['dismissible']) && ($_POST['settings']['dismissible'] == '1' || $_POST['settings']['dismissible'] == 'on')) {
             $settings['dismissible'] = true;
-        } 
+        }
 
         elseif (!isset($_POST['settings']['dismissible'])) {
             $settings['dismissible'] = false;
@@ -613,25 +613,25 @@ class AlertBlock extends BasePostBlock {
         else {
             $settings['dismissible'] = $settings['dismissible'] ?? ($currentSettings['dismissible'] ?? false);
         }
-        
+
         if (isset($_POST['settings']['show_icon']) && ($_POST['settings']['show_icon'] == '1' || $_POST['settings']['show_icon'] == 'on')) {
             $settings['show_icon'] = true;
-        } 
+        }
         elseif (!isset($_POST['settings']['show_icon'])) {
             $settings['show_icon'] = false;
         }
         else {
             $settings['show_icon'] = $settings['show_icon'] ?? ($currentSettings['show_icon'] ?? true);
         }
-        
+
         if (isset($_POST['settings']['type'])) {
             $settings['type'] = trim($_POST['settings']['type']);
         }
-        
+
         if (isset($_POST['settings']['aria_live'])) {
             $settings['aria_live'] = trim($_POST['settings']['aria_live']);
         }
-        
+
         if (isset($settings['custom_class'])) {
             $settings['custom_class'] = trim($settings['custom_class']);
         }

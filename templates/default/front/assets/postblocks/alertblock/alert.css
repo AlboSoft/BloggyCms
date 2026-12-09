@@ -27,11 +27,11 @@
     }
 }
 
-.alert i.bi {
+.alert .icon {
     transition: transform 0.2s ease;
 }
 
-.alert:hover i.bi {
+.alert:hover .icon {
     transform: scale(1.05);
 }
 
@@ -98,19 +98,19 @@
     .alert {
         padding: 0.75rem 1rem;
     }
-    
+
     .alert-title {
         font-size: 0.9rem;
     }
-    
+
     .alert-body {
         font-size: 0.8rem;
     }
-    
-    .alert i.bi {
+
+    .alert .icon {
         font-size: 1rem !important;
     }
-    
+
     .alert-dismissible .btn-close {
         padding: 0.75rem;
     }

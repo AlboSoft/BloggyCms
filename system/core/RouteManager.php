@@ -1,31 +1,17 @@
 <?php
 
-/**
- * Менеджер для управления маршрутами системы
- */
 class RouteManager {
-    /**
-     * @var array Фронтенд маршруты без динамических параметров
-     */
+
     private $controllers = [];
 
-    /**
-     * @var array Все маршруты модулей (pattern => routeConfig)
-     */
     private $moduleRoutes = [];
 
-    /**
-     * @var array|null Кеш загруженных маршрутов модулей
-     */
     private static $cachedModuleRoutes = null;
 
     public function __construct() {
         $this->loadAllRoutes();
     }
 
-    /**
-     * Загружает все маршруты из контроллеров
-     */
     private function loadAllRoutes() {
         if (self::$cachedModuleRoutes === null) {
             $controllersDir = __DIR__ . '/../controllers/';
@@ -83,16 +69,10 @@ class RouteManager {
         }
     }
 
-    /**
-     * Возвращает все маршруты модулей для Router
-     */
     public function getModuleRoutes(): array {
         return $this->moduleRoutes;
     }
 
-    /**
-     * Возвращает только административные маршруты
-     */
     public function getAdminRoutes(): array {
         return array_filter($this->moduleRoutes, function($route) {
             return !empty($route['admin']);

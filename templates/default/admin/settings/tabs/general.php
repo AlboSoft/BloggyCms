@@ -20,27 +20,27 @@
         <h6 class="card-title mb-3">
             <?php echo bloggy_icon('bs', 'image', '16', '#000', 'me-2 controller-svg'); ?><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_FAVICON_TITLE; ?>
         </h6>
-        
+
         <div class="row" data-image-upload-group>
             <div class="col-md-8">
                 <div class="mb-3">
                     <label class="form-label"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_FAVICON_UPLOAD_LABEL; ?></label>
-                    <input type="file" 
-                           name="favicon_file" 
-                           class="form-control" 
+                    <input type="file"
+                           name="favicon_file"
+                           class="form-control"
                            id="faviconInput"
                            accept=".ico,.png,.svg,.jpg,.jpeg,.gif,.webp,image/x-icon,image/png,image/svg+xml,image/jpeg,image/gif,image/webp">
                     <div class="form-text"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_FAVICON_HINT; ?></div>
                 </div>
-                
+
                 <?php if (!empty($settings['favicon'])) { ?>
                 <div class="mb-2" data-image-upload-legacy>
                     <label class="form-label"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_FAVICON_CURRENT_LABEL; ?></label>
                     <div class="d-flex align-items-center">
                         <div class="me-3">
-                            <img src="<?php echo BASE_URL . '/' . $settings['favicon']; ?>" 
-                                 alt="Favicon" 
-                                 style="max-width: 32px; max-height: 32px;" 
+                            <img src="<?php echo BASE_URL . '/' . $settings['favicon']; ?>"
+                                 alt="Favicon"
+                                 style="max-width: 32px; max-height: 32px;"
                                  id="currentFavicon"
                                  onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\' viewBox=\'0 0 32 32\'%3E%3Crect width=\'32\' height=\'32\' fill=\'%23f0f0f0\'/%3E%3Ctext x=\'16\' y=\'22\' font-size=\'14\' text-anchor=\'middle\' fill=\'%23999\' font-family=\'Arial\'%3E?%3C/text%3E%3C/svg%3E'">
                         </div>
@@ -59,13 +59,13 @@
                 </div>
                 <?php } ?>
             </div>
-            
+
             <div class="col-md-4" data-image-upload-legacy>
                 <div class="favicon-preview border rounded p-3 text-center bg-white">
                     <label class="form-label text-muted small"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_FAVICON_PREVIEW_LABEL; ?></label>
                     <div class="d-flex justify-content-center align-items-center" style="min-height: 64px;">
-                        <img src="<?php echo !empty($settings['favicon']) ? BASE_URL . '/' . $settings['favicon'] : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\' viewBox=\'0 0 32 32\'%3E%3Crect width=\'32\' height=\'32\' fill=\'%23f0f0f0\'/%3E%3Ctext x=\'16\' y=\'22\' font-size=\'14\' text-anchor=\'middle\' fill=\'%23999\' font-family=\'Arial\'%3E?%3C/text%3E%3C/svg%3E'; ?>" 
-                             alt="Favicon preview" 
+                        <img src="<?php echo !empty($settings['favicon']) ? BASE_URL . '/' . $settings['favicon'] : 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\' viewBox=\'0 0 32 32\'%3E%3Crect width=\'32\' height=\'32\' fill=\'%23f0f0f0\'/%3E%3Ctext x=\'16\' y=\'22\' font-size=\'14\' text-anchor=\'middle\' fill=\'%23999\' font-family=\'Arial\'%3E?%3C/text%3E%3C/svg%3E'; ?>"
+                             alt="Favicon preview"
                              id="faviconPreview"
                              style="max-width: 64px; max-height: 64px; image-rendering: pixelated;">
                     </div>
@@ -108,7 +108,7 @@
         <h6 class="card-title mb-3">
             <?php echo bloggy_icon('bs', 'translate', '16', '#000', 'me-2 controller-svg'); ?><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_LANGUAGE_REGION_TITLE; ?>
         </h6>
-        
+
         <div class="mb-3">
             <label class="form-label"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_DATE_TIME_FORMAT_LABEL; ?></label>
             <div class="row">
@@ -135,18 +135,18 @@
         <h6 class="card-title mb-3">
             <?php echo bloggy_icon('bs', 'search', '16', '#000', 'me-2 controller-svg'); ?><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_SEO_SETTINGS_TITLE; ?>
         </h6>
-        
+
         <div class="mb-3">
             <label class="form-label"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_KEYWORDS_LABEL; ?></label>
             <textarea name="settings[meta_keywords]" class="form-control" rows="2" placeholder="<?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_KEYWORDS_PLACEHOLDER; ?>"><?php echo html($settings['meta_keywords'] ?? ''); ?></textarea>
             <div class="form-text"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_KEYWORDS_HINT; ?></div>
         </div>
-        
+
         <div class="mb-3">
             <label class="form-label"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_SITE_AUTHOR_LABEL; ?></label>
             <input type="text" name="settings[site_author]" value="<?php echo $settings['site_author'] ?? ''; ?>" class="form-control" placeholder="<?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_SITE_AUTHOR_PLACEHOLDER; ?>">
         </div>
-        
+
     </div>
 </div>
 
@@ -155,7 +155,7 @@
         <h6 class="card-title mb-3">
             <?php echo bloggy_icon('bs', 'gear', '16', '#000', 'me-2 controller-svg'); ?><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_SYSTEM_SETTINGS_TITLE; ?>
         </h6>
-        
+
         <div class="mb-3">
             <div class="form-check form-switch">
                 <input type="checkbox" class="form-check-input" id="maintenance_mode" name="settings[maintenance_mode]" value="1" <?php echo isset($settings['maintenance_mode']) && $settings['maintenance_mode'] ? 'checked' : ''; ?>>
@@ -163,11 +163,11 @@
             </div>
             <div class="form-text"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_MAINTENANCE_MODE_HINT; ?></div>
         </div>
-        
+
         <div class="mb-3">
             <label class="form-label"><?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_MAINTENANCE_MESSAGE_LABEL; ?></label>
             <textarea name="settings[maintenance_message]" class="form-control" rows="2" placeholder="<?php echo LANG_TEMPLATE_SETTINGS_SITE_TAB_MAINTENANCE_MESSAGE_PLACEHOLDER; ?>"><?php echo html($settings['maintenance_message'] ?? ''); ?></textarea>
         </div>
-        
+
     </div>
 </div>

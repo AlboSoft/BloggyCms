@@ -1,7 +1,7 @@
 ﻿if (typeof TagsAutocomplete !== 'undefined') {
 
-} else { 
-    
+} else {
+
     class TagsAutocomplete {
         constructor() {
             this.tagSearch = document.getElementById('tag-search');
@@ -10,9 +10,10 @@
             this.tagsJson = document.getElementById('tags-json');
             this.selectedTags = [];
             this.searchTimeout = null;
-            this.adminUrl = window.ADMIN_URL || '/admin';
+            this.adminUrl = window.TAGS_API_BASE || window.ADMIN_URL || '/admin';
+            this.canCreate = window.TAGS_ALLOW_CREATE !== false;
             this.maxTags = this.getMaxTags();
-            
+
             this.init();
         }
 
@@ -21,12 +22,12 @@
             if (cardBody && cardBody.dataset.maxTags) {
                 return parseInt(cardBody.dataset.maxTags);
             }
-            
+
             const maxTagsElement = document.getElementById('max-tags-count');
             if (maxTagsElement && maxTagsElement.textContent) {
                 return parseInt(maxTagsElement.textContent);
             }
-            
+
             return window.MAX_TAGS_PER_POST || 10;
         }
 
@@ -49,13 +50,13 @@
             const counterElement = document.getElementById('tags-counter');
             const currentCountElement = document.getElementById('current-tags-count');
             const maxTagsElement = document.getElementById('max-tags-count');
-            
+
             if (counterElement && currentCountElement && maxTagsElement) {
                 currentCountElement.textContent = currentCount;
                 const currentMaxTags = this.getMaxTags();
                 maxTagsElement.textContent = currentMaxTags;
                 this.maxTags = currentMaxTags;
-                
+
                 if (currentCount >= this.maxTags) {
                     counterElement.className = 'badge bg-danger';
                     this.tagSearch.disabled = true;
@@ -75,13 +76,13 @@
         loadInitialTags() {
             try {
                 const existingTags = this.collectExistingTags();
-                
+
                 const tagIds = JSON.parse(this.tagsJson.value || '[]');
                 this.selectedTags = tagIds.map(tagId => ({
                     id: tagId,
                     name: existingTags[tagId] || `${lang === 'ru' ? 'Тег' : 'Tag'} ${tagId}`
                 }));
-                
+
             } catch (e) {
                 this.selectedTags = [];
             }
@@ -101,7 +102,7 @@
             this.tagSearch.addEventListener('input', this.handleInput.bind(this));
             this.tagSearch.addEventListener('focus', this.handleFocus.bind(this));
             this.tagSearch.addEventListener('keydown', this.handleKeydown.bind(this));
-            
+
             document.addEventListener('click', this.handleDocumentClick.bind(this));
         }
 
@@ -110,10 +111,10 @@
                 this.hideSuggestions();
                 return;
             }
-            
+
             clearTimeout(this.searchTimeout);
             const query = this.tagSearch.value.trim();
-            
+
             if (query.length >= 2) {
                 this.searchTimeout = setTimeout(() => {
                     this.searchTags(query);
@@ -128,7 +129,7 @@
                 this.hideSuggestions();
                 return;
             }
-            
+
             const query = this.tagSearch.value.trim();
             if (query.length >= 2) {
                 this.searchTags(query);
@@ -142,13 +143,13 @@
                     alert(lang === 'ru' ? `Максимальное количество тегов: ${this.maxTags}` : `Maximum number of tags: ${this.maxTags}`);
                     return;
                 }
-                
+
                 const query = this.tagSearch.value.trim();
                 if (query.length > 0) {
                     this.createNewTag(query);
                 }
             }
-            
+
             if (e.key === 'Escape') {
                 this.hideSuggestions();
             }
@@ -168,12 +169,12 @@
 
         renderSelectedTags() {
             this.tagsContainer.innerHTML = '';
-            
+
             this.selectedTags.forEach(tag => {
                 const tagBadge = this.createTagBadge(tag);
                 this.tagsContainer.appendChild(tagBadge);
             });
-            
+
             this.updateHiddenField();
         }
 
@@ -185,13 +186,13 @@
                 <button type="button" class="btn-close btn-close-white ms-1" style="font-size: 0.7rem;" aria-label="${lang === 'ru' ? 'Удалить' : 'Delete'}"></button>
             `;
             tagBadge.dataset.tagId = tag.id;
-            
+
             tagBadge.querySelector('button').addEventListener('click', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
                 this.removeTag(tag.id);
             });
-            
+
             return tagBadge;
         }
 
@@ -205,24 +206,28 @@
                 alert(lang === 'ru' ? `Максимальное количество тегов: ${this.maxTags}` : `Maximum number of tags: ${this.maxTags}`);
                 return;
             }
-            
+
             if (!this.selectedTags.some(tag => tag.id === tagId)) {
                 this.selectedTags.push({ id: tagId, name: tagName });
                 this.renderSelectedTags();
             }
-            
+
             this.tagSearch.value = '';
             this.hideSuggestions();
         }
 
         async createNewTag(tagName) {
+            if (!this.canCreate) {
+                return;
+            }
+
             if (this.selectedTags.length >= this.maxTags) {
                 alert(lang === 'ru' ? `Максимальное количество тегов: ${this.maxTags}` : `Maximum number of tags: ${this.maxTags}`);
                 return;
             }
-            
+
             this.showLoading(tagName);
-            
+
             try {
                 const response = await fetch(`${this.adminUrl}/tags/create-ajax`, {
                     method: 'POST',
@@ -237,11 +242,11 @@
                 }
 
                 const data = await response.json();
-                
+
                 if (data.success && data.tag) {
-                    this.selectedTags.push({ 
-                        id: data.tag.id, 
-                        name: data.tag.name 
+                    this.selectedTags.push({
+                        id: data.tag.id,
+                        name: data.tag.name
                     });
                     this.renderSelectedTags();
                     this.tagSearch.value = '';
@@ -276,9 +281,9 @@
                 this.tagsSuggestions.style.display = 'block';
                 return;
             }
-            
+
             this.tagsSuggestions.innerHTML = '';
-            
+
             if (suggestions.length === 0 && !showCreateOption) {
                 this.tagsSuggestions.innerHTML = `<div class="dropdown-item text-muted">${lang === 'ru' ? 'Теги не найдены' : 'No tags found'}</div>`;
             } else {
@@ -286,12 +291,12 @@
                     const item = this.createSuggestionItem(tag);
                     this.tagsSuggestions.appendChild(item);
                 });
-                
+
                 if (showCreateOption && newTagName) {
                     this.addCreateOption(newTagName);
                 }
             }
-            
+
             this.tagsSuggestions.style.display = 'block';
         }
 
@@ -300,7 +305,7 @@
             item.type = 'button';
             item.className = 'dropdown-item';
             item.innerHTML = `
-                <i class="bi bi-tag me-2"></i>
+                ${bloggyIcon('tag', '1em', 'currentColor', 'me-2')}
                 ${tag.name}
                 <small class="text-muted ms-2">${tag.slug}</small>
             `;
@@ -313,15 +318,19 @@
         }
 
         addCreateOption(newTagName) {
+            if (!this.canCreate) {
+                return;
+            }
+
             const separator = document.createElement('div');
             separator.className = 'dropdown-divider';
             this.tagsSuggestions.appendChild(separator);
-            
+
             const createItem = document.createElement('button');
             createItem.type = 'button';
             createItem.className = 'dropdown-item text-success';
             createItem.innerHTML = `
-                <i class="bi bi-plus-circle me-2"></i>
+                ${bloggyIcon('plus-circle', '1em', 'currentColor', 'me-2')}
                 ${lang === 'ru' ? 'Создать новый тег:' : 'Create new tag:'} "${newTagName}"
             `;
             createItem.addEventListener('click', (e) => {
@@ -341,7 +350,7 @@
                 this.hideSuggestions();
                 return;
             }
-            
+
             if (query.length < 2) {
                 this.hideSuggestions();
                 return;
@@ -351,20 +360,20 @@
 
             try {
                 const response = await fetch(url);
-                
+
                 if (!response.ok) {
                     throw new Error(`HTTP error! status: ${response.status}`);
                 }
-                
+
                 const tags = await response.json();
-                
-                const exactMatch = tags.some(tag => 
+
+                const exactMatch = tags.some(tag =>
                     tag.name.toLowerCase() === query.toLowerCase()
                 );
-                
+
                 const showCreateOption = !exactMatch && query.length > 1;
                 this.showSuggestions(tags, showCreateOption, query);
-                
+
             } catch (error) {
                 this.hideSuggestions();
             }

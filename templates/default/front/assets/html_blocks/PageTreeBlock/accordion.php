@@ -16,18 +16,18 @@ function renderAccordionLevel($tree, $settings, $expandAll = false) {
     if (empty($tree)) {
         return '';
     }
-    
+
     $html = '';
-    
+
     foreach ($tree as $page) {
         $isActive = ($settings['currentPageId'] == $page['id']);
         $hasChildren = !empty($page['children']);
         $pageUrl = BASE_URL . '/page/' . $page['slug'];
         $isOpen = $expandAll || $isActive;
-        
+
         $html .= '<div class="accordion-item' . ($isOpen ? ' open' : '') . '">';
         $html .= '<div class="accordion-header">';
-        
+
         if ($hasChildren && $settings['showIcons']) {
             $html .= '<span class="accordion-icon">';
             $html .= bloggy_icon('bs', 'chevron-right', '14', 'currentColor');
@@ -35,9 +35,9 @@ function renderAccordionLevel($tree, $settings, $expandAll = false) {
         } elseif ($settings['showIcons']) {
             $html .= '<span class="accordion-icon-placeholder" style="width: 20px;"></span>';
         }
-        
+
         $html .= '<a href="' . $pageUrl . '" class="accordion-link' . ($isActive ? ' active' : '') . '">';
-        
+
         if ($settings['showIcons']) {
             if ($hasChildren) {
                 $html .= '<span class="item-icon">' . bloggy_icon('bs', 'folder', '16', 'currentColor') . '</span>';
@@ -45,25 +45,25 @@ function renderAccordionLevel($tree, $settings, $expandAll = false) {
                 $html .= '<span class="item-icon">' . bloggy_icon('bs', 'file-text', '16', 'currentColor') . '</span>';
             }
         }
-        
+
         $html .= '<span class="item-title">' . html($page['title']) . '</span>';
-        
+
         if ($settings['showStatus'] && ($page['status'] ?? '') === 'draft') {
             $html .= '<span class="page-status draft">Черновик</span>';
         }
-        
+
         $html .= '</a>';
         $html .= '</div>';
-        
+
         if ($hasChildren) {
             $html .= '<div class="accordion-content">';
             $html .= renderAccordionLevel($page['children'], $settings, $expandAll);
             $html .= '</div>';
         }
-        
+
         $html .= '</div>';
     }
-    
+
     return $html;
 }
 
@@ -90,6 +90,6 @@ $renderSettings = [
             </div>
         </div>
     <?php } ?>
-    
+
     <?php echo renderAccordionLevel($pageTree, $renderSettings, $expandAll); ?>
 </div>

@@ -1,0 +1,28 @@
+<?php
+define('LANG_NOTIFICATIONMODEL_UNKNOWN_POST', 'unknown post');
+define('LANG_NOTIFICATIONMODEL_COMMENT_TITLE', 'Comment');
+define('LANG_NOTIFICATIONMODEL_COMMENT_PENDING_TITLE', 'Comment sent for moderation');
+define('LANG_NOTIFICATIONMODEL_COMMENT_PENDING_MESSAGE', 'Your comment on "%s" is awaiting moderation.');
+define('LANG_NOTIFICATIONMODEL_COMMENT_APPROVED_TITLE', 'Comment published');
+define('LANG_NOTIFICATIONMODEL_COMMENT_APPROVED_MESSAGE', 'Your comment on "%s" has been published.');
+define('LANG_NOTIFICATIONMODEL_COMMENT_REJECTED_TITLE', 'Comment rejected');
+define('LANG_NOTIFICATIONMODEL_COMMENT_REJECTED_MESSAGE', 'Your comment on "%s" was rejected by a moderator.');
+define('LANG_NOTIFICATIONMODEL_ACHIEVEMENT_TITLE', 'New achievement');
+define('LANG_NOTIFICATIONMODEL_ACHIEVEMENT_MESSAGE', 'You have unlocked the achievement "%s".');
+define('LANG_NOTIFICATIONMODEL_BAN_TITLE', 'Account banned');
+define('LANG_NOTIFICATIONMODEL_BAN_MESSAGE_UNTIL', 'Your account is banned until %s. Commenting and reactions are disabled.');
+define('LANG_NOTIFICATIONMODEL_BAN_MESSAGE_FOREVER', 'Your account is permanently banned. Commenting and reactions are disabled.');
+define('LANG_NOTIFICATIONMODEL_GUEST_NAME', 'Guest');
+define('LANG_NOTIFICATIONMODEL_POST_COMMENT_TITLE', 'New comment on your post');
+define('LANG_NOTIFICATIONMODEL_POST_COMMENT_MESSAGE', '%s commented on your post “%s”.');
+define('LANG_NOTIFICATIONMODEL_POST_LIKE_TITLE', 'Your post got a like');
+define('LANG_NOTIFICATIONMODEL_POST_LIKE_MESSAGE', 'Your post “%s” was liked. Total likes: %d.');
+define('LANG_NOTIFICATIONMODEL_POST_PENDING_TITLE', 'Post is under review');
+define('LANG_NOTIFICATIONMODEL_POST_PENDING_MESSAGE', 'Your post “%s” has been sent for moderation. We will let you know the result.');
+define('LANG_NOTIFICATIONMODEL_POST_REVIEW_TITLE', 'New post awaiting review');
+define('LANG_NOTIFICATIONMODEL_POST_REVIEW_MESSAGE', 'Post “%s” by %s is awaiting review.');
+define('LANG_NOTIFICATIONMODEL_POST_APPROVED_TITLE', 'Post published');
+define('LANG_NOTIFICATIONMODEL_POST_APPROVED_MESSAGE', 'Your post “%s” passed moderation and is published.');
+define('LANG_NOTIFICATIONMODEL_POST_REJECTED_TITLE', 'Post rejected');
+define('LANG_NOTIFICATIONMODEL_POST_REJECTED_MESSAGE', 'Your post “%s” was rejected by a moderator.');
+define('LANG_NOTIFICATIONMODEL_POST_REJECTED_REASON', 'Reason: %s');

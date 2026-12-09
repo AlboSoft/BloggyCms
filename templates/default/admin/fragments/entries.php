@@ -100,14 +100,14 @@
                                             <?php if ($entry['status'] !== 'active') { ?>
                                                 <span class="badge bg-secondary ms-2"><?php echo LANG_TEMPLATE_FRAGMENTS_ENTRIES_STATUS_INACTIVE; ?></span>
                                             <?php } ?>
-                                            
+
                                             <?php if (!empty($fragment['entry_template_enabled']) && !empty($entry['slug'])) { ?>
                                                 <div class="small text-muted mt-1">
                                                     <?php echo LANG_TEMPLATE_FRAGMENTS_ENTRIES_URL_LABEL; ?>
                                                     <code>/f-<?php echo html($fragment['system_name']); ?>/<?php echo html($entry['slug']); ?>.html</code>
                                                 </div>
                                             <?php } ?>
-                                            
+
                                             <?php if (!empty($fields)) { ?>
                                                 <div class="text-muted small mt-1">
                                                     <?php 
@@ -117,22 +117,22 @@
                                                             $value = $entry['data'][$field['system_name']];
                                                             if (!empty($value) || $value === '0') {
                                                                 $displayedFields++;
-                                                                
+
                                                                 $displayValue = $value;
-                                                                
+
                                                                 if ($field['type'] === 'image') {
                                                                     $displayValue = basename($value);
                                                                 }
-                                                                
+
                                                                 if (strlen($displayValue) > 50) {
                                                                     $displayValue = mb_substr($displayValue, 0, 50) . '...';
                                                                 }
-                                                                
+
                                                                 echo '<div class="preview-field mb-1"><strong>' . html($field['name']) . ':</strong> ' . html($displayValue) . '</div>';
                                                             }
                                                         }
                                                     }
-                                                    
+
                                                     if ($displayedFields === 0) {
                                                         echo '<em class="text-muted">' . LANG_TEMPLATE_FRAGMENTS_ENTRIES_NO_DISPLAY_DATA . '</em>';
                                                     }
@@ -143,7 +143,7 @@
                                         <?php
                                         $entryActions = [];
                                         $entryUrl = \FragmentHelper::getEntryUrl($fragment, $entry);
-                                        
+
                                         if ($entryUrl !== '' && ($entry['status'] ?? 'active') === 'active' && ($fragment['status'] ?? 'active') === 'active') {
                                             $entryActions[] = [
                                                 'type' => 'view',
@@ -153,14 +153,14 @@
                                                 'rel' => 'noopener'
                                             ];
                                         }
-                                        
+
                                         $entryActions[] = ['type' => 'edit', 'url' => ADMIN_URL . '/fragments/entry/edit/' . $entry['id'], 'title' => LANG_TEMPLATE_FRAGMENTS_ENTRIES_EDIT_TITLE];
                                         $entryActions[] = ['type' => 'delete', 'url' => ADMIN_URL . '/fragments/entry/delete/' . $entry['id'], 'title' => LANG_TEMPLATE_FRAGMENTS_ENTRIES_DELETE_TITLE, 'confirm' => LANG_TEMPLATE_FRAGMENTS_ENTRIES_DELETE_CONFIRM];
-                                        
+
                                         echo admin_action_group($entryActions);
                                         ?>
                                     </div>
-                                    
+
                                     <div class="small text-muted mt-2">
                                         <span><?php echo LANG_TEMPLATE_FRAGMENTS_ENTRIES_CREATED_LABEL; ?> <?php echo date('d.m.Y H:i', strtotime($entry['created_at'])); ?></span>
                                         <?php if ($entry['updated_at'] != $entry['created_at']) { ?>
@@ -174,7 +174,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="mt-3 text-muted small">
             <?php echo bloggy_icon('bs', 'arrows-move', '14', '#6c757d', 'me-1'); ?>
             <?php echo LANG_TEMPLATE_FRAGMENTS_ENTRIES_DRAG_HINT; ?>
@@ -198,7 +198,7 @@
                                 order: idx
                             });
                         });
-                        
+
                         fetch('<?php echo ADMIN_URL; ?>/fragments/reorder-entries', {
                             method: 'POST',
                             headers: {
@@ -215,7 +215,7 @@
                     }
                 });
             }
-            
+
             function showNotification(message, type) {
                 const mapped = type === 'error' ? 'danger' : type;
                 if (window.notificationSystem) {

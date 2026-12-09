@@ -13,6 +13,13 @@
                     restoreBodyScroll();
                 }
             });
+            document.querySelectorAll('[data-notif].is-open').forEach(notif => {
+                const toggle = notif.querySelector('[data-notif-toggle]');
+                if (!notif.contains(e.target)) {
+                    notif.classList.remove('is-open');
+                    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                }
+            });
         };
         document.addEventListener('click', docClickListener);
     }
@@ -30,6 +37,8 @@
         const searchInput = searchPanel?.querySelector('input[type="text"]');
         const profile = header.querySelector('[data-profile]');
         const profileToggle = header.querySelector('[data-profile-toggle]');
+        const notif = header.querySelector('[data-notif]');
+        const notifToggle = header.querySelector('[data-notif-toggle]');
         const mobileBreakpoint = parseInt(header.dataset.mobileBreakpoint) || 992;
         let overlay = document.querySelector('.header__overlay');
         if (!overlay) { overlay = document.createElement('div'); overlay.className = 'header__overlay'; document.body.appendChild(overlay); }
@@ -38,6 +47,7 @@
         function closeAll(except = null) {
             if (except !== 'nav' && nav) { nav.classList.remove('is-open'); burger?.classList.remove('is-active'); burger?.setAttribute('aria-expanded', 'false'); }
             if (except !== 'search' && searchPanel) { searchPanel.hidden = true; searchToggle?.setAttribute('aria-expanded', 'false'); }
+            if (except !== 'notif' && notif) { notif.classList.remove('is-open'); notifToggle?.setAttribute('aria-expanded', 'false'); }
             if (except !== 'profile' && profile) { profile.classList.remove('is-open'); profileToggle?.setAttribute('aria-expanded', 'false'); overlay?.classList.remove('is-visible'); }
             restoreBodyScroll();
         }
@@ -66,6 +76,14 @@
                     closeAll('profile'); profile.classList.add('is-open'); profileToggle.setAttribute('aria-expanded', 'true');
                     if (isMobile) { overlay.classList.add('is-visible'); document.body.style.overflow = 'hidden'; }
                 } else { profile.classList.remove('is-open'); profileToggle.setAttribute('aria-expanded', 'false'); overlay.classList.remove('is-visible'); restoreBodyScroll(); }
+            });
+        }
+        if (notifToggle && notif) {
+            notifToggle.addEventListener('click', e => {
+                e.stopPropagation();
+                const isOpen = notif.classList.contains('is-open');
+                if (!isOpen) { closeAll('notif'); notif.classList.add('is-open'); notifToggle.setAttribute('aria-expanded', 'true'); }
+                else { notif.classList.remove('is-open'); notifToggle.setAttribute('aria-expanded', 'false'); }
             });
         }
         if (overlay) overlay.addEventListener('click', () => { if (isMobile && profile?.classList.contains('is-open')) { profile.classList.remove('is-open'); profileToggle?.setAttribute('aria-expanded', 'false'); overlay.classList.remove('is-visible'); restoreBodyScroll(); } });

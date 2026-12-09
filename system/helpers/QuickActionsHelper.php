@@ -1,12 +1,10 @@
 <?php
 class QuickActionsHelper {
-    /**
-    * Проверяет, есть ли активные быстрые действия
-    */
+
     public static function hasQuickActions() {
         $actions = [
             'add_post',
-            'add_page', 
+            'add_page',
             'add_category',
             'add_tag',
             'add_user',
@@ -14,22 +12,19 @@ class QuickActionsHelper {
             'add_field',
             'add_form'
         ];
-        
+
         foreach ($actions as $action) {
             if (SettingsHelper::get('controller_admin', $action, false)) {
                 return true;
             }
         }
-        
+
         return false;
     }
-    
-    /**
-    * Получает классы позиции для кнопки
-    */
+
     private static function getButtonPositionClass() {
         $position = SettingsHelper::get('controller_admin', 'position_btn', 'bottom-right');
-        
+
         switch ($position) {
             case 'bottom-right-center':
                 return 'bottom-0 start-50 translate-middle-x p-4';
@@ -38,17 +33,14 @@ class QuickActionsHelper {
                 return 'bottom-0 end-0 p-4';
         }
     }
-    
-    /**
-    * Получает HTML для плавающей кнопки и модального окна
-    */
+
     public static function renderQuickActions() {
         if (!self::hasQuickActions()) {
             return '';
         }
-        
+
         $positionClass = self::getButtonPositionClass();
-        
+
         ob_start();
         ?>
         <div class="position-fixed <?= $positionClass ?>" style="z-index: 1050;">

@@ -5,7 +5,7 @@ class TagSettings {
     public static function getForm($currentSettings) {
         $fieldsets = [
             new \Fieldset(LANG_CONTROLLER_TAGS_SETTINGS_FIELDSET_DISPLAY, [
-                'icon' => 'bi bi-eye',
+                'icon' => 'eye',
                 'fields' => [
                     \FieldFactory::string('tag_prefix', [
                         'title' => LANG_CONTROLLER_TAGS_SETTINGS_TAG_PREFIX,
@@ -14,7 +14,7 @@ class TagSettings {
                         'placeholder' => '#',
                         'attributes' => ['maxlength' => '5']
                     ]),
-                    
+
                     \FieldFactory::number('min_posts_to_show', [
                         'title' => LANG_CONTROLLER_TAGS_SETTINGS_MIN_POSTS,
                         'hint' => LANG_CONTROLLER_TAGS_SETTINGS_MIN_POSTS_HINT,
@@ -47,9 +47,9 @@ class TagSettings {
 
                 ]
             ]),
-            
+
             new \Fieldset(LANG_CONTROLLER_TAGS_SETTINGS_FIELDSET_POST_CREATION, [
-                'icon' => 'bi bi-gear',
+                'icon' => 'gear',
                 'columns' => '6',
                 'fields' => [
                     \FieldFactory::number('max_tags_per_post', [
@@ -68,7 +68,7 @@ class TagSettings {
                 ]
             ])
         ];
-        
+
         ob_start();
         ?>
         <div class="row">

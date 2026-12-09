@@ -1,7 +1,4 @@
-/**
-* Действия в списке постов: лайк и закладка.
-* Используется на страницах /posts, /category/{slug} и /tag/{slug}.
-*/
+
 (function () {
     if (window.__bloggyPostListInit) {
         return;
@@ -38,11 +35,6 @@
             button.setAttribute('aria-pressed', active ? 'true' : 'false');
         }
 
-        /**
-        * Отправляет POST-запрос и возвращает JSON-ответ.
-        * @param {string} url
-        * @returns {Promise<object>}
-        */
         function request(url) {
             return fetch(url, {
                 method: 'POST',

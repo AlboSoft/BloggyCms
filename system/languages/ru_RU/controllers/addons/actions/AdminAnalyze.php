@@ -16,3 +16,6 @@ define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_MISSING_VERSION', 'В package.ini 
 define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_MISSING_INSTALL_OR_UPDATE', 'В package.ini должен быть блок [install] или [update]');
 define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_INVALID_INSTALL_TYPE', 'Для блока [install] поле type должно быть "install"');
 define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_INVALID_UPDATE_TYPE', 'Для блока [update] поле type должно быть "update"');
+define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CORE_UNKNOWN_VERSION', 'Не удалось определить текущую версию движка (system/config/version.ini)');
+define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CORE_FROM_MISMATCH', 'Пакет обновляет ядро с версии %s, а установлена версия %s');
+define('LANG_CONTROLLER_ADDONS_ACTION_ANALYZE_CORE_NOT_NEWER', 'Версия to (%s) должна быть новее версии from (%s)');

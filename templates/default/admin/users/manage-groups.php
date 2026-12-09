@@ -20,7 +20,7 @@
                                 <?php if (!empty($allGroups)) { ?>
                                     <?php foreach ($allGroups as $group) { ?>
                                         <div class="form-check mb-2">
-                                            <input class="form-check-input" type="checkbox" 
+                                            <input class="form-check-input" type="checkbox"
                                                 name="groups[]" value="<?php echo $group['id']; ?>"
                                                 id="group_<?php echo $group['id']; ?>"
                                                 <?php echo in_array($group['id'], $userGroups) ? 'checked' : ''; ?>>
@@ -62,19 +62,19 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <h6 class="card-title border-bottom pb-2 mb-3"><?php echo LANG_TEMPLATE_USERS_MANAGE_GROUPS_USER_INFO_TITLE; ?></h6>
                         <div class="d-flex align-items-center mb-3">
                             <?php if (!empty($user['avatar']) && $user['avatar'] !== 'default.jpg') { ?>
-                                <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo $user['avatar']; ?>" 
-                                     class="rounded-circle me-3" 
+                                <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo $user['avatar']; ?>"
+                                     class="rounded-circle me-3"
                                      style="width: 60px; height: 60px; object-fit: cover;"
                                      alt="<?php echo html($user['username']); ?>">
                             <?php } else { ?>
-                                <div class="rounded-circle me-3 d-flex align-items-center justify-content-center bg-light" 
+                                <div class="rounded-circle me-3 d-flex align-items-center justify-content-center bg-light"
                                      style="width: 60px; height: 60px;">
                                     <?php echo bloggy_icon('bs', 'person', '24', '#6C6C6C'); ?>
                                 </div>
@@ -84,10 +84,10 @@
                                 <div class="text-muted small"><?php echo html($user['email']); ?></div>
                             </div>
                         </div>
-                        
+
                         <div class="small text-muted">
                             <div class="mb-1">
-                                <?php echo bloggy_icon('bs', 'circle-fill', '12', $user['status'] === 'active' ? '#198754' : '#dc3545', 'me-1'); ?>
+                                <?php echo bloggy_icon('bs', 'record-circle-fill', '12', $user['status'] === 'active' ? '#198754' : '#dc3545', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_USERS_MANAGE_GROUPS_STATUS_LABEL; ?> <span class="fw-medium"><?php echo $user['status'] === 'active' ? LANG_TEMPLATE_USERS_MANAGE_GROUPS_STATUS_ACTIVE : LANG_TEMPLATE_USERS_MANAGE_GROUPS_STATUS_BANNED; ?></span>
                             </div>
                             <div>
@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const originalBtnHtml = submitBtn.innerHTML;
         submitBtn.disabled = true;
         submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> <?php echo LANG_TEMPLATE_USERS_MANAGE_GROUPS_SAVING_TEXT; ?>';
-        
+
         setTimeout(() => {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHtml;

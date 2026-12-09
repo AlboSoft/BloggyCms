@@ -1,0 +1,21 @@
+<?php
+define('LANG_TEMPLATE_POSTS_MY_TITLE', 'Мои посты');
+define('LANG_TEMPLATE_POSTS_MY_SUBTITLE', 'Черновики, посты на модерации и опубликованные материалы.');
+define('LANG_TEMPLATE_POSTS_MY_CREATE_BTN', 'Создать пост');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_PUBLISHED', 'Опубликован');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_DRAFT', 'Черновик');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_PENDING', 'На модерации');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_REJECTED', 'Отклонён');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_ALL', 'Все');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_PUBLISHED', 'Опубликованные');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_PENDING', 'На модерации');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_DRAFT', 'Черновики');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_REJECTED', 'Отклонённые');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_ARIA', 'Фильтр по статусу постов');
+define('LANG_TEMPLATE_POSTS_MY_EMPTY_TITLE', 'Здесь пока пусто');
+define('LANG_TEMPLATE_POSTS_MY_EMPTY_TEXT', 'Создайте первый пост — он появится в этом списке со своим статусом.');
+define('LANG_TEMPLATE_POSTS_MY_REJECT_REASON', 'Причина отклонения');
+define('LANG_TEMPLATE_POSTS_MY_ACTION_VIEW', 'Открыть');
+define('LANG_TEMPLATE_POSTS_MY_ACTION_EDIT', 'Изменить');
+define('LANG_TEMPLATE_POSTS_MY_ACTION_DELETE', 'Удалить');
+define('LANG_TEMPLATE_POSTS_MY_DELETE_CONFIRM', 'Удалить этот пост? Действие необратимо.');

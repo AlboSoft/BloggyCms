@@ -9,7 +9,7 @@ abstract class TemplatesAction {
     protected $controller;
 
     protected const ALLOWED_EXTENSIONS = ['php', 'css', 'js', 'html', 'json', 'svg', 'txt'];
-    protected const MAX_FILE_SIZE = 1048576; // 1 MB
+    protected const MAX_FILE_SIZE = 1048576;
     protected const MAX_BACKUPS_PER_FILE = 20;
 
     public function __construct($db, $params = []) {
@@ -53,9 +53,6 @@ abstract class TemplatesAction {
         return $themes;
     }
 
-    /**
-    * Разрешает относительный путь ТОЛЬКО внутри templates/{theme}/front/
-    */
     protected function resolveSafeTemplateFile(string $theme, string $relPath): array {
         $rel = ltrim(str_replace('\\', '/', trim($relPath)), '/');
         if ($rel === '' || strpos($rel, "\0") !== false || preg_match('#(^|/)\.\.(/|$)#', $rel)) {
@@ -86,9 +83,6 @@ abstract class TemplatesAction {
         return [$realFile, $rel, $ext];
     }
 
-    /**
-    * Сканирует дерево файлов внутри templates/{theme}/front/
-    */
     protected function listThemeFiles(string $theme): array {
         $frontRoot = realpath(TEMPLATES_PATH . '/' . $theme . '/front');
         if ($frontRoot === false) {
@@ -129,9 +123,6 @@ abstract class TemplatesAction {
         return $files;
     }
 
-    /**
-    * Проверяет синтаксис PHP-шаблона перед сохранением (учитывает Windows/mod_php, где PHP_BINARY может быть httpd.exe)
-    */
     protected function validatePhpSyntax(string $code): void {
         if (!function_exists('exec')) {
             return;

@@ -2,27 +2,10 @@
 
 namespace postblocks\actions;
 
-/**
-* Пакетное получение HTML-предпросмотра нескольких постблоков за один запрос.
-*
-* Используется конструктором контента: вместо N запросов к adminGetPreview
-* редактор отправляет один запрос со списком блоков и получает карту
-* «идентификатор блока => HTML».
-*
-* @package postblocks\actions
-* @extends PostBlockAction
-*/
 class AdminGetPreviews extends PostBlockAction {
 
-    /**
-    * Максимальное количество блоков, обрабатываемых за один запрос
-    */
     const MAX_BLOCKS_PER_REQUEST = 40;
 
-    /**
-    * Метод выполнения пакетного получения предпросмотров
-    * @return void
-    */
     public function execute() {
 
         header('Content-Type: application/json');

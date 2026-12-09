@@ -2,24 +2,15 @@
 
 namespace settings\actions;
 
-/**
-* Абстрактный базовый класс для всех действий модуля настроек
-* @package settings\actions
-*/
 abstract class SettingsAction {
-    
+
     protected $db;
     protected $params;
     protected $controller;
     protected $settingsModel;
     protected $breadcrumbs;
     protected $pageTitle;
-    
-    /**
-    * Конструктор класса действия
-    * @param object $db Подключение к базе данных
-    * @param array $params Параметры запроса (по умолчанию [])
-    */
+
     public function __construct($db, $params = []) {
         $this->db = $db;
         $this->params = $params;
@@ -28,50 +19,23 @@ abstract class SettingsAction {
         $this->pageTitle = '';
         \BreadcrumbsHelper::setManager($this->breadcrumbs);
     }
-    
-    /**
-    * Устанавливает контроллер, вызывающий действие
-    * @param object $controller Контроллер
-    * @return void
-    */
+
     public function setController($controller) {
         $this->controller = $controller;
     }
-    
-    /**
-    * Абстрактный метод выполнения действия
-    * @return void
-    */
+
     abstract public function execute();
-    
-    /**
-    * Добавляет элемент в хлебные крошки
-    * @param string $title Название элемента
-    * @param string|null $url URL элемента
-    * @return self
-    */
+
     protected function addBreadcrumb($title, $url = null) {
         $this->breadcrumbs->add($title, $url);
         return $this;
     }
-    
-    /**
-    * Устанавливает заголовок страницы
-    * @param string $title Заголовок
-    * @return self
-    */
+
     protected function setPageTitle($title) {
         $this->pageTitle = $title;
         return $this;
     }
-    
-    /**
-    * Рендерит шаблон с переданными данными 
-    * @param string $template Путь к шаблону относительно папки views
-    * @param array $data Данные для передачи в шаблон
-    * @throws \Exception Если контроллер не установлен
-    * @return void
-    */
+
     protected function render($template, $data = []) {
         if ($this->controller) {
             if (!isset($data['breadcrumbs'])) {
@@ -85,12 +49,7 @@ abstract class SettingsAction {
             throw new \Exception(LANG_ACTION_SETTINGS_BASE_CONTROLLER_NOT_SET);
         }
     }
-    
-    /**
-    * Выполняет перенаправление на указанный URL
-    * @param string $url URL для перенаправления
-    * @return void
-    */
+
     protected function redirect($url) {
         if ($this->controller) {
             $this->controller->redirect($url);
@@ -99,20 +58,11 @@ abstract class SettingsAction {
             exit;
         }
     }
-    
-    /**
-    * Возвращает менеджер хлебных крошек 
-    * @return \BreadcrumbsManager
-    */
+
     protected function getBreadcrumbs() {
         return $this->breadcrumbs;
     }
-    
-    /**
-    * Возвращает настройки по умолчанию для указанной группы
-    * @param string $group Ключ группы настроек
-    * @return array Массив настроек по умолчанию для указанной группы
-    */
+
     protected function getDefaultSettings($group) {
         $defaults = [
             'general' => [
@@ -255,16 +205,10 @@ abstract class SettingsAction {
                 'notification_position' => 'top-right'
             ]
         ];
-        
+
         return $defaults[$group] ?? [];
     }
 
-    /**
-    * Обновляет шаблон сайта в конфигурационном файле
-    * @param string $template Название нового шаблона
-    * @throws \Exception Если файл конфигурации недоступен для записи
-    * @return void
-    */
     protected function updateConfigTemplate($template) {
         $template = trim((string)$template);
         if (!preg_match('/^[a-zA-Z0-9_-]+$/', $template) || !is_dir(TEMPLATES_PATH . '/' . $template)) {
@@ -274,12 +218,6 @@ abstract class SettingsAction {
         $this->safelyUpdateConfigConstant('DEFAULT_TEMPLATE', $template);
     }
 
-    /**
-    * Обновляет базовый URL сайта в конфигурационном файле
-    * @param string $newUrl Новый базовый URL
-    * @throws \Exception Если файл конфигурации недоступен для записи или URL некорректен
-    * @return void
-    */
     protected function updateConfigBaseUrl($newUrl) {
         $newUrl = rtrim(trim((string)$newUrl), '/');
         if ($newUrl === '' || preg_match('/[\r\n\0]/', $newUrl) ||
@@ -291,9 +229,6 @@ abstract class SettingsAction {
         $this->safelyUpdateConfigConstant('BASE_URL', $newUrl);
     }
 
-    /**
-    * Безопасно обновляет строковую константу в config.php с экранированием, бэкапом и атомарной записью
-    */
     private function safelyUpdateConfigConstant(string $constName, string $value): void {
         $configFile = BASE_PATH . '/system/config/config.php';
 

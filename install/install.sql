@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS `{#}block_types` (
   `name` varchar(255) NOT NULL,
   `description` text,
   `category` varchar(50) DEFAULT 'basic',
-  `icon` varchar(100) DEFAULT 'bi-square',
+  `icon` varchar(100) DEFAULT 'square',
   `is_active` tinyint(1) DEFAULT '1',
   `config` json DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
@@ -71,9 +71,9 @@ CREATE TABLE IF NOT EXISTS `{#}block_types` (
 --
 
 INSERT IGNORE INTO `{#}block_types` (`id`, `system_name`, `name`, `description`, `category`, `icon`, `is_active`, `config`, `created_at`) VALUES
-(1, 'HeaderBlock', 'Заголовок', 'Блок для заголовков разных уровней', 'basic', 'bi-type-h1', 1, '{"version": "1.0.0"}', '2025-10-29 12:14:31'),
-(2, 'ImageBlock', 'Изображение', 'Блок для вставки изображений с подписью', 'basic', 'bi-image', 1, '{"version": "1.0.0"}', '2025-10-29 12:14:31'),
-(3, 'TextBlock', 'Текст', 'Блок для текстового контента', 'basic', 'bi-text-paragraph', 1, '{"version": "1.0.0"}', '2025-10-29 12:14:31');
+(1, 'HeaderBlock', 'Заголовок', 'Блок для заголовков разных уровней', 'basic', 'type-h1', 1, '{"version": "1.0.0"}', '2025-10-29 12:14:31'),
+(2, 'ImageBlock', 'Изображение', 'Блок для вставки изображений с подписью', 'basic', 'image', 1, '{"version": "1.0.0"}', '2025-10-29 12:14:31'),
+(3, 'TextBlock', 'Текст', 'Блок для текстового контента', 'basic', 'text-paragraph', 1, '{"version": "1.0.0"}', '2025-10-29 12:14:31');
 
 -- --------------------------------------------------------
 
@@ -165,6 +165,8 @@ CREATE TABLE IF NOT EXISTS `{#}categories` (
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `password_protected` tinyint(1) DEFAULT '0',
   `password` varchar(255) DEFAULT NULL,
+  `user_posts_mode` enum('all','groups','none') DEFAULT 'all',
+  `allowed_groups` text,
   `sort_order` int NOT NULL DEFAULT '0',
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -435,7 +437,10 @@ CREATE TABLE IF NOT EXISTS `{#}posts` (
   `slug` varchar(255) NOT NULL,
   `category_id` int DEFAULT NULL,
   `user_id` int DEFAULT NULL,
-  `status` enum('draft','published') DEFAULT 'draft',
+  `status` enum('draft','pending','published','rejected') DEFAULT 'draft',
+  `moderation_reason` text,
+  `moderated_by` int DEFAULT NULL,
+  `moderated_at` timestamp NULL DEFAULT NULL,
   `allow_comments` tinyint(1) DEFAULT '1',
   `featured_image` varchar(255) DEFAULT NULL,
   `show_cover_in_list` tinyint(1) NOT NULL DEFAULT '1',
@@ -509,6 +514,8 @@ CREATE TABLE IF NOT EXISTS `{#}post_block_settings` (
   `system_name` varchar(255) NOT NULL,
   `enable_in_posts` tinyint(1) DEFAULT '1',
   `enable_in_pages` tinyint(1) DEFAULT '1',
+  `allow_frontend` tinyint(1) DEFAULT '1',
+  `frontend_groups` text,
   `template` text,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -548,6 +555,25 @@ CREATE TABLE IF NOT EXISTS `{#}post_likes` (
   UNIQUE KEY `unique_like` (`post_id`,`user_id`),
   KEY `user_id` (`user_id`),
   KEY `idx_post_likes_post_count` (`post_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `{#}post_reactions`
+--
+
+CREATE TABLE IF NOT EXISTS `{#}post_reactions` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `post_id` int NOT NULL,
+  `actor_key` varchar(64) NOT NULL,
+  `user_id` int DEFAULT NULL,
+  `reaction` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_post_actor` (`post_id`,`actor_key`),
+  KEY `idx_post_reactions_post` (`post_id`),
+  KEY `idx_post_reactions_reaction` (`reaction`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -633,9 +659,37 @@ CREATE TABLE IF NOT EXISTS `{#}users` (
   `website` varchar(255) DEFAULT NULL,
   `status` enum('active','banned') DEFAULT 'active',
   `last_admin_ip` varchar(45) DEFAULT NULL,
+  `profile_hide_members` tinyint(1) DEFAULT '0',
+  `profile_hide_guests` tinyint(1) DEFAULT '0',
+  `cover_image` varchar(255) DEFAULT NULL,
+  `cover_x` int DEFAULT '0',
+  `cover_y` int DEFAULT '0',
+  `cover_zoom` int DEFAULT '100',
   PRIMARY KEY (`id`),
   KEY `idx_users_status` (`status`),
   KEY `idx_users_last_activity` (`last_activity`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Структура таблицы `{#}user_bans`
+--
+
+CREATE TABLE IF NOT EXISTS `{#}user_bans` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `user_id` int NOT NULL,
+  `reason` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci,
+  `banned_by` int DEFAULT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `expires_at` timestamp NULL DEFAULT NULL,
+  `lifted_at` timestamp NULL DEFAULT NULL,
+  `lifted_by` int DEFAULT NULL,
+  `allow_login` tinyint(1) DEFAULT '0',
+  PRIMARY KEY (`id`),
+  KEY `idx_user_bans_user` (`user_id`),
+  KEY `idx_user_bans_expires` (`expires_at`),
+  KEY `idx_user_bans_lifted` (`lifted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --

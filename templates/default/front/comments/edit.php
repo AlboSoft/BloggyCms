@@ -1,7 +1,4 @@
 <?php
-/**
- * Template Name: Страница редактирования комментария
- */
 
 $postId = $comment['post_id'] ?? 0;
 $post = $postModel->getById($postId);
@@ -18,7 +15,7 @@ if (!$canEdit) {
 
 <div class="tg-comment-edit-page">
     <div class="tg-container">
-        
+
         <div class="tg-page-header tg-mb-4">
             <h1 class="tg-page-title">
                 <?php echo $isAdmin ? LANG_TEMPLATE_COMMENT_EDIT_TITLE_ADMIN : LANG_TEMPLATE_COMMENT_EDIT_TITLE; ?>
@@ -27,10 +24,10 @@ if (!$canEdit) {
                 <?php echo html($postTitle); ?>
             </p>
         </div>
-        
+
         <div class="tg-card">
             <div class="tg-card-body">
-                
+
                 <div class="tg-post-info-card tg-mb-4">
                     <div class="tg-post-info-icon">
                         <?php echo bloggy_icon('bs', 'file-text', '20', 'var(--tg-primary)'); ?>
@@ -46,7 +43,7 @@ if (!$canEdit) {
                         <?php echo LANG_TEMPLATE_COMMENT_EDIT_BACK_BTN; ?>
                     </a>
                 </div>
-                
+
                 <?php if (!$isAdmin && $comment['status'] === 'pending') { ?>
                 <div class="tg-alert tg-alert-warning tg-mb-4">
                     <div class="tg-alert-icon">
@@ -64,17 +61,17 @@ if (!$canEdit) {
                     </div>
                 </div>
                 <?php } ?>
-                
+
                 <form action="<?php echo BASE_URL; ?>/comment/edit/<?php echo $comment['id']; ?>" method="post" id="tg-edit-comment-form">
                     <div class="tg-field tg-mb-4">
                         <label for="content" class="tg-label">
                             <?php echo bloggy_icon('bs', 'chat-text', '14', 'currentColor', 'tg-mr-1'); ?>
                             <?php echo LANG_TEMPLATE_COMMENT_EDIT_CONTENT_LABEL; ?> <span class="tg-required">*</span>
                         </label>
-                        <textarea name="content" 
-                                  id="content" 
-                                  rows="8" 
-                                  class="tg-input tg-textarea" 
+                        <textarea name="content"
+                                  id="content"
+                                  rows="8"
+                                  class="tg-input tg-textarea"
                                   placeholder="<?php echo LANG_TEMPLATE_COMMENT_EDIT_CONTENT_PLACEHOLDER; ?>"
                                   required><?php echo html($comment['content'] ?? ''); ?></textarea>
                         <div class="tg-field-hint">
@@ -82,34 +79,34 @@ if (!$canEdit) {
                             <?php echo LANG_TEMPLATE_COMMENT_EDIT_MIN_LENGTH_HINT; ?>
                         </div>
                     </div>
-                    
+
                     <?php if ($isAdmin) { ?>
                     <div class="tg-admin-section tg-mb-4">
                         <div class="tg-section-header">
                             <?php echo bloggy_icon('bs', 'gear', '16', 'currentColor', 'tg-mr-1'); ?>
                             <span><?php echo LANG_TEMPLATE_COMMENT_EDIT_ADMIN_SETTINGS; ?></span>
                         </div>
-                        
+
                         <div class="tg-section-body">
                             <div class="tg-form-row">
                                 <div class="tg-form-col">
                                     <label for="author_name" class="tg-label"><?php echo LANG_TEMPLATE_COMMENT_EDIT_AUTHOR_NAME_LABEL; ?></label>
-                                    <input type="text" 
-                                           name="author_name" 
-                                           id="author_name" 
-                                           class="tg-input" 
+                                    <input type="text"
+                                           name="author_name"
+                                           id="author_name"
+                                           class="tg-input"
                                            value="<?php echo html($comment['author_name'] ?? ''); ?>">
                                 </div>
                                 <div class="tg-form-col">
                                     <label for="author_email" class="tg-label"><?php echo LANG_TEMPLATE_COMMENT_EDIT_AUTHOR_EMAIL_LABEL; ?></label>
-                                    <input type="email" 
-                                           name="author_email" 
-                                           id="author_email" 
-                                           class="tg-input" 
+                                    <input type="email"
+                                           name="author_email"
+                                           id="author_email"
+                                           class="tg-input"
                                            value="<?php echo html($comment['author_email'] ?? ''); ?>">
                                 </div>
                             </div>
-                            
+
                             <div class="tg-field">
                                 <label for="status" class="tg-label"><?php echo LANG_TEMPLATE_COMMENT_EDIT_STATUS_LABEL; ?></label>
                                 <select name="status" id="status" class="tg-select">
@@ -121,7 +118,7 @@ if (!$canEdit) {
                         </div>
                     </div>
                     <?php } ?>
-                    
+
                     <div class="tg-form-actions tg-border-top tg-pt-4">
                         <div class="tg-actions-left">
                             <a href="<?php echo BASE_URL; ?>/post/<?php echo $postSlug; ?>" class="tg-btn tg-btn-outline">
@@ -129,10 +126,10 @@ if (!$canEdit) {
                                 <?php echo LANG_TEMPLATE_COMMENT_EDIT_CANCEL_BTN; ?>
                             </a>
                         </div>
-                        
+
                         <div class="tg-actions-right">
                             <?php if (AuthHelper::canDeleteComment($comment['user_id'] ?? null)) { ?>
-                            <button type="button" 
+                            <button type="button"
                                     class="tg-btn tg-btn-outline tg-btn-danger"
                                     onclick="if(confirm('<?php echo LANG_TEMPLATE_COMMENT_EDIT_DELETE_CONFIRM; ?>')) window.location.href='<?php echo BASE_URL; ?>/comment/delete/<?php echo $comment['id']; ?>'">
                                 <?php echo bloggy_icon('bs', 'trash', '14', 'currentColor', 'tg-mr-1'); ?>
@@ -145,7 +142,7 @@ if (!$canEdit) {
                             </button>
                         </div>
                     </div>
-                    
+
                     <div class="tg-info-section tg-mt-4 tg-pt-4 tg-border-top">
                         <div class="tg-info-grid">
                             <div class="tg-info-col">
@@ -169,8 +166,8 @@ if (!$canEdit) {
                                         <?php echo LANG_TEMPLATE_COMMENT_EDIT_AUTHOR_LABEL; ?> <?php echo html($comment['author_name'] ?? LANG_TEMPLATE_COMMENT_EDIT_UNKNOWN_AUTHOR); ?>
                                     </li>
                                     <li>
-                                        <?php echo bloggy_icon('bs', 'shield', '12', 'currentColor', 'tg-mr-1'); ?>
-                                        <?php echo LANG_TEMPLATE_COMMENT_EDIT_STATUS_LABEL; ?>: 
+                                        <?php echo bloggy_icon('bs', 'shield-fill', '12', 'currentColor', 'tg-mr-1'); ?>
+                                        <?php echo LANG_TEMPLATE_COMMENT_EDIT_STATUS_LABEL; ?>:
                                         <span class="tg-status-badge tg-status-<?php echo $comment['status'] ?? 'pending'; ?>">
                                             <?php 
                                             $statusText = [
@@ -184,7 +181,7 @@ if (!$canEdit) {
                                     </li>
                                 </ul>
                             </div>
-                            
+
                             <div class="tg-info-col">
                                 <h6 class="tg-info-title">
                                     <?php echo bloggy_icon('bs', 'lightbulb', '14', 'currentColor', 'tg-mr-1'); ?>
@@ -207,7 +204,7 @@ if (!$canEdit) {
                             </div>
                         </div>
                     </div>
-                    
+
                 </form>
             </div>
         </div>

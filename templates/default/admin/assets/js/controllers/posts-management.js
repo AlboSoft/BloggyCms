@@ -15,7 +15,7 @@
         setupPasswordToggle() {
             const passwordCheckbox = document.getElementById('password_protected');
             const passwordField = document.querySelector('.password-field');
-            
+
             if (passwordCheckbox && passwordField) {
                 passwordCheckbox.addEventListener('change', function() {
                     passwordField.style.display = this.checked ? 'block' : 'none';
@@ -39,7 +39,7 @@
                         currentDateInfo.style.display = 'block';
                     }
                 });
-                
+
                 const isChecked = dateCheckbox.checked;
                 dateField.style.display = isChecked ? 'block' : 'none';
                 currentDateInfo.style.display = isChecked ? 'none' : 'block';
@@ -60,12 +60,12 @@
                 if (typeof window.BlockManager.prepareFormData === 'function') {
                     window.BlockManager.prepareFormData();
                 }
-                
+
                 if (typeof window.BlockManager.updateBlocksInput === 'function') {
                     window.BlockManager.updateBlocksInput();
                 }
             }
-            
+
             this.showLoadingIndicator();
         }
 
@@ -75,7 +75,7 @@
                 const originalBtnHtml = submitBtn.innerHTML;
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> ${lang === 'ru' ? 'Сохранение...' : 'Saving...'}`;
-                
+
                 setTimeout(() => {
                     submitBtn.disabled = false;
                     submitBtn.innerHTML = originalBtnHtml;

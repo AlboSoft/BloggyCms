@@ -67,32 +67,32 @@
 
     function updateLevelIndicators() {
         const rows = document.querySelectorAll('#sortable-items tr');
-        
+
         const updateRecursive = (rowsList, currentLevel = 0, parentId = null) => {
             let found = true;
-            
+
             while (found) {
                 found = false;
                 for (let i = 0; i < rowsList.length; i++) {
                     const row = rowsList[i];
                     const rowParentId = row.dataset.parentId || null;
-                    
+
                     if (rowParentId === parentId && !row.dataset.processed) {
                         row.dataset.level = currentLevel;
                         row.dataset.processed = 'true';
-                        
+
                         const titleCell = row.cells[1];
                         const indent = currentLevel * 30;
                         const titleDiv = titleCell.querySelector('div:first-child');
                         if (titleDiv) {
                             titleDiv.style.paddingLeft = indent + 'px';
                         }
-                        
+
                         const levelBadge = titleDiv.querySelector('.badge.bg-light');
                         if (levelBadge) {
                             levelBadge.textContent = (lang === 'ru' ? 'Уровень' : 'Level') + ' ' + currentLevel;
                         }
-                        
+
                         found = true;
                         updateRecursive(rowsList, currentLevel + 1, row.dataset.id);
                         break;
@@ -104,9 +104,9 @@
         rows.forEach(row => {
             row.dataset.processed = 'false';
         });
-        
+
         updateRecursive(rows, 0, null);
-        
+
         rows.forEach(row => {
             delete row.dataset.processed;
         });
@@ -118,9 +118,9 @@
                 e.preventDefault();
                 const itemId = btn.dataset.id;
                 const itemTitle = btn.dataset.title;
-                
+
                 const confirmMsg = (lang === 'ru' ? 'Вы уверены, что хотите удалить пункт' : 'Are you sure you want to delete item') + ' "' + itemTitle + '"?';
-                
+
                 if (confirm(confirmMsg)) {
                     deleteItem(itemId, btn);
                 }
@@ -130,7 +130,7 @@
 
     function deleteItem(itemId, button) {
         const row = button.closest('tr');
-        
+
         fetch(ADMIN_URL + '/menu/item/delete/' + encodeURIComponent(itemId), {
             method: 'POST',
             headers: {
@@ -157,23 +157,23 @@
     function removeItemWithChildren(row) {
         const itemId = row.dataset.id;
         const allRows = document.querySelectorAll('#sortable-items tr');
-        
+
         const toRemove = [row];
-        
+
         allRows.forEach(r => {
             if (r.dataset.parentId === itemId) {
                 toRemove.push(r);
                 removeChildrenRecursive(r, allRows, toRemove);
             }
         });
-        
+
         toRemove.forEach(r => r.remove());
         updateLevelIndicators();
     }
 
     function removeChildrenRecursive(parentRow, allRows, toRemove) {
         const parentId = parentRow.dataset.id;
-        
+
         allRows.forEach(r => {
             if (r.dataset.parentId === parentId && !toRemove.includes(r)) {
                 toRemove.push(r);
@@ -185,7 +185,7 @@
     function initExpandCollapse() {
         const expandBtn = document.getElementById('expand-all');
         const collapseBtn = document.getElementById('collapse-all');
-        
+
         if (expandBtn) {
             expandBtn.addEventListener('click', function() {
                 const rows = document.querySelectorAll('#sortable-items tr');
@@ -197,7 +197,7 @@
                 });
             });
         }
-        
+
         if (collapseBtn) {
             collapseBtn.addEventListener('click', function() {
                 const rows = document.querySelectorAll('#sortable-items tr');

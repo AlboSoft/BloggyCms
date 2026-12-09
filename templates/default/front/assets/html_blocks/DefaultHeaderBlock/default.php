@@ -21,6 +21,7 @@ if ($showShadow) $headerClasses[] = 'has-shadow';
 
 $isLoggedIn = isset($_SESSION['user_id']);
 $currentUserId = $_SESSION['user_id'] ?? null;
+$db = null;
 $userDisplayName = '';
 $userAvatarUrl = BASE_URL . '/uploads/avatars/default.jpg';
 $userProfileUrl = '/profile';
@@ -42,6 +43,21 @@ if ($isLoggedIn && $currentUserId) {
         }
     } catch (Throwable $e) {
         $isLoggedIn = false;
+    }
+}
+
+$showNotifications = !empty($settings['show_notifications']);
+$notifUnread = 0;
+$notifItems = [];
+$notifUrl = rtrim(BASE_URL, '/') . '/notifications';
+if ($showNotifications && $isLoggedIn && class_exists('NotificationModel')) {
+    try {
+        $notifModel = new NotificationModel($db);
+        $notifUnread = (int)$notifModel->getUnreadCount($currentUserId);
+        $notifItems = $notifModel->getLatest($currentUserId, 5);
+    } catch (Throwable $e) {
+        $notifUnread = 0;
+        $notifItems = [];
     }
 }
 
@@ -78,6 +94,57 @@ $profileMenuHtml = str_replace('<a href="#"', '<a href="#" onclick="return false
             <div class="header__actions">
                 <?php if ($showSearch) { ?>
                 <button class="header__icon-btn" type="button" data-search-toggle aria-label="Поиск" aria-expanded="false"><?= bloggy_icon('bs', 'search', '20 20') ?></button>
+                <?php } ?>
+                <?php if ($showNotifications && $isLoggedIn) { ?>
+                <div class="header__notif" data-notif>
+                    <button class="header__icon-btn header__notif-btn" type="button" data-notif-toggle
+                            aria-label="<?= html(LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_ARIA) ?>" aria-expanded="false">
+                        <?= bloggy_icon('bs', 'bell', '20 20') ?>
+                        <span class="header__notif-badge" data-notif-count <?= $notifUnread > 0 ? '' : 'hidden' ?>><?= $notifUnread > 99 ? '99+' : $notifUnread ?></span>
+                    </button>
+                    <div class="header__dropdown header__notif-dropdown" data-notif-menu>
+                        <div class="header__dropdown-header">
+                            <span class="header__dropdown-name"><?= html(LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_TITLE) ?></span>
+                            <a href="<?= $notifUrl ?>" class="header__dropdown-link"><?= html(LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_ALL) ?></a>
+                        </div>
+                        <div class="header__dropdown-divider"></div>
+                        <?php if (!empty($notifItems)) { ?>
+                            <ul class="header__notif-list">
+                                <?php foreach ($notifItems as $notifItem) {
+                                    $notifIcon = 'bell';
+                                    if (strpos($notifItem['type'], 'comment_') === 0 || $notifItem['type'] === 'new_comment') {
+                                        $notifIcon = 'chat-dots';
+                                    } elseif ($notifItem['type'] === 'achievement_unlocked') {
+                                        $notifIcon = 'trophy';
+                                    } elseif ($notifItem['type'] === 'user_ban') {
+                                        $notifIcon = 'slash-circle';
+                                    } elseif ($notifItem['type'] === 'admin_broadcast') {
+                                        $notifIcon = 'megaphone';
+                                    }
+                                    $notifText = trim(strip_tags((string)$notifItem['message']));
+                                    if (mb_strlen($notifText) > 90) {
+                                        $notifText = mb_substr($notifText, 0, 90) . '…';
+                                    }
+                                ?>
+                                    <li>
+                                        <a href="<?= $notifUrl ?>" class="header__notif-item<?= empty($notifItem['is_read']) ? ' is-unread' : '' ?>">
+                                            <span class="header__notif-item-icon"><?= bloggy_icon('bs', $notifIcon, '14 14') ?></span>
+                                            <span class="header__notif-item-body">
+                                                <span class="header__notif-item-title"><?= html($notifItem['title']) ?></span>
+                                                <?php if ($notifText !== '') { ?>
+                                                    <span class="header__notif-item-text"><?= html($notifText) ?></span>
+                                                <?php } ?>
+                                                <span class="header__notif-item-time"><?= date('d.m.Y H:i', strtotime($notifItem['created_at'])) ?></span>
+                                            </span>
+                                        </a>
+                                    </li>
+                                <?php } ?>
+                            </ul>
+                        <?php } else { ?>
+                            <div class="header__notif-empty"><?= html(LANG_HTMLBLOCK_DEFAULTHEADER_NOTIFICATIONS_EMPTY) ?></div>
+                        <?php } ?>
+                    </div>
+                </div>
                 <?php } ?>
                 <?php if ($isLoggedIn) { ?>
                 <div class="header__profile" data-profile>

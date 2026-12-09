@@ -79,28 +79,28 @@ if ($showRecentTags) $activeColumns++;
     --footer-padding-top: <?php echo $paddingTop; ?>px;
     --footer-padding-bottom: <?php echo $paddingBottom; ?>px;
 ">
-    
+
     <div class="footer-main">
         <div class="container">
             <div class="footer-grid">
-                
+
                 <div class="footer-col footer-brand">
                     <?php if ($logoUrl) { ?>
                         <a href="/" class="footer-logo">
                             <img src="<?php echo $logoUrl; ?>" alt="<?php echo $logoAlt; ?>" class="footer-logo-img">
                         </a>
                     <?php } ?>
-                    
+
                     <?php if ($siteName) { ?>
                         <h3 class="footer-site-name">
                             <a href="/"><?php echo $siteName; ?></a>
                         </h3>
                     <?php } ?>
-                    
+
                     <?php if ($siteDescription) { ?>
                         <p class="footer-description"><?php echo $siteDescription; ?></p>
                     <?php } ?>
-                    
+
                     <?php if (!empty($socialLinks)) { ?>
                         <div class="footer-social">
                             <?php foreach ($socialLinks as $link) {
@@ -108,9 +108,9 @@ if ($showRecentTags) $activeColumns++;
                                 $iconData = $socialIcons[$link['network']] ?? null;
                                 if (!$iconData) continue;
                             ?>
-                            <a href="<?php echo html($link['url']); ?>" 
-                            class="footer-social-link" 
-                            target="_blank" 
+                            <a href="<?php echo html($link['url']); ?>"
+                            class="footer-social-link"
+                            target="_blank"
                             rel="noopener noreferrer"
                             aria-label="<?php echo $iconData['label']; ?>">
                                 <?php if(function_exists('bloggy_icon')) {
@@ -121,7 +121,7 @@ if ($showRecentTags) $activeColumns++;
                         </div>
                     <?php } ?>
                 </div>
-                
+
                 <?php if ($footerMenu1) { ?>
                     <div class="footer-col footer-menu">
                         <h4 class="footer-title"><?php echo $menu1Title; ?></h4>
@@ -130,7 +130,7 @@ if ($showRecentTags) $activeColumns++;
                         </nav>
                     </div>
                 <?php } ?>
-                
+
                 <?php if ($footerMenu2) { ?>
                     <div class="footer-col footer-menu">
                         <h4 class="footer-title"><?php echo $menu2Title; ?></h4>
@@ -139,10 +139,10 @@ if ($showRecentTags) $activeColumns++;
                         </nav>
                     </div>
                 <?php } ?>
-                
+
                 <?php if ($showRecentPosts || $showRecentTags) { ?>
                     <div class="footer-col footer-widgets">
-                        
+
                         <?php if ($showRecentPosts && !empty($recentPosts)) { ?>
                             <div class="footer-widget">
                                 <h4 class="footer-title"><?php echo $recentPostsTitle; ?></h4>
@@ -157,7 +157,7 @@ if ($showRecentTags) $activeColumns++;
                                 </ul>
                             </div>
                         <?php } ?>
-                        
+
                         <?php if ($showRecentTags && !empty($recentTags)) { ?>
                             <div class="footer-widget">
                                 <h4 class="footer-title"><?php echo $recentTagsTitle; ?></h4>
@@ -170,14 +170,14 @@ if ($showRecentTags) $activeColumns++;
                                 </div>
                             </div>
                         <?php } ?>
-                        
+
                     </div>
                 <?php } ?>
-                
+
             </div>
         </div>
     </div>
-    
+
     <?php if ($showCategories && !empty($categories)) { ?>
         <div class="footer-categories-bar">
             <div class="container">
@@ -219,7 +219,7 @@ if ($showRecentTags) $activeColumns++;
             </div>
         </div>
     <?php } ?>
-    
+
     <?php if ($showContacts && ($contactEmail || $contactPhone || $contactAddress)) { ?>
         <div class="footer-contacts-bar">
             <div class="container">
@@ -257,14 +257,14 @@ if ($showRecentTags) $activeColumns++;
             </div>
         </div>
     <?php } ?>
-    
+
     <div class="footer-bottom">
         <div class="container">
             <div class="footer-bottom-inner">
                 <div class="footer-copyright">
                     <?php echo $copyrightText; ?>
                 </div>
-                
+
                 <?php if (!empty($footerLinks)) { ?>
                     <nav class="footer-legal">
                         <?php foreach ($footerLinks as $link) {
@@ -273,8 +273,8 @@ if ($showRecentTags) $activeColumns++;
                             $linkUrl = html($link['url']);
                             $linkTarget = html($link['target'] ?? '_self');
                         ?>
-                        <a href="<?php echo $linkUrl; ?>" 
-                        class="footer-legal-link" 
+                        <a href="<?php echo $linkUrl; ?>"
+                        class="footer-legal-link"
                         target="<?php echo $linkTarget; ?>">
                             <?php echo $linkTitle; ?>
                         </a>
@@ -284,5 +284,5 @@ if ($showRecentTags) $activeColumns++;
             </div>
         </div>
     </div>
-    
+
 </footer>

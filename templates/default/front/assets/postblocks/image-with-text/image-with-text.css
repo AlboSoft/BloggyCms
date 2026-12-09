@@ -227,38 +227,38 @@
     .image-text-block.image-right .image-text-container {
         flex-direction: column;
     }
-    
+
     .image-text-block.image-left .image-wrapper,
     .image-text-block.image-right .image-wrapper {
         flex: 0 0 100%;
         max-width: 100%;
         margin: 0 0 20px 0;
     }
-    
+
     .image-text-block.image-left .image-wrapper {
         margin-right: 0;
     }
-    
+
     .image-text-block.image-right .image-wrapper {
         margin-left: 0;
     }
-    
+
     .image-text-block.image-top .image-wrapper,
     .image-text-block.image-bottom .image-wrapper {
         width: 100%;
     }
-    
+
     .image-text-block .image-size-small .image-wrapper,
     .image-text-block .image-size-medium .image-wrapper,
     .image-text-block .image-size-large .image-wrapper {
         flex: 0 0 100%;
         max-width: 100%;
     }
-    
+
     .image-text-block .text-wrapper {
         width: 100%;
     }
-    
+
     .image-text-block .text-content {
         font-size: 0.95rem;
     }
@@ -268,16 +268,16 @@
     .image-text-block {
         margin: 1rem 0;
     }
-    
+
     .image-text-block .title-wrapper h1,
     .image-text-block .title-wrapper h2 {
         font-size: 1.5rem;
     }
-    
+
     .image-text-block .title-wrapper h3 {
         font-size: 1.25rem;
     }
-    
+
     .image-text-block .text-content {
         font-size: 0.9rem;
     }
@@ -287,20 +287,20 @@
     .image-text-block .text-content {
         color: #cbd5e0;
     }
-    
+
     .image-text-block .text-content a {
         color: #63b3ed;
     }
-    
+
     .image-text-block .text-content a:hover {
         color: #90cdf4;
     }
-    
+
     .image-text-block .text-content blockquote {
         background-color: #2d3748;
         border-left-color: #4a5568;
     }
-    
+
     .image-text-block .text-content code {
         background-color: #2d3748;
         color: #fbbf24;

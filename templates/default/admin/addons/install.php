@@ -26,11 +26,27 @@
                     </div>
                 </div>
             </div>
-            
+
+            <div class="alert alert-warning mb-4 d-none" id="coreConfirm">
+                <div class="d-flex">
+                    <?php echo bloggy_icon('bs', 'exclamation-triangle-fill', '20', '#000', 'me-2'); ?>
+                    <div class="flex-grow-1">
+                        <strong><?php echo LANG_TEMPLATE_ADDONS_INSTALL_CORE_TITLE; ?></strong><br>
+                        <?php echo LANG_TEMPLATE_ADDONS_INSTALL_CORE_DESC; ?>
+                        <div class="form-check mt-3">
+                            <input class="form-check-input" type="checkbox" id="confirm-core">
+                            <label class="form-check-label" for="confirm-core">
+                                <?php echo LANG_TEMPLATE_ADDONS_INSTALL_CORE_CONFIRM; ?>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
             <div class="upload-area border-2 border-dashed rounded-3 p-5 text-center position-relative"
                 id="uploadArea"
                 style="border-color: #dee2e6; border-style: dashed; background: #f8f9fa; transition: all 0.3s ease;">
-                
+
                 <div class="upload-default" id="uploadDefault">
                     <div class="mb-3">
                         <?php echo bloggy_icon('bs', 'file-zip', '48', '#6C6C6C'); ?>
@@ -45,7 +61,7 @@
                         <small class="text-muted"><?php echo LANG_TEMPLATE_ADDONS_INSTALL_MAX_SIZE; ?></small>
                     </div>
                 </div>
-                
+
                 <div class="upload-preview d-none" id="uploadPreview">
                     <div class="mb-3">
                         <?php echo bloggy_icon('bs', 'file-zip', '48', '#198754'); ?>
@@ -59,7 +75,7 @@
                         </button>
                     </div>
                 </div>
-                
+
                 <div class="package-preview d-none mt-4" id="packagePreview">
                     <div class="card border-0 bg-light">
                         <div class="card-header bg-white border-0">
@@ -112,22 +128,22 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="upload-progress mt-3 d-none" id="uploadProgress">
                     <div class="progress" style="height: 6px;">
-                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
                             role="progressbar" style="width: 0%" id="progressBar"></div>
                     </div>
                     <small class="text-muted mt-1" id="progressText"><?php echo LANG_TEMPLATE_ADDONS_INSTALL_UPLOADING; ?></small>
                 </div>
-                
+
                 <div class="upload-result mt-3 d-none" id="uploadResult">
                     <div class="alert" id="resultMessage"></div>
                 </div>
-                
+
                 <input type="file" class="d-none" id="addon-file-input" accept=".zip">
             </div>
-            
+
             <div class="mt-4 d-flex justify-content-end">
                 <button type="button" class="btn btn-primary" id="install-btn" disabled>
                     <?php echo bloggy_icon('bs', 'check-lg', '16', '#fff', 'me-2'); ?>

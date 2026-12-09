@@ -15,3 +15,4 @@ define('LANG_ACTION_COMMENTS_ADD_ERROR', 'Ошибка при добавлени
 define('LANG_ACTION_COMMENTS_ADD_CAPTCHA_FAILED', 'Неверный ответ на проверочный вопрос (капчу)');
 define('LANG_ACTION_COMMENTS_ADD_RATE_LIMITED', 'Слишком много комментариев за короткое время. Попробуйте позже.');
 define('LANG_ACTION_COMMENTS_ADD_SPAM_DETECTED', 'Запрос отклонён защитой от спама');
+define('LANG_ACTION_COMMENTS_ADD_BANNED', 'Комментирование недоступно: ваш аккаунт заблокирован');

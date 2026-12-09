@@ -1,75 +1,39 @@
 <?php
 
-/**
-* Вспомогательный класс для безопасного получения значений констант
-* и защиты от падения сайта (500) при отсутствии языковых констант в PHP 8+
-*/
 class ConstantHelper {
-    
-    /**
-    * @var array Список недостающих констант, которые были автоматически определены как текст
-    */
+
     private static $missingConstants = [];
-    
-    /**
-    * @var array Список уже проверенных файлов в рамках текущего запроса
-    */
+
     private static $scannedFiles = [];
 
-    /**
-    * Получить значение константы или имя константы, если она не определена
-    * @param string $constantName Имя константы
-    * @param mixed $defaultValue Значение по умолчанию (если не указано, вернется имя константы как есть)
-    * @return mixed Значение константы или имя/значение по умолчанию
-    */
     public static function get($constantName, $defaultValue = null) {
         if (defined($constantName) && !isset(self::$missingConstants[$constantName])) {
             return constant($constantName);
         }
-        
+
         if (!defined($constantName)) {
             self::registerMissing($constantName);
         }
-        
+
         if ($defaultValue === null) {
             return $constantName;
         }
-        
+
         return $defaultValue;
     }
-    
-    /**
-    * Проверить, определена ли константа в языковых файлах (не является авто-заглушкой)
-    * @param string $constantName Имя константы
-    * @return bool
-    */
+
     public static function isDefined($constantName) {
         return defined($constantName) && !isset(self::$missingConstants[$constantName]);
     }
 
-    /**
-    * Проверить, числится ли константа как отсутствующая
-    * @param string $constantName Имя константы
-    * @return bool
-    */
     public static function isMissing($constantName) {
         return isset(self::$missingConstants[$constantName]) || !defined($constantName);
     }
 
-    /**
-    * Получить список всех отсутствующих констант, обнаруженных при выполнении
-    * @return array
-    */
     public static function getMissingConstants() {
         return array_keys(self::$missingConstants);
     }
 
-    /**
-    * Зарегистрировать отсутствующую константу и определить её значением её собственное имя
-    * @param string $constantName Имя константы (может включать namespace)
-    * @param string $context Контекст (файл/строка), где обнаружена константа
-    * @return void
-    */
     public static function registerMissing($constantName, $context = '') {
         $constantName = trim((string)$constantName, '\\');
         if ($constantName === '') {
@@ -96,12 +60,6 @@ class ConstantHelper {
         }
     }
 
-    /**
-    * Аварийный парсер языкового файла, если require_once упал с ParseError
-    * Извлекает корректные вызовы define('LANG_...', '...') из поврежденного файла
-    * @param string $filePath Путь к языковому файлу
-    * @return int Количество восстановленных констант
-    */
     public static function loadConstantsFromBrokenFile($filePath) {
         if (!is_file($filePath) || !is_readable($filePath)) {
             return 0;
@@ -134,11 +92,6 @@ class ConstantHelper {
         return $count;
     }
 
-    /**
-    * Сканирует конкретный PHP-файл и определяет все неопределенные константы LANG_* как их собственные имена
-    * @param string $filePath Путь к PHP-файлу
-    * @return void
-    */
     public static function ensureFileConstants($filePath) {
         if (!$filePath || isset(self::$scannedFiles[$filePath])) {
             return;
@@ -163,13 +116,6 @@ class ConstantHelper {
         }
     }
 
-    /**
-    * Глобальная проверка и авто-определение всех используемых в проекте констант LANG_*
-    * Использует кеширование по времени модификации файлов (filemtime) для максимальной производительности
-    * @param string|null $rootPath Корень проекта
-    * @param string|null $cacheDir Папка кеша
-    * @return void
-    */
     public static function ensureAllConstants($rootPath = null, $cacheDir = null) {
         $rootPath = $rootPath ?: (defined('ROOT_PATH') ? ROOT_PATH : dirname(__DIR__, 2));
         $cacheDir = $cacheDir ?: (defined('CACHE_DIR') ? CACHE_DIR : $rootPath . '/cache');
@@ -257,12 +203,6 @@ class ConstantHelper {
         }
     }
 
-    /**
-    * Перехватывает фатальную ошибку PHP 8+ "Undefined constant ...",
-    * определяет недостающую константу как текст её имени и позволяет повторить выполнение без 500 ошибки
-    * @param \Throwable $error Исключение/ошибка
-    * @return bool true, если это была ошибка неопределенной константы и она была исправлена
-    */
     public static function handleUndefinedConstantError($error) {
         if (!($error instanceof \Throwable)) {
             return false;
@@ -286,31 +226,21 @@ class ConstantHelper {
 
         return true;
     }
-    
-    /**
-    * Получить список всех определенных констант, начинающихся с LANG_
-    * @return array
-    */
+
     public static function getDefinedLanguageConstants() {
         $allConstants = get_defined_constants();
         $langConstants = [];
-        
+
         foreach ($allConstants as $name => $value) {
             if (strpos($name, 'LANG_') === 0) {
                 $langConstants[$name] = $value;
             }
         }
-        
+
         return $langConstants;
     }
 }
 
-/**
-* Глобальная функция для удобного получения значения константы
-* @param string $constantName Имя константы
-* @param mixed $defaultValue Значение по умолчанию
-* @return mixed
-*/
 function constant_safe($constantName, $defaultValue = null) {
     return ConstantHelper::get($constantName, $defaultValue);
 }

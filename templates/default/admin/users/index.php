@@ -34,7 +34,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label"><?php echo LANG_TEMPLATE_USERS_INDEX_FILTER_SEARCH_LABEL; ?></label>
-                        <input type="text" name="search" class="form-control" placeholder="<?php echo LANG_TEMPLATE_USERS_INDEX_FILTER_SEARCH_PLACEHOLDER; ?>" 
+                        <input type="text" name="search" class="form-control" placeholder="<?php echo LANG_TEMPLATE_USERS_INDEX_FILTER_SEARCH_PLACEHOLDER; ?>"
                             value="<?php echo html($_GET['search'] ?? ''); ?>">
                     </div>
                     <div class="col-md-2">
@@ -47,19 +47,19 @@
                     </div>
                     <div class="col-md-2" id="dayDateContainer" style="<?php echo ($_GET['reg_mode'] ?? '') == 'day' ? '' : 'display: none;'; ?>">
                         <label class="form-label"><?php echo LANG_TEMPLATE_USERS_INDEX_FILTER_REG_DATE_LABEL; ?></label>
-                        <input type="date" name="reg_date" class="form-control" 
+                        <input type="date" name="reg_date" class="form-control"
                             value="<?php echo html($_GET['reg_date'] ?? ''); ?>">
                     </div>
                     <div class="col-md-4" id="periodDateContainer" style="<?php echo ($_GET['reg_mode'] ?? '') == 'period' ? '' : 'display: none;'; ?>">
                         <div class="row g-2">
                             <div class="col-md-6">
                                 <label class="form-label"><?php echo LANG_TEMPLATE_USERS_INDEX_FILTER_REG_DATE_FROM; ?></label>
-                                <input type="date" name="reg_date_from" class="form-control" 
+                                <input type="date" name="reg_date_from" class="form-control"
                                     value="<?php echo html($_GET['reg_date_from'] ?? ''); ?>">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?php echo LANG_TEMPLATE_USERS_INDEX_FILTER_REG_DATE_TO; ?></label>
-                                <input type="date" name="reg_date_to" class="form-control" 
+                                <input type="date" name="reg_date_to" class="form-control"
                                     value="<?php echo html($_GET['reg_date_to'] ?? ''); ?>">
                             </div>
                         </div>
@@ -111,12 +111,12 @@
                                     <td>
                                         <div class="d-flex align-items-center">
                                             <?php if ($user['avatar']) { ?>
-                                                <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo $user['avatar']; ?>" 
-                                                    class="rounded-circle me-2" 
+                                                <img src="<?php echo BASE_URL; ?>/uploads/avatars/<?php echo $user['avatar']; ?>"
+                                                    class="rounded-circle me-2"
                                                     style="width: 40px; height: 40px; object-fit: cover;"
                                                     alt="<?php echo html($user['username']); ?>">
                                             <?php } else { ?>
-                                                <div class="rounded-circle me-2 d-flex align-items-center justify-content-center bg-light" 
+                                                <div class="rounded-circle me-2 d-flex align-items-center justify-content-center bg-light"
                                                     style="width: 40px; height: 40px;">
                                                     <?php echo bloggy_icon('bs', 'person', '20', '#6C6C6C'); ?>
                                                 </div>
@@ -133,11 +133,11 @@
                                                     <span class="badge bg-info ms-2"><?php echo LANG_TEMPLATE_USERS_INDEX_YOU_BADGE; ?></span>
                                                 <?php } ?>
                                                 <?php if ($showLastAchievement && !empty($user['last_achievement'])) { ?>
-                                                    <span class="badge achievement-latest-badge ms-2" 
+                                                    <span class="badge achievement-latest-badge ms-2"
                                                         title="<?php echo html($user['last_achievement']['tooltip_text']); ?>"
                                                         data-bs-toggle="tooltip">
                                                         <?php if ($user['last_achievement']['image']) { ?>
-                                                            <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo $user['last_achievement']['image']; ?>" 
+                                                            <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo $user['last_achievement']['image']; ?>"
                                                                 style="width: 14px; height: 14px; object-fit: cover; border-radius: 2px; margin-right: 4px;">
                                                         <?php } else { ?>
                                                             <?php 
@@ -177,11 +177,8 @@
                                     </td>
                                     <td>
                                         <?php echo admin_action_group([
-                                            ($user['id'] != 1 && empty($user['is_admin']) && $user['status'] === 'active' && $user['id'] != $_SESSION['user_id'])
-                                                ? ['type' => 'ban', 'url' => ADMIN_URL . '/users/toggle-status/' . $user['id'], 'title' => LANG_TEMPLATE_USERS_INDEX_BAN_TITLE, 'confirm' => LANG_TEMPLATE_USERS_INDEX_BAN_CONFIRM]
-                                                : null,
-                                            ($user['id'] != 1 && empty($user['is_admin']) && $user['status'] === 'banned' && $user['id'] != $_SESSION['user_id'])
-                                                ? ['type' => 'unban', 'url' => ADMIN_URL . '/users/toggle-status/' . $user['id'], 'title' => LANG_TEMPLATE_USERS_INDEX_UNBAN_TITLE, 'confirm' => LANG_TEMPLATE_USERS_INDEX_UNBAN_CONFIRM]
+                                            ($user['id'] != 1 && $user['id'] != $_SESSION['user_id'])
+                                                ? ['type' => $user['status'] === 'banned' ? 'unban' : 'ban', 'url' => ADMIN_URL . '/users/ban/' . $user['id'], 'title' => $user['status'] === 'banned' ? LANG_TEMPLATE_USERS_INDEX_UNBAN_TITLE : LANG_TEMPLATE_USERS_INDEX_BAN_TITLE]
                                                 : null,
                                             ['type' => 'edit', 'url' => ADMIN_URL . '/users/edit/' . $user['id'], 'title' => LANG_TEMPLATE_USERS_INDEX_EDIT_TITLE],
                                             ['type' => 'assign', 'url' => ADMIN_URL . '/users/quick-assign-achievement/' . $user['id'], 'title' => LANG_TEMPLATE_USERS_INDEX_ASSIGN_ACHIEVEMENT_TITLE],

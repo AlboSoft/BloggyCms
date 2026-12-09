@@ -15,10 +15,10 @@ class CustomAudioPlayer {
         this.volumeHighIcon = container.querySelector('.volume-high-icon');
         this.volumeLowIcon = container.querySelector('.volume-low-icon');
         this.volumeMutedIcon = container.querySelector('.volume-muted-icon');
-        
+
         this.init();
     }
-    
+
     init() {
 
         this.playPauseBtn.addEventListener('click', () => this.togglePlay());
@@ -33,12 +33,12 @@ class CustomAudioPlayer {
         this.audio.addEventListener('ended', () => this.onEnded());
         this.audio.addEventListener('volumechange', () => this.updateVolumeUI());
         this.updateVolumeUI();
-        
+
         if (this.audio.readyState >= 1) {
             this.updateDuration();
         }
     }
-    
+
     togglePlay() {
         if (this.audio.paused) {
             this.audio.play();
@@ -46,30 +46,30 @@ class CustomAudioPlayer {
             this.audio.pause();
         }
     }
-    
+
     onPlay() {
         this.playIcon.style.display = 'none';
         this.pauseIcon.style.display = 'block';
         this.container.classList.add('playing');
     }
-    
+
     onPause() {
         this.playIcon.style.display = 'block';
         this.pauseIcon.style.display = 'none';
         this.container.classList.remove('playing');
     }
-    
+
     onEnded() {
         this.playIcon.style.display = 'block';
         this.pauseIcon.style.display = 'none';
         this.container.classList.remove('playing');
     }
-    
+
     seek() {
         const seekTime = (this.progressSlider.value / 100) * this.audio.duration;
         this.audio.currentTime = seekTime;
     }
-    
+
     updateProgress() {
         if (this.audio.duration) {
             const percent = (this.audio.currentTime / this.audio.duration) * 100;
@@ -78,7 +78,7 @@ class CustomAudioPlayer {
             this.updateCurrentTime();
         }
     }
-    
+
     updateBuffered() {
         if (this.audio.buffered.length > 0) {
             const bufferedEnd = this.audio.buffered.end(this.audio.buffered.length - 1);
@@ -86,37 +86,37 @@ class CustomAudioPlayer {
             this.buffered.style.width = percent + '%';
         }
     }
-    
+
     updateDuration() {
         if (this.audio.duration && !isNaN(this.audio.duration)) {
             this.durationEl.textContent = this.formatTime(this.audio.duration);
         }
     }
-    
+
     updateCurrentTime() {
         this.currentTimeEl.textContent = this.formatTime(this.audio.currentTime);
     }
-    
+
     setVolume() {
         this.audio.volume = this.volumeSlider.value / 100;
         this.updateVolumeUI();
     }
-    
+
     toggleMute() {
         this.audio.muted = !this.audio.muted;
         this.updateVolumeUI();
     }
-    
+
     updateVolumeUI() {
         const volume = this.audio.volume * 100;
         const isMuted = this.audio.muted;
-        
+
         this.volumeSlider.value = isMuted ? 0 : volume;
-        
+
         this.volumeHighIcon.style.display = 'none';
         this.volumeLowIcon.style.display = 'none';
         this.volumeMutedIcon.style.display = 'none';
-        
+
         if (isMuted || volume === 0) {
             this.volumeMutedIcon.style.display = 'block';
         } else if (volume < 50) {
@@ -125,10 +125,10 @@ class CustomAudioPlayer {
             this.volumeHighIcon.style.display = 'block';
         }
     }
-    
+
     formatTime(seconds) {
         if (isNaN(seconds)) return '0:00';
-        
+
         const mins = Math.floor(seconds / 60);
         const secs = Math.floor(seconds % 60);
         return mins + ':' + (secs < 10 ? '0' : '') + secs;
@@ -154,7 +154,7 @@ if (typeof window.MutationObserver !== 'undefined') {
                             new CustomAudioPlayer(container);
                         }
                     });
-                    
+
                     if (node.hasAttribute && node.hasAttribute('data-audio-player') && !node._audioPlayerInitialized) {
                         node._audioPlayerInitialized = true;
                         new CustomAudioPlayer(node);
@@ -163,7 +163,7 @@ if (typeof window.MutationObserver !== 'undefined') {
             });
         });
     });
-    
+
     observer.observe(document.body, {
         childList: true,
         subtree: true

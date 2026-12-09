@@ -157,7 +157,7 @@
     }
 
     function renderSampleFailure(error) {
-        return '<div class="pbm-preview-error"><i class="bi bi-exclamation-triangle me-1"></i>' +
+        return '<div class="pbm-preview-error">' + bloggyIcon('exclamation-triangle', '1em', 'currentColor', 'me-1') + '' +
             escapeHtml((lang.previewError || 'Preview error') + ': ' + (error && error.message ? error.message : error)) +
             '</div>';
     }
@@ -181,8 +181,8 @@
 
         instance.show();
 
-        var mainTemplateLabel = '<i class="bi bi-filetype-html"></i>' + escapeHtml(lang.previewMain || 'Template');
-        var presetsLabel = '<i class="bi bi-stars"></i>' + escapeHtml(lang.previewPresets || 'Presets');
+        var mainTemplateLabel = '' + bloggyIcon('filetype-html', '1em', 'currentColor') + '' + escapeHtml(lang.previewMain || 'Template');
+        var presetsLabel = '' + bloggyIcon('stars', '1em', 'currentColor') + '' + escapeHtml(lang.previewPresets || 'Presets');
 
         Promise.all([
             post('/post-blocks/render-sample', { system_name: systemName }).catch(function (e) { return { error: e }; }),
@@ -218,7 +218,7 @@
                                 var block = document.createElement('div');
                                 block.className = 'pbm-preview-preset-item';
                                 block.innerHTML =
-                                    '<div class="pbm-preview-preset-name"><i class="bi bi-star-fill"></i>' + escapeHtml(preset.preset_name) + '</div>' +
+                                    '<div class="pbm-preview-preset-name">' + bloggyIcon('star-fill', '1em', 'currentColor') + '' + escapeHtml(preset.preset_name) + '</div>' +
                                     '<div class="pbm-preview-stage">' + snippet + '</div>';
                                 if (gridBox) gridBox.appendChild(block);
                             });

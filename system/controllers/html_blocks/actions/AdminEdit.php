@@ -2,21 +2,13 @@
 
 namespace html_blocks\actions;
 
-/**
-* Действие редактирования HTML-блока в админ-панели
-* @package html_blocks\actions
-*/
 class AdminEdit extends HtmlBlockAction {
-    
-    /**
-    * Метод выполнения редактирования HTML-блока
-    * @return void
-    */
+
     public function execute() {
-        
+
         try {
             $block = $this->htmlBlockModel->getById($this->id);
-        
+
             if (!$block) {
                 \Notification::error(LANG_ACTION_HTMLBLOCKS_ADMINEDIT_BLOCK_NOT_FOUND);
                 $this->redirect(ADMIN_URL . '/html-blocks');
@@ -55,21 +47,21 @@ class AdminEdit extends HtmlBlockAction {
 
                     $typeId = null;
                     $settings = [];
-                    
+
                     if ($blockTypeName !== 'DefaultBlock') {
                         $blockType = $this->blockTypeManager->getBlockType($blockTypeName);
                         if ($blockType) {
                             $typeId = $blockType['id'];
                             $blockInstance = $blockType['class'];
                             $settings = $_POST['settings'] ?? [];
-                            
+
                             list($isValid, $errors) = $blockInstance->validateSettings($settings);
                             if (!$isValid) {
                                 \Notification::error(LANG_ACTION_HTMLBLOCKS_ADMINEDIT_SETTINGS_ERROR . implode(', ', $errors));
                                 $this->renderFormWithData($_POST, $blockTypeName, $block);
                                 return;
                             }
-                            
+
                             $settings = $blockInstance->prepareSettings($settings);
                         }
                     } else {
@@ -82,11 +74,11 @@ class AdminEdit extends HtmlBlockAction {
 
                     $cssFiles = $this->processAssetFiles($_POST['css_files'] ?? []);
                     $jsFiles = $this->processAssetFiles($_POST['js_files'] ?? []);
-                    
+
                     if ($blockTypeName !== 'DefaultBlock' && isset($blockInstance)) {
                         $systemCss = $blockInstance->getSystemCss();
                         $systemJs = $blockInstance->getSystemJs();
-                        
+
                         $cssFiles = array_merge($systemCss, $cssFiles);
                         $jsFiles = array_merge($systemJs, $jsFiles);
                     }
@@ -103,24 +95,24 @@ class AdminEdit extends HtmlBlockAction {
                         'inline_js' => $_POST['inline_js'] ?? '',
                         'template' => $_POST['template'] ?? ($block['template'] ?? 'default')
                     ];
-                    
+
                     $result = $this->htmlBlockModel->update($this->id, $data);
 
                     \Event::trigger('html_block.saved', ['id' => $this->id, 'action' => 'update']);
-                    
+
                     \Notification::success(LANG_ACTION_HTMLBLOCKS_ADMINEDIT_SUCCESS);
-                    
+
                     $this->redirect(ADMIN_URL . '/html-blocks/edit/' . $this->id);
-                    
+
                 } catch (\Exception $e) {
                     \Notification::error(LANG_ACTION_HTMLBLOCKS_ADMINEDIT_ERROR . $e->getMessage());
                     $this->renderFormWithData($_POST, $blockTypeName, $block);
                 }
-            } 
+            }
             else {
                 $this->renderForm($block, $blockTypeName);
             }
-            
+
         } catch (\Exception $e) {
             \Notification::error(LANG_ACTION_HTMLBLOCKS_ADMINEDIT_LOAD_ERROR);
             $this->redirect(ADMIN_URL . '/html-blocks');

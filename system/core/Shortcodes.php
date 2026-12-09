@@ -1,8 +1,5 @@
 <?php
 
-/**
-* Единый реестр шорткодов ядра (совместим с ShortcodeRegistry)
-*/
 class Shortcodes {
     private static $shortcodes = [];
 

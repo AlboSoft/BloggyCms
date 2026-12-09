@@ -1,91 +1,57 @@
 <?php
 
-/**
-* Класс для обработки шорткодов пользовательских полей в контенте
-* @package Fields
-*/
 class FieldShortcodes {
-    
-    /** @var object Подключение к базе данных */
+
     private $db;
-    
-    /** @var FieldModel Модель для работы с полями */
+
     private $fieldModel;
-    
-    /** @var FieldManager Менеджер для рендеринга полей */
+
     private $fieldManager;
-    
-    /** @var self|null Экземпляр класса (синглтон) */
+
     private static $instance = null;
-    
-    /**
-    * Получает экземпляр класса (синглтон)
-    * @param object|null $db Подключение к базе данных (обязательно при первом вызове)
-    * @return self Экземпляр класса
-    */
+
     public static function getInstance($db = null) {
         if (self::$instance === null && $db) {
             self::$instance = new self($db);
         }
         return self::$instance;
     }
-    
-    /**
-    * Приватный конструктор (синглтон)
-    * @param object $db Подключение к базе данных
-    */
+
     private function __construct($db) {
         $this->db = $db;
         $this->fieldModel = new FieldModel($db);
         $this->fieldManager = new FieldManager($db);
     }
-    
-    /**
-    * Обрабатывает все шорткоды полей в тексте
-    * Поддерживает два формата:
-    * - {field_name} - простой шорткод
-    * - {field_name}content{/field_name} - парный шорткод 
-    * @param string $content Текст с шорткодами
-    * @param string $entityType Тип сущности (post, user, category и т.д.)
-    * @param int $entityId ID сущности
-    * @return string Текст с обработанными шорткодами
-    */
+
     public function process($content, $entityType, $entityId) {
 
         $pattern = '/\{(\w+)\}/';
-        
+
         $content = preg_replace_callback($pattern, function($matches) use ($entityType, $entityId) {
             $fieldName = $matches[1];
             return $this->getFieldValue($fieldName, $entityType, $entityId);
         }, $content);
-        
+
         $pairedPattern = '/\{(\w+)\}(.*?)\{\/\1\}/s';
-        
+
         $content = preg_replace_callback($pairedPattern, function($matches) use ($entityType, $entityId) {
             $fieldName = $matches[1];
             $innerContent = $matches[2];
             return $this->processPairedShortcode($fieldName, $innerContent, $entityType, $entityId);
         }, $content);
-        
+
         return $content;
     }
-    
-    /**
-    * Получает значение поля и рендерит его для отображения 
-    * @param string $fieldName Системное имя поля
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string Отформатированное значение поля
-    */
+
     private function getFieldValue($fieldName, $entityType, $entityId) {
         $value = $this->fieldModel->getFieldValue($entityType, $entityId, $fieldName);
-        
+
         if ($value === null) {
             return '';
         }
-        
+
         $field = $this->fieldModel->getFieldBySystemName($fieldName, $entityType);
-        
+
         if ($field) {
             return $this->fieldManager->renderFieldDisplay(
                 $field['type'],
@@ -95,64 +61,44 @@ class FieldShortcodes {
                 $entityId
             );
         }
-        
+
         return htmlspecialchars($value);
     }
-    
-    /**
-    * Обрабатывает парные шорткоды для различных типов полей
-    * Поддерживает:
-    * - select (одна замена)
-    * - multiselect (повтор для каждого выбранного)
-    * - repeater (повтор для каждого элемента)
-    * - gallery (повтор для каждого изображения) 
-    * @param string $fieldName Системное имя поля
-    * @param string $template Шаблон для замены
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return string HTML-код результата
-    */
+
     private function processPairedShortcode($fieldName, $template, $entityType, $entityId) {
         $value = $this->fieldModel->getFieldValue($entityType, $entityId, $fieldName);
-        
+
         if ($value === null || empty($value)) {
             return '';
         }
-        
+
         $field = $this->fieldModel->getFieldBySystemName($fieldName, $entityType);
-        
+
         if (!$field) {
             return '';
         }
-        
+
         switch ($field['type']) {
             case 'select':
             case 'multiselect':
                 return $this->processSelectShortcode($field, $value, $template);
-                
+
             case 'repeater':
                 return $this->processRepeaterShortcode($value, $template);
-                
+
             case 'gallery':
                 return $this->processGalleryShortcode($value, $template);
-                
+
             default:
-                // По умолчанию просто возвращаем значение
+
                 return $this->getFieldValue($fieldName, $entityType, $entityId);
         }
     }
 
-    /**
-    * Обрабатывает шорткоды для select/multiselect полей
-    * @param array $field Данные поля
-    * @param mixed $value Значение поля
-    * @param string $template Шаблон
-    * @return string Обработанный шаблон
-    */
     private function processSelectShortcode($field, $value, $template) {
         $config = json_decode($field['config'] ?? '{}', true);
         $options = $config['options'] ?? [];
-        
+
         if ($field['type'] === 'multiselect') {
             $selectedValues = json_decode($value, true) ?? [];
             $result = '';
@@ -167,43 +113,31 @@ class FieldShortcodes {
         }
     }
 
-    /**
-    * Обрабатывает шорткоды для repeater полей
-    * @param string $value JSON-строка с данными repeater
-    * @param string $template Шаблон
-    * @return string Обработанный шаблон для каждого элемента
-    */
     private function processRepeaterShortcode($value, $template) {
         $repeaterData = json_decode($value, true) ?? [];
         $result = '';
-        
+
         foreach ($repeaterData as $index => $item) {
             $processedItem = $template;
-            
+
             $processedItem = preg_replace_callback('/\{(\w+\.\w+)\}/', function($matches) use ($item) {
                 $fieldPath = $matches[1];
                 list($fieldName, $subField) = explode('.', $fieldPath, 2);
                 return htmlspecialchars($item[$subField] ?? '');
             }, $processedItem);
-            
+
             $processedItem = str_replace('{index}', $index + 1, $processedItem);
-            
+
             $result .= $processedItem;
         }
-        
+
         return $result;
     }
 
-    /**
-    * Обрабатывает шорткоды для gallery полей 
-    * @param string $value JSON-строка с данными галереи
-    * @param string $template Шаблон
-    * @return string Обработанный шаблон для каждого изображения
-    */
     private function processGalleryShortcode($value, $template) {
         $images = json_decode($value, true) ?? [];
         $result = '';
-        
+
         foreach ($images as $index => $image) {
             $processed = $template;
             $processed = str_replace('{url}', htmlspecialchars($image['url'] ?? ''), $processed);
@@ -212,23 +146,17 @@ class FieldShortcodes {
             $processed = str_replace('{index}', $index + 1, $processed);
             $result .= $processed;
         }
-        
+
         return $result;
     }
-    
-    /**
-    * Получает все поля сущности в виде массива для использования в шаблонах
-    * @param string $entityType Тип сущности
-    * @param int $entityId ID сущности
-    * @return array Массив полей с данными
-    */
+
     public function getAllFields($entityType, $entityId) {
         $fields = $this->fieldModel->getActiveByEntityType($entityType);
         $result = [];
-        
+
         foreach ($fields as $field) {
             $value = $this->fieldModel->getFieldValue($entityType, $entityId, $field['system_name']);
-            
+
             $displayValue = $this->fieldManager->renderFieldDisplay(
                 $field['type'],
                 $value,
@@ -236,7 +164,7 @@ class FieldShortcodes {
                 $entityType,
                 $entityId
             );
-            
+
             $result[$field['system_name']] = [
                 'value' => $value,
                 'display' => $displayValue,
@@ -245,7 +173,7 @@ class FieldShortcodes {
                 'config' => json_decode($field['config'] ?? '{}', true)
             ];
         }
-        
+
         return $result;
     }
 }

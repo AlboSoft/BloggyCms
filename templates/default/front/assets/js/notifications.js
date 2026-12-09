@@ -5,7 +5,7 @@
         this.initStyles();
         this.bindGlobalEvents();
     }
-    
+
     initContainer() {
         this.container = document.getElementById('front-notifications-container');
         if (!this.container) {
@@ -16,7 +16,7 @@
             document.body.appendChild(this.container);
         }
     }
-    
+
     initStyles() {
         const styleId = 'front-notifications-styles';
         if (!document.getElementById(styleId)) {
@@ -196,28 +196,28 @@
             document.head.appendChild(style);
         }
     }
-    
+
     initSessionNotification() {
         const toastData = document.getElementById('notification-data');
         if (toastData && toastData.dataset.message) {
             const message = toastData.dataset.message;
             const type = toastData.dataset.type || 'primary';
             const delay = 5000;
-            
+
             this.show(message, type, delay);
             toastData.remove();
         }
     }
-    
+
     bindGlobalEvents() {
         window.showNotification = (message, type = 'primary', delay = 5000) => {
             this.show(message, type, delay);
         };
     }
-    
+
     show(message, type = 'primary', delay = 5000) {
         const toastId = 'toast-' + Date.now();
-        
+
         let title = lang === 'ru' ? 'Уведомление' : 'Notification';
         switch(type) {
             case 'success': title = lang === 'ru' ? 'Успешно' : 'Success'; break;
@@ -226,7 +226,7 @@
             case 'info': title = lang === 'ru' ? 'Информация' : 'Info'; break;
             case 'primary': title = lang === 'ru' ? 'Сообщение' : 'Message'; break;
         }
-        
+
         const toastHtml = `
             <div id="${toastId}" class="toast front-toast ${type}" role="alert" aria-live="assertive" aria-atomic="true">
                 <div class="toast-header">
@@ -240,29 +240,29 @@
                 <div class="front-toast-progress" style="animation: progressBar ${delay}ms linear forwards;"></div>
             </div>
         `;
-        
+
         this.container.insertAdjacentHTML('beforeend', toastHtml);
-        
+
         const toastEl = document.getElementById(toastId);
-        
+
         const toast = new bootstrap.Toast(toastEl, {
             animation: true,
             autohide: delay > 0,
             delay: delay
         });
-        
+
         this.startProgressBar(toastEl, delay);
-        
+
         toast.show();
-        
+
         toastEl.addEventListener('mouseenter', () => {
             this.pauseProgressBar(toastEl);
         });
-        
+
         toastEl.addEventListener('mouseleave', () => {
             this.resumeProgressBar(toastEl, toast, delay);
         });
-        
+
         toastEl.addEventListener('hidden.bs.toast', () => {
             setTimeout(() => {
                 if (toastEl.parentNode) {
@@ -270,65 +270,65 @@
                 }
             }, 300);
         });
-        
+
         return toast;
     }
-    
+
     startProgressBar(toastEl, duration) {
         const progressBar = toastEl.querySelector('.front-toast-progress');
         if (!progressBar) return;
-        
+
         progressBar.style.animation = 'none';
         void progressBar.offsetWidth;
-        
+
         progressBar.style.animation = `progressBar ${duration}ms linear forwards`;
         progressBar.style.animationPlayState = 'running';
-        
+
         toastEl._progressStartTime = Date.now();
         toastEl._progressDuration = duration;
         toastEl._progressRemaining = duration;
     }
-    
+
     pauseProgressBar(toastEl) {
         const progressBar = toastEl.querySelector('.front-toast-progress');
         if (!progressBar || !toastEl._progressStartTime) return;
-        
+
         const elapsed = Date.now() - toastEl._progressStartTime;
         toastEl._progressRemaining = toastEl._progressDuration - elapsed;
-        
+
         progressBar.style.animationPlayState = 'paused';
     }
-    
+
     resumeProgressBar(toastEl, toastInstance, delay) {
         const progressBar = toastEl.querySelector('.front-toast-progress');
         if (!progressBar || !toastEl._progressRemaining) return;
-        
+
         progressBar.style.animation = 'none';
         void progressBar.offsetWidth;
-        
+
         progressBar.style.animation = `progressBar ${toastEl._progressRemaining}ms linear forwards`;
         progressBar.style.animationPlayState = 'running';
-        
+
         toastEl._progressStartTime = Date.now();
         toastEl._progressDuration = toastEl._progressRemaining;
     }
-    
+
     success(message, delay = 5000) {
         return this.show(message, 'success', delay);
     }
-    
+
     danger(message, delay = 5000) {
         return this.show(message, 'danger', delay);
     }
-    
+
     warning(message, delay = 5000) {
         return this.show(message, 'warning', delay);
     }
-    
+
     info(message, delay = 5000) {
         return this.show(message, 'info', delay);
     }
-    
+
     escapeHtml(text) {
         const div = document.createElement('div');
         div.textContent = text;

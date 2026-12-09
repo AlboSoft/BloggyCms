@@ -1,7 +1,4 @@
 <?php
-/**
- * Template Name: Список комментариев
- */
 
 function countAllNestedComments($comment) {
     $count = 0;
@@ -22,7 +19,7 @@ function renderCommentsTree($comments, $level = 0) {
     $adminBadgeIcon = SettingsHelper::get('controller_comments', 'icon_badge', 'bs:rocket');
     $adminBadgeBgColor = SettingsHelper::get('controller_comments', 'bg_badge', '#007bff');
     $adminBadgeTextColor = SettingsHelper::get('controller_comments', 'color_badge', '#ffffff');
-    
+
     foreach ($comments as $comment) {
         $isPending = $comment['is_pending'];
         $isOwnComment = $comment['is_own_comment'];
@@ -38,9 +35,9 @@ function renderCommentsTree($comments, $level = 0) {
         $parentId = $comment['parent_id'] ?? 0;
         $isDeepLevel = $level >= $maxDepth;
         $showToggle = $hasReplies && $isDeepLevel;
-        
+
         $nestedCount = $showToggle ? countAllNestedComments($comment) : 0;
-        
+
         $adminBadgeStyle = '';
         if ($showAdminBadge && $isAdmin && $adminBadgeBgColor && $adminBadgeTextColor) {
             $adminBadgeStyle = 'style="background-color: ' . html($adminBadgeBgColor) . '; color: ' . html($adminBadgeTextColor) . ';"';
@@ -50,32 +47,32 @@ function renderCommentsTree($comments, $level = 0) {
         $adminIconSet = $adminIconParts[0] ?? 'bs';
         $adminIconName = $adminIconParts[1] ?? 'rocket';
 ?>
-        
-        <div class="tg-comment-item <?php echo $level > 0 ? 'tg-comment-reply' : ''; ?> 
-            <?php echo $isPending ? 'tg-comment-pending' : ''; ?> 
+
+        <div class="tg-comment-item <?php echo $level > 0 ? 'tg-comment-reply' : ''; ?>
+            <?php echo $isPending ? 'tg-comment-pending' : ''; ?>
             tg-level-<?php echo min($level, $maxDepth); ?>"
             id="tg-comment-<?php echo $commentId; ?>"
             data-comment-id="<?php echo $commentId; ?>"
             data-parent-id="<?php echo $parentId; ?>"
             data-level="<?php echo $level; ?>">
-            
+
             <div class="tg-comment-container">
                 <div class="tg-comment-header">
                     <div class="tg-comment-avatar">
-                        <img src="<?php echo $userAvatar; ?>" 
+                        <img src="<?php echo $userAvatar; ?>"
                              alt="<?php echo html($userName); ?>"
                              onerror="this.onerror=null; this.src='<?php echo BASE_URL; ?>/uploads/avatars/default.jpg'">
-                        
+
                         <?php if ($level > 0) { ?>
                             <div class="tg-reply-line"></div>
                         <?php } ?>
                     </div>
-                    
+
                     <div class="tg-comment-info">
                         <div class="tg-comment-author">
-                            
+
                             <?php if (!empty($comment['user_id'])) { ?>
-                                <a href="<?php echo BASE_URL; ?>/profile/<?php echo html($comment['author_username'] ?? ''); ?>" 
+                                <a href="<?php echo BASE_URL; ?>/profile/<?php echo html($comment['author_username'] ?? ''); ?>"
                                 class="tg-author-name tg-author-link">
                                     <?php echo html($userName); ?>
                                 </a>
@@ -89,27 +86,27 @@ function renderCommentsTree($comments, $level = 0) {
                                     <?php echo html($comment['last_achievement']['name']); ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if ($level > 0) { ?>
                                 <span class="tg-badge tg-badge-reply" title="<?php echo LANG_TEMPLATE_COMMENTS_LIST_REPLY_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'reply', '10', 'currentColor'); ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if ($isPending && $isOwnComment) { ?>
                                 <span class="tg-badge tg-badge-moderation" title="<?php echo LANG_TEMPLATE_COMMENTS_LIST_PENDING_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'clock', '10', 'currentColor', 'tg-mr-1'); ?>
                                     <?php echo SettingsHelper::get('controller_comments', 'z4', LANG_TEMPLATE_COMMENTS_LIST_PENDING_BADGE); ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if ($isOwnComment) { ?>
                                 <span class="tg-badge tg-badge-own" title="<?php echo LANG_TEMPLATE_COMMENTS_LIST_YOUR_COMMENT_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'person-check', '10', 'currentColor', 'tg-mr-1'); ?>
                                     <?php echo SettingsHelper::get('controller_comments', 'z5', LANG_TEMPLATE_COMMENTS_LIST_YOU_BADGE); ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if ($showAdminBadge && $isAdmin) { ?>
                                 <span class="tg-badge tg-badge-admin" title="<?php echo html($adminBadgeTitle); ?>" <?php echo $adminBadgeStyle; ?>>
                                     <?php echo bloggy_icon($adminIconSet, $adminIconName, '10', html($adminBadgeTextColor), 'tg-mr-1'); ?>
@@ -117,24 +114,24 @@ function renderCommentsTree($comments, $level = 0) {
                                 </span>
                             <?php } ?>
                         </div>
-                        
+
                         <div class="tg-comment-meta">
                             <span class="tg-comment-date">
                                 <?php echo bloggy_icon('bs', 'clock', '12', 'currentColor', 'tg-mr-1'); ?>
                                 <?php echo time_ago($comment['created_at']); ?>
                             </span>
-                            
+
                             <?php if (!empty($comment['was_edited']) && $comment['was_edited']) { ?>
                                 <span class="tg-comment-edited" title="<?php echo LANG_TEMPLATE_COMMENTS_LIST_EDITED_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'pencil', '10', 'currentColor', 'tg-mr-1'); ?>
                                     <span><?php echo LANG_TEMPLATE_COMMENTS_LIST_EDITED_BADGE; ?></span>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if ($showGroups && !empty($userGroups)) { ?>
                                 <div class="tg-user-groups">
                                     <?php foreach ($userGroups as $group) { ?>
-                                        <span class="tg-badge tg-badge-group" 
+                                        <span class="tg-badge tg-badge-group"
                                               title="<?php echo sprintf(LANG_TEMPLATE_COMMENTS_LIST_GROUP_TITLE, html($group['name'])); ?>">
                                             <?php echo html($group['name']); ?>
                                         </span>
@@ -143,11 +140,11 @@ function renderCommentsTree($comments, $level = 0) {
                             <?php } ?>
                         </div>
                     </div>
-                    
+
                     <?php if (Auth::isAdmin()) { ?>
                         <div class="tg-admin-actions">
                             <?php if ($comment['status'] === 'pending') { ?>
-                                <button class="tg-admin-btn tg-admin-approve" 
+                                <button class="tg-admin-btn tg-admin-approve"
                                         data-comment-id="<?php echo $commentId; ?>"
                                         title="<?php echo LANG_TEMPLATE_COMMENTS_LIST_APPROVE_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'check-lg', '14', 'currentColor'); ?>
@@ -156,23 +153,23 @@ function renderCommentsTree($comments, $level = 0) {
                         </div>
                     <?php } ?>
                 </div>
-                
+
                 <div class="tg-comment-content">
                     <?php echo nl2br(html($comment['content'])); ?>
                 </div>
-                
+
                 <div class="tg-comment-actions">
                     <?php if ($canReply) { ?>
-                    <button type="button" class="tg-action-btn tg-btn-reply reply-btn" 
-                            data-comment-id="<?php echo $commentId; ?>" 
+                    <button type="button" class="tg-action-btn tg-btn-reply reply-btn"
+                            data-comment-id="<?php echo $commentId; ?>"
                             data-comment-author="<?php echo html($userName); ?>">
                         <?php echo bloggy_icon('bs', 'reply', '14', 'currentColor', 'tg-mr-1'); ?>
                         <?php echo SettingsHelper::get('controller_comments', 'z6', LANG_TEMPLATE_COMMENTS_LIST_REPLY_BTN); ?>
                     </button>
                     <?php } ?>
-                    
+
                     <?php if ($canEdit) { ?>
-                        <?php $editUrl = (Auth::isAdmin()) 
+                        <?php $editUrl = (Auth::isAdmin())
                             ? ADMIN_URL . '/comments/edit/' . $commentId
                             : BASE_URL . '/comment/edit/' . $commentId;
                         ?>
@@ -181,9 +178,9 @@ function renderCommentsTree($comments, $level = 0) {
                             <?php echo SettingsHelper::get('controller_comments', 'z7', LANG_TEMPLATE_COMMENTS_LIST_EDIT_BTN); ?>
                         </a>
                     <?php } ?>
-                    
+
                     <?php if ($canDelete) { ?>
-                        <a href="<?php echo BASE_URL; ?>/comment/delete/<?php echo $commentId; ?>" 
+                        <a href="<?php echo BASE_URL; ?>/comment/delete/<?php echo $commentId; ?>"
                            class="tg-action-btn tg-btn-delete"
                            data-comment-id="<?php echo $commentId; ?>"
                            onclick="return confirm('<?php echo LANG_TEMPLATE_COMMENTS_LIST_DELETE_CONFIRM; ?>')">
@@ -191,9 +188,9 @@ function renderCommentsTree($comments, $level = 0) {
                             <?php echo SettingsHelper::get('controller_comments', 'z8', LANG_TEMPLATE_COMMENTS_LIST_DELETE_BTN); ?>
                         </a>
                     <?php } ?>
-                    
+
                     <?php if (Auth::isAdmin()) { ?>
-                        <a href="<?php echo ADMIN_URL; ?>/comments/edit/<?php echo $commentId; ?>" 
+                        <a href="<?php echo ADMIN_URL; ?>/comments/edit/<?php echo $commentId; ?>"
                                    class="tg-action-btn tg-btn-admin"
                                    title="<?php echo LANG_TEMPLATE_COMMENTS_LIST_ADMIN_EDIT_TITLE; ?>">
                             <?php echo bloggy_icon('bs', 'gear', '14', 'currentColor', 'tg-mr-1'); ?>
@@ -201,15 +198,15 @@ function renderCommentsTree($comments, $level = 0) {
                         </a>
                     <?php } ?>
                 </div>
-                
+
                 <?php if ($showToggle) { ?>
                     <div class="tg-deep-toggle">
-                        <button type="button" class="tg-toggle-replies" 
+                        <button type="button" class="tg-toggle-replies"
                                 data-target="tg-replies-<?php echo $commentId; ?>">
                             <?php echo bloggy_icon('bs', 'chevron-down', '12', 'currentColor', 'tg-mr-1'); ?>
                             <?php echo SettingsHelper::get('controller_comments', 'z3', LANG_TEMPLATE_COMMENTS_LIST_SHOW_THREAD_TEXT); ?> (<?php echo sprintf(LANG_TEMPLATE_COMMENTS_LIST_MORE_COUNT, $nestedCount); ?>)
                         </button>
-                        
+
                         <div class="tg-deep-replies" id="tg-replies-<?php echo $commentId; ?>" style="display: none;">
                             <?php renderCommentsTree($comment['replies'], $level + 1); ?>
                         </div>
@@ -228,7 +225,7 @@ $canComment = AuthHelper::canAddComment();
 ?>
 
 <div class="tg-comments-block" id="tg-comments">
-    
+
     <?php if (empty($comments)) { ?>
         <div class="tg-comments-empty">
             <div class="tg-empty-icon">
@@ -238,7 +235,7 @@ $canComment = AuthHelper::canAddComment();
             <p class="tg-empty-text tg-text-muted">
                 <?php echo SettingsHelper::get('controller_comments', 'z2', LANG_TEMPLATE_COMMENTS_LIST_NO_COMMENTS_HINT); ?>
             </p>
-            
+
             <?php if (!$canComment && !Auth::isLoggedIn()) { ?>
                 <div class="tg-empty-action">
                     <a href="<?php echo BASE_URL; ?>/login" class="tg-btn tg-btn-primary">
@@ -248,13 +245,13 @@ $canComment = AuthHelper::canAddComment();
                 </div>
             <?php } ?>
         </div>
-        
+
     <?php } else { ?>
-        
+
         <div class="tg-comments-list">
             <?php renderCommentsTree($comments); ?>
         </div>
-        
+
         <?php if (!$canComment) { ?>
             <div class="tg-comments-restricted tg-mt-4">
                 <div class="tg-alert tg-alert-info">
@@ -268,9 +265,9 @@ $canComment = AuthHelper::canAddComment();
                 </div>
             </div>
         <?php } ?>
-        
+
     <?php } ?>
-    
+
 </div>
 
 <?php

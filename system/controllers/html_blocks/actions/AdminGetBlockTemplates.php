@@ -2,23 +2,15 @@
 
 namespace html_blocks\actions;
 
-/**
-* Действие получения доступных шаблонов для типа блока через AJAX
-* @package html_blocks\actions
-*/
 class AdminGetBlockTemplates extends HtmlBlockAction {
-    
-    /**
-    * Метод выполнения получения шаблонов блока
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
             $blockTypeName = $_GET['block_type'] ?? '';
-            
+
             if (empty($blockTypeName) || $blockTypeName === 'DefaultBlock') {
                 echo json_encode([
                     'success' => true,
@@ -26,7 +18,7 @@ class AdminGetBlockTemplates extends HtmlBlockAction {
                 ]);
                 return;
             }
-            
+
             if (!$this->blockTypeManager->isBlockTypeAvailable($blockTypeName)) {
                 echo json_encode([
                     'success' => false,
@@ -36,10 +28,10 @@ class AdminGetBlockTemplates extends HtmlBlockAction {
             }
 
             $blockType = $this->blockTypeManager->getBlockType($blockTypeName);
-            
+
             if ($blockType && $blockType['class']) {
                 $templates = $blockType['class']->getAvailableTemplates();
-                
+
                 echo json_encode([
                     'success' => true,
                     'templates' => $templates

@@ -2,9 +2,6 @@
 
 namespace auth\actions;
 
-/**
-* Действие для авторизации администратора с расширенной безопасностью
-*/
 class AdminLogin extends AuthAction {
 
     private $loginAttemptModel;
@@ -132,9 +129,6 @@ class AdminLogin extends AuthAction {
         ]);
     }
 
-    /**
-    * Генерирует контрольный вопрос и сохраняет правильный ответ ТОЛЬКО в сессии сервера
-    */
     private function issueSessionQuestion($wordsArray): string {
         $randomQA = $this->getRandomQuestion($wordsArray);
         if ($randomQA === null) {

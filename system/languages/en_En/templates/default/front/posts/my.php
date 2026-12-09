@@ -1,0 +1,21 @@
+<?php
+define('LANG_TEMPLATE_POSTS_MY_TITLE', 'My posts');
+define('LANG_TEMPLATE_POSTS_MY_SUBTITLE', 'Drafts, posts under review and published articles.');
+define('LANG_TEMPLATE_POSTS_MY_CREATE_BTN', 'Create post');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_PUBLISHED', 'Published');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_DRAFT', 'Draft');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_PENDING', 'Under review');
+define('LANG_TEMPLATE_POSTS_MY_STATUS_REJECTED', 'Rejected');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_ALL', 'All');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_PUBLISHED', 'Published');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_PENDING', 'Under review');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_DRAFT', 'Drafts');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_REJECTED', 'Rejected');
+define('LANG_TEMPLATE_POSTS_MY_FILTER_ARIA', 'Filter posts by status');
+define('LANG_TEMPLATE_POSTS_MY_EMPTY_TITLE', 'Nothing here yet');
+define('LANG_TEMPLATE_POSTS_MY_EMPTY_TEXT', 'Create your first post — it will appear in this list with its status.');
+define('LANG_TEMPLATE_POSTS_MY_REJECT_REASON', 'Rejection reason');
+define('LANG_TEMPLATE_POSTS_MY_ACTION_VIEW', 'Open');
+define('LANG_TEMPLATE_POSTS_MY_ACTION_EDIT', 'Edit');
+define('LANG_TEMPLATE_POSTS_MY_ACTION_DELETE', 'Delete');
+define('LANG_TEMPLATE_POSTS_MY_DELETE_CONFIRM', 'Delete this post? This cannot be undone.');

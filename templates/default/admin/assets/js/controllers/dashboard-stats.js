@@ -5,7 +5,7 @@ class DashboardStats {
         this.chartTheme = this.getChartTheme();
         this.init();
     }
-    
+
     getDefaultPeriod() {
         const periodSelect = document.querySelector('[name="settings[stats_period]"]');
         if (periodSelect && periodSelect.value) {
@@ -13,7 +13,7 @@ class DashboardStats {
         }
         return 'month';
     }
-    
+
     getChartTheme() {
         const themeSelect = document.querySelector('[name="settings[chart_theme]"]');
         if (themeSelect && themeSelect.value) {
@@ -21,7 +21,7 @@ class DashboardStats {
         }
         return 'modern';
     }
-    
+
     getChartColors() {
         const themes = {
             modern: {
@@ -59,7 +59,7 @@ class DashboardStats {
         };
         return themes[this.chartTheme] || themes.modern;
     }
-    
+
     async init() {
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => this.load());
@@ -67,24 +67,24 @@ class DashboardStats {
             await this.load();
         }
     }
-    
+
     async load() {
         const showStats = document.querySelector('[name="settings[show_detailed_stats]"]');
         if (showStats && !showStats.checked) {
             return;
         }
-        
+
         if (typeof Chart === 'undefined') {
             await this.waitForChart();
         }
-        
+
         this.createStatsContainer();
         await this.loadAllStats();
         this.addPeriodListeners();
-        
+
         setInterval(() => this.refresh(), 300000);
     }
-    
+
     waitForChart() {
         return new Promise((resolve) => {
             if (typeof Chart !== 'undefined') {
@@ -99,25 +99,25 @@ class DashboardStats {
             }
         });
     }
-    
+
     createStatsContainer() {
         const statsGrid = document.querySelector('.stats-grid');
         if (!statsGrid) return;
-        
+
         if (document.querySelector('.dashboard-stats-container')) return;
-        
+
         const showPublications = this.getSettingValue('show_publications_chart', true);
         const showPopular = this.getSettingValue('show_popular_posts_chart', true);
         const showLiked = this.getSettingValue('show_liked_posts_chart', true);
         const showComments = this.getSettingValue('show_comments_chart', true);
-        
+
         const statsContainer = document.createElement('div');
         statsContainer.className = 'dashboard-stats-container mt-4';
         statsContainer.innerHTML = `
             <div class="stats-header d-flex justify-content-between align-items-center mb-4">
                 <div>
                     <h5 class="mb-0">
-                        <i class="bi bi-graph-up me-2"></i>
+                        ${bloggyIcon('graph-up', '1em', 'currentColor', 'me-2')}
                         ${lang === 'ru' ? 'Детальная статистика' : 'Detailed statistics'}
                     </h5>
                     <p class="text-muted small mb-0">${lang === 'ru' ? 'Аналитика публикаций и активности' : 'Publication and activity analytics'}</p>
@@ -125,24 +125,24 @@ class DashboardStats {
                 <div class="d-flex align-items-center gap-2">
                     <div class="btn-group btn-group-sm me-2">
                         <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown">
-                            <i class="bi bi-download me-1"></i>${lang === 'ru' ? 'Экспорт' : 'Export'}
+                            ${bloggyIcon('download', '1em', 'currentColor', 'me-1')}${lang === 'ru' ? 'Экспорт' : 'Export'}
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="#" id="exportFullHtml">
-                                <i class="bi bi-file-earmark-text me-2"></i>${lang === 'ru' ? 'HTML (полный отчет)' : 'HTML (full report)'}
+                                ${bloggyIcon('file-earmark-text', '1em', 'currentColor', 'me-2')}${lang === 'ru' ? 'HTML (полный отчет)' : 'HTML (full report)'}
                             </a></li>
                             <li><a class="dropdown-item" href="#" id="exportPublicationsHtml">
-                                <i class="bi bi-file-earmark-text me-2"></i>${lang === 'ru' ? 'HTML (публикации)' : 'HTML (publications)'}
+                                ${bloggyIcon('file-earmark-text', '1em', 'currentColor', 'me-2')}${lang === 'ru' ? 'HTML (публикации)' : 'HTML (publications)'}
                             </a></li>
                             <li><a class="dropdown-item" href="#" id="exportPopularHtml">
-                                <i class="bi bi-file-earmark-text me-2"></i>${lang === 'ru' ? 'HTML (популярные)' : 'HTML (popular)'}
+                                ${bloggyIcon('file-earmark-text', '1em', 'currentColor', 'me-2')}${lang === 'ru' ? 'HTML (популярные)' : 'HTML (popular)'}
                             </a></li>
                             <li><a class="dropdown-item" href="#" id="exportCommentsHtml">
-                                <i class="bi bi-file-earmark-text me-2"></i>${lang === 'ru' ? 'HTML (комментарии)' : 'HTML (comments)'}
+                                ${bloggyIcon('file-earmark-text', '1em', 'currentColor', 'me-2')}${lang === 'ru' ? 'HTML (комментарии)' : 'HTML (comments)'}
                             </a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="#" id="exportPdf">
-                                <i class="bi bi-file-pdf me-2"></i>${lang === 'ru' ? 'PDF (печать)' : 'PDF (print)'}
+                                ${bloggyIcon('file-pdf', '1em', 'currentColor', 'me-2')}${lang === 'ru' ? 'PDF (печать)' : 'PDF (print)'}
                             </a></li>
                         </ul>
                     </div>
@@ -154,7 +154,7 @@ class DashboardStats {
                         <button type="button" class="btn ${this.currentPeriod === 'all' ? 'btn-primary' : 'btn-outline-secondary'} period-btn" data-period="all">${lang === 'ru' ? 'Всё время' : 'All time'}</button>
                     </div>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="refreshStatsBtn" title="${lang === 'ru' ? 'Обновить' : 'Refresh'}">
-                        <i class="bi bi-arrow-repeat"></i>
+                        ${bloggyIcon('arrow-repeat', '1em', 'currentColor')}
                     </button>
                 </div>
             </div>
@@ -165,7 +165,7 @@ class DashboardStats {
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white border-0">
                             <h6 class="card-title mb-0">
-                                <i class="bi bi-calendar me-2"></i>
+                                ${bloggyIcon('calendar', '1em', 'currentColor', 'me-2')}
                                 ${lang === 'ru' ? 'Динамика публикаций' : 'Publication trends'}
                             </h6>
                         </div>
@@ -194,7 +194,7 @@ class DashboardStats {
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white border-0">
                             <h6 class="card-title mb-0">
-                                <i class="bi bi-pie-chart me-2"></i>
+                                ${bloggyIcon('pie-chart', '1em', 'currentColor', 'me-2')}
                                 ${lang === 'ru' ? 'Общая статистика' : 'Overall statistics'}
                             </h6>
                         </div>
@@ -212,7 +212,7 @@ class DashboardStats {
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white border-0">
                             <h6 class="card-title mb-0">
-                                <i class="bi bi-eye me-2"></i>
+                                ${bloggyIcon('eye', '1em', 'currentColor', 'me-2')}
                                 ${lang === 'ru' ? 'Топ популярных постов' : 'Top popular posts'}
                             </h6>
                         </div>
@@ -228,7 +228,7 @@ class DashboardStats {
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white border-0">
                             <h6 class="card-title mb-0">
-                                <i class="bi bi-heart-fill me-2 text-danger"></i>
+                                ${bloggyIcon('heart-fill', '1em', 'currentColor', 'me-2 text-danger')}
                                 ${lang === 'ru' ? 'Топ залайканных постов' : 'Top liked posts'}
                             </h6>
                         </div>
@@ -244,7 +244,7 @@ class DashboardStats {
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white border-0">
                             <h6 class="card-title mb-0">
-                                <i class="bi bi-chat-dots me-2"></i>
+                                ${bloggyIcon('chat-dots', '1em', 'currentColor', 'me-2')}
                                 ${lang === 'ru' ? 'Статистика комментариев' : 'Comment statistics'}
                             </h6>
                         </div>
@@ -264,48 +264,48 @@ class DashboardStats {
                 ` : ''}
             </div>
         `;
-        
+
         statsGrid.insertAdjacentElement('afterend', statsContainer);
-        
+
         const exportFullHtml = document.getElementById('exportFullHtml');
         const exportPublicationsHtml = document.getElementById('exportPublicationsHtml');
         const exportPopularHtml = document.getElementById('exportPopularHtml');
         const exportCommentsHtml = document.getElementById('exportCommentsHtml');
         const exportPdf = document.getElementById('exportPdf');
         const refreshBtn = document.getElementById('refreshStatsBtn');
-        
+
         if (refreshBtn) {
             refreshBtn.addEventListener('click', () => this.refresh());
         }
-        
+
         if (exportFullHtml) {
             exportFullHtml.addEventListener('click', (e) => {
                 e.preventDefault();
                 window.open(`${window.ADMIN_URL || '/admin'}/stats/export-html?type=full&period=${this.currentPeriod}`, '_blank');
             });
         }
-        
+
         if (exportPublicationsHtml) {
             exportPublicationsHtml.addEventListener('click', (e) => {
                 e.preventDefault();
                 window.open(`${window.ADMIN_URL || '/admin'}/stats/export-html?type=publications&period=${this.currentPeriod}`, '_blank');
             });
         }
-        
+
         if (exportPopularHtml) {
             exportPopularHtml.addEventListener('click', (e) => {
                 e.preventDefault();
                 window.open(`${window.ADMIN_URL || '/admin'}/stats/export-html?type=popular&period=${this.currentPeriod}`, '_blank');
             });
         }
-        
+
         if (exportCommentsHtml) {
             exportCommentsHtml.addEventListener('click', (e) => {
                 e.preventDefault();
                 window.open(`${window.ADMIN_URL || '/admin'}/stats/export-html?type=comments&period=${this.currentPeriod}`, '_blank');
             });
         }
-        
+
         if (exportPdf) {
             exportPdf.addEventListener('click', (e) => {
                 e.preventDefault();
@@ -324,7 +324,7 @@ class DashboardStats {
         }
         return defaultValue;
     }
-    
+
     async loadAllStats() {
         await Promise.all([
             this.loadPublicationsChart(),
@@ -334,16 +334,16 @@ class DashboardStats {
             this.loadSummaryStats()
         ]);
     }
-    
+
     async fetchStats(type, params = {}) {
         const url = new URL(`${window.ADMIN_URL || '/admin'}/stats/data`);
         url.searchParams.append('type', type);
         url.searchParams.append('period', this.currentPeriod);
-        
+
         if (params.limit) {
             url.searchParams.append('limit', params.limit);
         }
-        
+
         try {
             const response = await fetch(url.toString(), {
                 headers: {
@@ -351,42 +351,42 @@ class DashboardStats {
                     'X-Requested-With': 'XMLHttpRequest'
                 }
             });
-            
+
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}`);
             }
-            
+
             const text = await response.text();
-            
+
             if (text.trim().startsWith('<!DOCTYPE') || text.trim().startsWith('<')) {
                 return { error: lang === 'ru' ? 'Сервер вернул HTML вместо JSON' : 'Server returned HTML instead of JSON' };
             }
-            
+
             const data = JSON.parse(text);
             return data;
-            
+
         } catch (error) {
             console.error(`Error fetching ${type}:`, error);
             return { error: error.message };
         }
     }
-    
+
     async loadPublicationsChart() {
         const data = await this.fetchStats('publications');
-        
+
         if (data.error) {
             this.showChartError('publicationsChart', data.error);
             return;
         }
-        
+
         const colors = this.getChartColors();
         const ctx = document.getElementById('publicationsChart');
         if (!ctx) return;
-        
+
         if (this.charts.publications) {
             this.charts.publications.destroy();
         }
-        
+
         this.charts.publications = new Chart(ctx, {
             type: 'line',
             data: {
@@ -427,12 +427,12 @@ class DashboardStats {
                 }
             }
         });
-        
+
         const totalEl = document.getElementById('total-posts');
         const thisMonthEl = document.getElementById('this-month-posts');
         if (totalEl) totalEl.textContent = data.total || 0;
         if (thisMonthEl) thisMonthEl.textContent = data.this_month || 0;
-        
+
         const trendElement = document.getElementById('posts-trend');
         if (trendElement) {
             const trend = data.trend || 0;
@@ -445,24 +445,24 @@ class DashboardStats {
             }
         }
     }
-    
+
     async loadPopularPostsChart() {
         const limit = this.getTopPostsLimit();
         const data = await this.fetchStats('popular', { limit });
-        
+
         if (data.error || !data.labels || data.labels.length === 0) {
             this.showChartError('popularPostsChart', data.error || (lang === 'ru' ? 'Нет данных' : 'No data'));
             return;
         }
-        
+
         const colors = this.getChartColors();
         const ctx = document.getElementById('popularPostsChart');
         if (!ctx) return;
-        
+
         if (this.charts.popular) {
             this.charts.popular.destroy();
         }
-        
+
         this.charts.popular = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -506,24 +506,24 @@ class DashboardStats {
             }
         });
     }
-    
+
     async loadLikedPostsChart() {
         const limit = this.getTopPostsLimit();
         const data = await this.fetchStats('liked', { limit });
-        
+
         if (data.error || !data.labels || data.labels.length === 0) {
             this.showChartError('likedPostsChart', data.error || (lang === 'ru' ? 'Нет данных' : 'No data'));
             return;
         }
-        
+
         const colors = this.getChartColors();
         const ctx = document.getElementById('likedPostsChart');
         if (!ctx) return;
-        
+
         if (this.charts.liked) {
             this.charts.liked.destroy();
         }
-        
+
         this.charts.liked = new Chart(ctx, {
             type: 'bar',
             data: {
@@ -567,23 +567,23 @@ class DashboardStats {
             }
         });
     }
-    
+
     async loadCommentsChart() {
         const data = await this.fetchStats('comments');
-        
+
         if (data.error) {
             this.showChartError('commentsChart', data.error);
             return;
         }
-        
+
         const colors = this.getChartColors();
         const ctx = document.getElementById('commentsChart');
         if (!ctx) return;
-        
+
         if (this.charts.comments) {
             this.charts.comments.destroy();
         }
-        
+
         this.charts.comments = new Chart(ctx, {
             type: 'line',
             data: {
@@ -621,7 +621,7 @@ class DashboardStats {
                 }
             }
         });
-        
+
         const total = (data.status.approved + data.status.pending + data.status.spam) || 1;
         const statusHtml = `
             <div class="mb-4">
@@ -649,7 +649,7 @@ class DashboardStats {
                 </div>
             </div>
         `;
-        
+
         let topPostsHtml = '<h6 class="small text-muted mb-2">' + (lang === 'ru' ? 'Топ комментируемых постов' : 'Top commented posts') + '</h6>';
         if (data.top_posts && data.top_posts.length > 0) {
             topPostsHtml += '<div class="list-group list-group-flush">';
@@ -665,26 +665,26 @@ class DashboardStats {
         } else {
             topPostsHtml += '<p class="text-muted small">' + (lang === 'ru' ? 'Нет данных' : 'No data') + '</p>';
         }
-        
+
         const statusStatsDiv = document.getElementById('comments-status-stats');
         const topPostsDiv = document.getElementById('top-commented-posts');
         if (statusStatsDiv) statusStatsDiv.innerHTML = statusHtml;
         if (topPostsDiv) topPostsDiv.innerHTML = topPostsHtml;
     }
-    
+
     async loadSummaryStats() {
         const data = await this.fetchStats('summary');
-        
+
         if (data.error) {
             document.getElementById('summary-stats-content').innerHTML = `
                 <div class="text-center py-4 text-danger">
-                    <i class="bi bi-exclamation-triangle fs-1"></i>
+                    ${bloggyIcon('exclamation-triangle', '1em', 'currentColor', 'fs-1')}
                     <p class="mt-2">${this.escapeHtml(data.error)}</p>
                 </div>
             `;
             return;
         }
-        
+
         let html = `
             <div class="mb-4">
                 <h6 class="small text-muted mb-2">${lang === 'ru' ? 'Активные комментаторы (30 дней)' : 'Active commenters (30 days)'}</h6>
@@ -696,7 +696,7 @@ class DashboardStats {
                 <h6 class="small text-muted mb-2">${lang === 'ru' ? 'Посты по категориям' : 'Posts by categories'}</h6>
                 <div class="categories-stats">
         `;
-        
+
         if (data.categories && data.categories.length > 0) {
             const totalPosts = data.categories.reduce((sum, cat) => sum + (cat.posts_count || 0), 0) || 1;
             data.categories.forEach(cat => {
@@ -714,7 +714,7 @@ class DashboardStats {
         } else {
             html += '<p class="text-muted small">' + (lang === 'ru' ? 'Нет данных' : 'No data') + '</p>';
         }
-        
+
         html += `
                 </div>
             </div>
@@ -724,29 +724,29 @@ class DashboardStats {
                 <div id="mini-monthly-chart"></div>
             </div>
         `;
-        
+
         const summaryContent = document.getElementById('summary-stats-content');
         if (summaryContent) summaryContent.innerHTML = html;
-        
+
         if (data.monthly && data.monthly.length > 0) {
             this.createMiniChart(data.monthly);
         }
     }
-    
+
     createMiniChart(monthlyData) {
         const container = document.getElementById('mini-monthly-chart');
         if (!container) return;
-        
+
         container.innerHTML = '';
         const canvas = document.createElement('canvas');
         container.appendChild(canvas);
-        
+
         const labels = monthlyData.map(m => {
             const date = new Date(m.month + '-01');
             return date.toLocaleString('ru', { month: 'short' });
         });
         const values = monthlyData.map(m => m.count);
-        
+
         new Chart(canvas, {
             type: 'bar',
             data: {
@@ -777,47 +777,47 @@ class DashboardStats {
             }
         });
     }
-    
+
     showChartError(chartId, error) {
         const canvas = document.getElementById(chartId);
         if (!canvas) return;
-        
+
         const container = canvas.parentElement;
         if (container) {
             container.innerHTML = `
                 <div class="text-center py-4 text-muted">
-                    <i class="bi bi-exclamation-triangle fs-1"></i>
+                    ${bloggyIcon('exclamation-triangle', '1em', 'currentColor', 'fs-1')}
                     <p class="mt-2">${this.escapeHtml(error)}</p>
                 </div>
             `;
         }
     }
-    
+
     addPeriodListeners() {
         const buttons = document.querySelectorAll('.period-btn');
         buttons.forEach(btn => {
             btn.addEventListener('click', async () => {
                 const period = btn.dataset.period;
                 if (!period) return;
-                
+
                 this.currentPeriod = period;
-                
+
                 buttons.forEach(b => {
                     b.classList.remove('btn-primary');
                     b.classList.add('btn-outline-secondary');
                 });
                 btn.classList.remove('btn-outline-secondary');
                 btn.classList.add('btn-primary');
-                
+
                 await this.loadAllStats();
             });
         });
     }
-    
+
     async refresh() {
         await this.loadAllStats();
     }
-    
+
     getTopPostsLimit() {
         const limitInput = document.querySelector('[name="settings[top_posts_limit]"]');
         if (limitInput && limitInput.value) {
@@ -825,7 +825,7 @@ class DashboardStats {
         }
         return 5;
     }
-    
+
     escapeHtml(text) {
         if (!text) return '';
         const div = document.createElement('div');
@@ -846,7 +846,7 @@ class DashboardStats {
             📅 ${new Date(post.created_at).toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-EN')}
         `;
         document.body.appendChild(tooltip);
-        
+
         setTimeout(() => tooltip.remove(), 3000);
     }
 
@@ -854,16 +854,16 @@ class DashboardStats {
         const url = new URL(`${window.ADMIN_URL || '/admin'}/stats/export-csv`);
         url.searchParams.append('type', type);
         url.searchParams.append('period', this.currentPeriod);
-        
+
         window.open(url.toString(), '_blank');
-        
+
         this.showNotification(lang === 'ru' ? 'Экспорт CSV начался' : 'CSV export started', 'success');
     }
-    
+
     exportToPDF() {
         const originalStyles = {};
         const charts = ['publicationsChart', 'popularPostsChart', 'likedPostsChart', 'commentsChart'];
-        
+
         charts.forEach(chartId => {
             const canvas = document.getElementById(chartId);
             if (canvas && this.charts[chartId]) {
@@ -872,7 +872,7 @@ class DashboardStats {
                 this.charts[chartId].resize();
             }
         });
-        
+
         setTimeout(() => {
             window.print();
             setTimeout(() => {
@@ -887,10 +887,10 @@ class DashboardStats {
                 });
             }, 1000);
         }, 200);
-        
+
         this.showNotification(lang === 'ru' ? 'Подготовка PDF...' : 'Preparing PDF...', 'info');
     }
-    
+
     showNotification(message, type = 'info') {
         const toast = document.createElement('div');
         toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
@@ -903,14 +903,14 @@ class DashboardStats {
         `;
         toast.innerHTML = `
             <div class="d-flex align-items-center">
-                <i class="bi bi-${type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+                ${bloggyIcon(type === 'success' ? 'check-circle' : type === 'error' ? 'exclamation-triangle' : 'info-circle', '1em', 'currentColor', 'me-2')}
                 <span>${message}</span>
                 <button type="button" class="btn-close ms-3" data-bs-dismiss="alert"></button>
             </div>
         `;
-        
+
         document.body.appendChild(toast);
-        
+
         setTimeout(() => {
             toast.remove();
         }, 3000);

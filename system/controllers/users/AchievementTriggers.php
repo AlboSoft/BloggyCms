@@ -1,26 +1,13 @@
 <?php
 
-/**
-* Класс-триггер для проверки и разблокировки достижений пользователей
-* @package Models
-*/
 class AchievementTriggers {
-    
+
     private $db;
-    
-    /**
-    * Конструктор класса 
-    * @param object $db Подключение к базе данных
-    */
+
     public function __construct($db) {
         $this->db = $db;
     }
-    
-    /**
-    * Вызывать после успешной регистрации пользователя 
-    * @param int $userId ID пользователя
-    * @return bool true при успешной проверке (ошибки игнорируются)
-    */
+
     public function onUserRegistered($userId) {
         try {
             $this->checkAchievementsForUser($userId);
@@ -29,13 +16,7 @@ class AchievementTriggers {
             return false;
         }
     }
-    
-    /**
-    * Вызывать после добавления лайка
-    * @param int $userId ID пользователя
-    * @param int|null $postId ID поста (не используется)
-    * @return bool true при успешной проверке (ошибки игнорируются)
-    */
+
     public function onPostLiked($userId, $postId = null) {
         try {
             $this->checkAchievementsForUser($userId);
@@ -44,13 +25,7 @@ class AchievementTriggers {
             return false;
         }
     }
-    
-    /**
-    * Вызывать после добавления в закладки
-    * @param int $userId ID пользователя
-    * @param int|null $postId ID поста (не используется)
-    * @return bool true при успешной проверке (ошибки игнорируются)
-    */
+
     public function onPostBookmarked($userId, $postId = null) {
         try {
             $result = $this->db->fetch(
@@ -58,9 +33,9 @@ class AchievementTriggers {
                 [$userId]
             );
             $currentBookmarks = (int)($result['count'] ?? 0);
-            
+
             $this->checkAchievementsForUser($userId);
-            
+
             $achievement14 = $this->db->fetch(
                 "SELECT * FROM user_achievements WHERE id = 14"
             );
@@ -69,75 +44,58 @@ class AchievementTriggers {
                     "SELECT * FROM achievement_conditions WHERE achievement_id = 14",
                     []
                 );
-                
+
                 foreach ($conditions as $condition) {
                     $userValue = $this->getUserStatValue($userId, $condition['condition_type']);
                     $isMet = $this->evaluateCondition($userValue, $condition['operator'], $condition['value']);
                 }
             }
-            
+
             return true;
         } catch (Exception $e) {
             return false;
         }
     }
-    
-    /**
-    * Проверяет все автоматические ачивки для пользователя 
-    * @param int $userId ID пользователя
-    * @return bool Результат проверки (ошибки игнорируются)
-    */
+
     private function checkAchievementsForUser($userId) {
         $achievements = $this->db->fetchAll(
             "SELECT ua.* FROM user_achievements ua 
              WHERE ua.type = 'auto' AND ua.is_active = 1"
         );
-        
+
         foreach ($achievements as $achievement) {
             $this->checkSingleAchievement($userId, $achievement);
         }
     }
-    
-    /**
-    * Проверяет одну ачивку для пользователя 
-    * @param int $userId ID пользователя
-    * @param array $achievement Данные ачивки
-    * @return bool true если все условия выполнены
-    */
+
     private function checkSingleAchievement($userId, $achievement) {
         $conditions = $this->db->fetchAll(
             "SELECT * FROM achievement_conditions WHERE achievement_id = ?",
             [$achievement['id']]
         );
-        
+
         if (empty($conditions)) {
             return false;
         }
-        
+
         $allConditionsMet = true;
-        
+
         foreach ($conditions as $condition) {
             $userValue = $this->getUserStatValue($userId, $condition['condition_type']);
-            
+
             if (!$this->evaluateCondition($userValue, $condition['operator'], $condition['value'])) {
                 $allConditionsMet = false;
                 break;
             }
         }
-        
+
         if ($allConditionsMet) {
             $this->unlockAchievement($userId, $achievement['id']);
         }
-        
+
         return $allConditionsMet;
     }
-    
-    /**
-    * Получает значение статистики пользователя по типу
-    * @param int $userId ID пользователя
-    * @param string $statType Тип статистики
-    * @return int|float Значение статистики
-    */
+
     private function getUserStatValue($userId, $statType) {
         switch ($statType) {
             case 'registration_days':
@@ -145,7 +103,7 @@ class AchievementTriggers {
                     "SELECT created_at FROM users WHERE id = ?",
                     [$userId]
                 );
-                
+
                 if ($user && $user['created_at']) {
                     $regDate = new DateTime($user['created_at']);
                     $now = new DateTime();
@@ -154,7 +112,7 @@ class AchievementTriggers {
                     return $days;
                 }
                 return 0;
-                
+
             case 'comments_count':
                 $result = $this->db->fetch(
                     "SELECT COUNT(*) as count FROM comments WHERE user_id = ? AND status = 'approved'",
@@ -162,7 +120,7 @@ class AchievementTriggers {
                 );
                 $count = (int)($result['count'] ?? 0);
                 return $count;
-                
+
             case 'likes_count':
                 $result = $this->db->fetch(
                     "SELECT COUNT(*) as count FROM post_likes WHERE user_id = ?",
@@ -170,7 +128,7 @@ class AchievementTriggers {
                 );
                 $count = (int)($result['count'] ?? 0);
                 return $count;
-                
+
             case 'bookmarks_count':
                 $result = $this->db->fetch(
                     "SELECT COUNT(*) as count FROM bookmarks WHERE user_id = ?",
@@ -178,7 +136,7 @@ class AchievementTriggers {
                 );
                 $count = (int)($result['count'] ?? 0);
                 return $count;
-                
+
             case 'login_days':
                 $daysCount = 0;
                 try {
@@ -198,25 +156,18 @@ class AchievementTriggers {
                 );
                 $fallbackCount = (int)($result['count'] ?? 0);
                 return max($daysCount, $fallbackCount);
-                
+
             default:
                 return 0;
         }
     }
-    
-    /**
-    * Проверяет выполнение условия сравнения
-    * @param mixed $value Значение пользователя
-    * @param string $operator Оператор сравнения (>, <, =, >=, <=, !=)
-    * @param mixed $expected Ожидаемое значение
-    * @return bool true если условие выполнено
-    */
+
     private function evaluateCondition($value, $operator, $expected) {
         if (is_numeric($expected)) {
             $expected = (float)$expected;
             $value = (float)$value;
         }
-        
+
         switch ($operator) {
             case '>': return $value > $expected;
             case '<': return $value < $expected;
@@ -227,30 +178,24 @@ class AchievementTriggers {
             default: return false;
         }
     }
-    
-    /**
-    * Разблокирует ачивку для пользователя 
-    * @param int $userId ID пользователя
-    * @param int $achievementId ID ачивки
-    * @return bool true при успешной разблокировке
-    */
+
     private function unlockAchievement($userId, $achievementId) {
         $exists = $this->db->fetch(
             "SELECT id FROM user_achievements_data 
              WHERE user_id = ? AND achievement_id = ? AND is_unlocked = 1",
             [$userId, $achievementId]
         );
-        
+
         if ($exists) {
             return true;
         }
-        
+
         $data = $this->db->fetch(
             "SELECT id FROM user_achievements_data 
              WHERE user_id = ? AND achievement_id = ?",
             [$userId, $achievementId]
         );
-        
+
         if ($data) {
             $this->db->query(
                 "UPDATE user_achievements_data 
@@ -265,24 +210,36 @@ class AchievementTriggers {
                 [$userId, $achievementId]
             );
         }
-        
+
+        $this->notifyUnlocked($userId, $achievementId);
+
         return true;
     }
-    
-    /**
-    * Вызывать после создания комментария
-    * @param int $userId ID пользователя
-    * @return bool Результат проверки
-    */
+
+    private function notifyUnlocked($userId, $achievementId) {
+        if (!class_exists('NotificationModel')) {
+            return;
+        }
+
+        try {
+            $achievement = $this->db->fetch(
+                "SELECT id, name, image, icon FROM user_achievements WHERE id = ?",
+                [(int)$achievementId]
+            );
+
+            if (!$achievement) {
+                return;
+            }
+
+            (new \NotificationModel($this->db))->notifyAchievementUnlocked((int)$userId, $achievement);
+        } catch (\Throwable $e) {
+        }
+    }
+
     public function onCommentCreated($userId) {
         return $this->checkAchievementsForUser($userId);
     }
-    
-    /**
-    * Вызывать после успешного входа пользователя 
-    * @param int $userId ID пользователя
-    * @return bool Результат проверки
-    */
+
     public function onUserLogin($userId) {
         return $this->checkAchievementsForUser($userId);
     }

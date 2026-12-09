@@ -2,14 +2,8 @@
 
 namespace auth\actions;
 
-/**
-* Действие для восстановления пароля пользователя
-*/
 class ForgotPassword extends AuthAction {
-    
-    /**
-    * Основной метод выполнения процесса восстановления пароля
-    */
+
     public function execute() {
         try {
 
@@ -20,7 +14,7 @@ class ForgotPassword extends AuthAction {
 
             $authSettings = $this->getFrontAuthSettings();
             $disableRestore = $authSettings['disable_restore'] ?? false;
-            
+
             if ($disableRestore) {
                 \Notification::error(LANG_ACTION_AUTH_FORGOTPASSWORD_DISABLED);
                 $this->redirect(BASE_URL . '/login');
@@ -37,7 +31,7 @@ class ForgotPassword extends AuthAction {
                 }
 
                 $email = $_POST['email'];
-                
+
                 $user = $this->userModel->getByEmail($email);
                 if (!$user) {
                     throw new \Exception(LANG_ACTION_AUTH_FORGOTPASSWORD_USER_NOT_FOUND);
@@ -60,7 +54,7 @@ class ForgotPassword extends AuthAction {
 
         } catch (\Exception $e) {
             \Notification::error($e->getMessage());
-            
+
             $this->render('front/auth/forgot_password', [
                 'csrf_token' => $this->generateCsrfToken(),
                 'email' => $_POST['email'] ?? ''
@@ -68,18 +62,12 @@ class ForgotPassword extends AuthAction {
         }
     }
 
-    /**
-    * Получение настроек авторизации для фронтенда из базы данных
-    */
     private function getFrontAuthSettings() {
         return [
             'disable_restore' => \SettingsHelper::get('controller_auth', 'disable_restore', false)
         ];
     }
 
-    /**
-    * Сохранение токена восстановления пароля в базе данных
-    */
     private function saveResetToken($userId, $token, $expiresAt) {
         $this->db->query(
             "INSERT INTO password_resets (user_id, token, expires_at) VALUES (?, ?, ?)",
@@ -87,11 +75,8 @@ class ForgotPassword extends AuthAction {
         );
     }
 
-    /**
-    * Отправка email с инструкциями по восстановлению пароля
-    */
     private function sendResetEmail($email, $token, $username) {
         return \Email::sendPasswordReset($email, $token, $username);
     }
-    
+
 }

@@ -238,6 +238,74 @@ echo AchievementsHelper::renderAchievementBadge($achievement);
 echo AchievementsHelper::renderAchievementList($userId);
 ```
 
+## Реакции — `PostReactionsHelper`
+
+```php
+<?php
+PostReactionsHelper::isEnabled();            // включены ли реакции в настройках
+PostReactionsHelper::allowGuests();          // можно ли гостям
+PostReactionsHelper::getSet();               // [['key'=>'like','icon'=>'👍','title'=>'Нравится'], ...]
+PostReactionsHelper::isValid($key);          // есть ли такая реакция в наборе
+PostReactionsHelper::summarize($counts);     // ['like'=>3, 'fire'=>1] — счётчики в порядке набора из настроек
+PostReactionsHelper::canCurrentUserReact();  // гость + allowGuests, участник + право post_reaction, не забанен
+PostReactionsHelper::actorKey();             // 'u:12' или 'g:<sha1>' — кто именно реагирует
+```
+
+Используется в `posts/actions/Reaction.php`, шаблоне поста и `front/assets/js/reactions.js`. Настройки читаются из группы `controller_posts`: `enable_reactions`, `reactions_allow_guests`, `reactions_custom_set`, `reactions_list`.
+
+## Блокировки — `UserBanHelper`
+
+```php
+<?php
+$ban = UserBanHelper::getActiveBan($userId);   // null или строка user_bans
+UserBanHelper::isBanned($userId);
+UserBanHelper::isLoginAllowed($userId);        // «мягкий» бан: вход разрешён
+UserBanHelper::ban($userId, 'Причина', $expiresAt, $adminId, $allowLogin); // [bool, string]
+UserBanHelper::lift($userId, $adminId);
+UserBanHelper::getHistory($userId);
+UserBanHelper::formatPeriod($ban['expires_at']); // «12.01.2027 14:30» или «Бессрочно»
+```
+
+Истёкшие баны снимаются автоматически при первом обращении. Проверку `isBanned()` стоит ставить в начало любого действия, которое меняет данные (комментарии, лайки, реакции, закладки, правка профиля, создание постов) — именно так сделано в движке.
+
+## Видимость профилей — `ProfileVisibilityHelper`
+
+```php
+<?php
+ProfileVisibilityHelper::isUsersListHiddenForGuests();
+ProfileVisibilityHelper::adminProfilesVisibleToGuests();
+ProfileVisibilityHelper::showBannedUsers();
+ProfileVisibilityHelper::isProfileHidden($user);      // учитывает настройки сайта и самого пользователя
+ProfileVisibilityHelper::isUsersListHidden();         // для текущего посетителя
+```
+
+## Доступ к пользовательским полям — `FieldAccessHelper`
+
+```php
+<?php
+FieldAccessHelper::canViewUserField($field, $user);   // учитывает frontend_allowed и frontend_groups
+FieldAccessHelper::filterUserFields($fields, $user);  // оставить только видимые
+FieldAccessHelper::viewerGroups();                    // группы текущего посетителя
+```
+
+## Публикация постов с сайта — `PostAuthoringHelper`
+
+```php
+<?php
+PostAuthoringHelper::canCreatePosts();               // право post_create + не забанен
+PostAuthoringHelper::canPublishWithoutModeration();  // post_create_no_moderations
+PostAuthoringHelper::canEditOwnPosts();
+PostAuthoringHelper::canDeleteOwnPosts();
+PostAuthoringHelper::canEditPost($post);             // свой пост или админ
+PostAuthoringHelper::canUseCategory($category);      // user_posts_mode + allowed_groups
+PostAuthoringHelper::filterCategories($categories);  // убрать недоступные из выпадающего списка
+PostAuthoringHelper::canUseBlockOnFrontend($systemName);
+PostAuthoringHelper::canUseFieldOnFrontend($field);
+PostAuthoringHelper::resolveStatusOnCreate('publish'); // 'published' | 'pending'
+```
+
+Именно этот хелпер решает, попадёт ли пост в `published` или в `pending`. Если вы добавляете свой способ публикации с фронта — вызывайте его, иначе модерация будет обходиться.
+
 ## Версия и обновления — `VersionHelper`
 
 ```php

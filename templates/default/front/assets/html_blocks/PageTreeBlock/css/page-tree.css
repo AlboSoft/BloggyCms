@@ -253,7 +253,7 @@
     .page-tree-title {
         font-size: 24px;
     }
-    
+
     .page-tree-tree ul {
         padding-left: calc(var(--pt-indent) - 8px);
     }

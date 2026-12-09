@@ -1,8 +1,5 @@
 <?php
 
-/**
-* Хук для добавления пункта "Документация" последним в главное меню админ-панели
-*/
 \Event::listen('admin.menu.items', function($items) {
     $items[] = [
         'section'  => 'docs',

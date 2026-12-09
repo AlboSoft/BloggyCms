@@ -1,5 +1,8 @@
 <?php
 define('LANG_TEMPLATE_PROFILE_ONLINE_TITLE', 'Online');
+define('LANG_TEMPLATE_PROFILE_LAST_VISIT', 'Last visit:');
+define('LANG_TEMPLATE_PROFILE_NO_ACTIVITY', 'Has not visited the site yet');
+define('LANG_TEMPLATE_PROFILE_EDIT_BTN_TITLE', 'Profile settings');
 define('LANG_TEMPLATE_PROFILE_ABOUT_TITLE', 'About');
 define('LANG_TEMPLATE_PROFILE_ABOUT_EMPTY', '%s hasn\'t added any information about themselves yet.');
 define('LANG_TEMPLATE_PROFILE_ADDITIONAL_TITLE', 'Additional');
@@ -29,4 +32,17 @@ define('LANG_TEMPLATE_PROFILE_GO_TO_POSTS_BTN', 'Go to posts');
 define('LANG_TEMPLATE_PROFILE_RESTRICTED_TITLE', 'Access restricted');
 define('LANG_TEMPLATE_PROFILE_RESTRICTED_ADMIN_TEXT', 'This user has no bookmarks, only publications.');
 define('LANG_TEMPLATE_PROFILE_RESTRICTED_TEXT', 'You cannot view this user\'s bookmarks');
-define('LANG_TEMPLATE_PROFILE_LOGIN_BTN', 'Log in');
+define('LANG_TEMPLATE_PROFILE_LOGIN_BTN', 'Log in');define('LANG_TEMPLATE_PROFILE_NOTIFICATIONS_BTN', 'My notifications');
+define('LANG_TEMPLATE_PROFILE_BAN_TITLE', 'Account banned');
+define('LANG_TEMPLATE_PROFILE_BAN_BADGE', 'Banned');
+define('LANG_TEMPLATE_PROFILE_BAN_BADGE_UNTIL', 'until %s');
+define('LANG_TEMPLATE_PROFILE_BAN_UNTIL', 'Your account is banned until %s. Commenting and reactions are disabled.');
+define('LANG_TEMPLATE_PROFILE_BAN_FOREVER', 'Your account is permanently banned. Commenting and reactions are disabled.');
+define('LANG_TEMPLATE_PROFILE_BAN_REASON', 'Reason:');
+define('LANG_TEMPLATE_PROFILE_CREATE_POST_BTN', 'Write a post');
+define('LANG_TEMPLATE_PROFILE_MY_POSTS_BTN', 'My posts');
+define('LANG_TEMPLATE_PROFILE_NO_POSTS_OWN_TEXT', 'Share your first publication — it will appear here and in the public post feed.');
+define('LANG_TEMPLATE_PROFILE_TAB_POSTS', 'Publications');
+define('LANG_TEMPLATE_PROFILE_TAB_ABOUT', 'About');
+define('LANG_TEMPLATE_PROFILE_TAB_ACHIEVEMENTS', 'Achievements');
+define('LANG_TEMPLATE_PROFILE_TAB_BOOKMARKS', 'Bookmarks');

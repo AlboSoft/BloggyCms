@@ -8,7 +8,7 @@
             <?php echo bloggy_icon('bs', 'arrow-left', '18', '#000', 'me-1'); ?> <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_BACK_BTN; ?>
         </a>
     </div>
-    
+
     <form method="post" enctype="multipart/form-data" id="achievementForm">
         <div class="row">
             <div class="col-lg-8">
@@ -19,23 +19,23 @@
                                 <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_NAME_LABEL; ?>
                                 <span class="text-danger">*</span>
                             </label>
-                            <input type="text" class="form-control" name="name" 
-                                value="<?php echo html($achievement['name'] ?? ''); ?>" 
+                            <input type="text" class="form-control" name="name"
+                                value="<?php echo html($achievement['name'] ?? ''); ?>"
                                 required maxlength="255">
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_DESCRIPTION_LABEL; ?></label>
                             <textarea class="form-control" name="description" rows="3"
                                 maxlength="500"><?php echo html($achievement['description'] ?? ''); ?></textarea>
                         </div>
-                        
+
                         <div class="mb-4">
                             <label class="form-label fw-bold mb-3">
                                 <?php echo bloggy_icon('bs', 'gear', '18', '#000', 'me-2'); ?>
                                 <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_CONDITIONS_LABEL; ?>
                             </label>
-                            
+
                             <div id="conditionsContainer">
                                 <div class="condition-item card mb-3">
                                     <div class="card-body">
@@ -64,7 +64,7 @@
                                             </div>
                                             <div class="col-md-4">
                                                 <label class="form-label small"><?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_CONDITION_VALUE_LABEL; ?></label>
-                                                <input type="number" class="form-control condition-value" 
+                                                <input type="number" class="form-control condition-value"
                                                     name="conditions[0][value]" min="0" value="1">
                                             </div>
                                             <div class="col-md-1 d-flex align-items-end">
@@ -81,12 +81,12 @@
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <button type="button" class="btn btn-sm btn-outline-primary" id="addCondition">
                                 <?php echo bloggy_icon('bs', 'plus', '16', '#0d6efd', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_ADD_CONDITION_BTN; ?>
                             </button>
-                            
+
                             <div class="form-text mt-2">
                                 <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_CONDITIONS_HINT; ?>
                             </div>
@@ -94,7 +94,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
@@ -103,17 +103,17 @@
                                 <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_IMAGE_LABEL; ?>
                                 <span class="text-danger">*</span>
                             </label>
-                            <input type="file" class="form-control" name="image" accept="image/*" 
+                            <input type="file" class="form-control" name="image" accept="image/*"
                                 id="imageUpload" required>
                             <div class="form-text"><?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_IMAGE_HINT; ?></div>
                         </div>
-                        
+
                         <div id="imagePreview" class="text-center mt-3" style="display: none;" data-image-upload-legacy>
                             <img src="" alt="Preview" class="img-thumbnail" style="max-width: 128px;">
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
                         <div class="mb-3">
@@ -127,16 +127,16 @@
                                 </option>
                             </select>
                         </div>
-                        
+
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_PRIORITY_LABEL; ?></label>
                             <input type="number" class="form-control" name="priority"
                                 value="<?php echo html($achievement['priority'] ?? 0); ?>" min="0">
                             <div class="form-text"><?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_PRIORITY_HINT; ?></div>
                         </div>
-                        
+
                         <div class="form-check form-switch mb-3">
-                            <input class="form-check-input" type="checkbox" name="is_active" 
+                            <input class="form-check-input" type="checkbox" name="is_active"
                                 id="isActive" <?php echo ($achievement['is_active'] ?? 1) ? 'checked' : ''; ?>>
                             <label class="form-check-label" for="isActive">
                                 <?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_ACTIVE_LABEL; ?>
@@ -144,7 +144,7 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="d-grid">
                     <button type="submit" class="btn btn-primary">
                         <?php echo bloggy_icon('bs', 'check-lg', '18', '#fff', 'me-1'); ?>
@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded', function() {
         'bookmarks_count': '<?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_CONDITION_DESC_BOOKMARKS_COUNT); ?>',
         'login_days': '<?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_CONDITION_DESC_LOGIN_DAYS); ?>'
     };
-    
+
     document.getElementById('addCondition').addEventListener('click', function() {
         const container = document.getElementById('conditionsContainer');
         const newCondition = document.createElement('div');
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     </div>
                     <div class="col-md-4">
                         <label class="form-label small"><?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_CONDITION_VALUE_LABEL); ?></label>
-                        <input type="number" class="form-control condition-value" 
+                        <input type="number" class="form-control condition-value"
                             name="conditions[${conditionIndex}][value]" min="0" value="1">
                     </div>
                     <div class="col-md-1 d-flex align-items-end">
@@ -219,7 +219,7 @@ document.addEventListener('DOMContentLoaded', function() {
         conditionIndex++;
         addConditionHandlers(newCondition);
     });
-    
+
     function addConditionHandlers(conditionElement) {
         const typeSelect = conditionElement.querySelector('.condition-type');
         const removeBtn = conditionElement.querySelector('.remove-condition');
@@ -228,7 +228,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const desc = conditionTemplates[this.value] || '';
             descriptionDiv.textContent = desc;
         });
-        
+
         removeBtn.addEventListener('click', function() {
             if (document.querySelectorAll('.condition-item').length > 1) {
                 conditionElement.remove();
@@ -236,48 +236,46 @@ document.addEventListener('DOMContentLoaded', function() {
                 alert('<?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_ONE_CONDITION_ALERT); ?>');
             }
         });
-        
+
         if (typeSelect.value) {
             descriptionDiv.textContent = conditionTemplates[typeSelect.value] || '';
         }
     }
-    
-    document.querySelectorAll('.condition-item').forEach(addConditionHandlers);
-    
 
-    
+    document.querySelectorAll('.condition-item').forEach(addConditionHandlers);
+
     document.getElementById('achievementForm').addEventListener('submit', function(e) {
         const nameInput = this.querySelector('input[name="name"]');
         const imageInput = this.querySelector('input[name="image"]');
-        
+
         if (!nameInput.value.trim()) {
             e.preventDefault();
             alert('<?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_ALERT_NAME_REQUIRED); ?>');
             nameInput.focus();
             return;
         }
-        
+
         if (!imageInput.files || imageInput.files.length === 0) {
             e.preventDefault();
             alert('<?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_ALERT_IMAGE_REQUIRED); ?>');
             imageInput.focus();
             return;
         }
-        
+
         const typeSelects = this.querySelectorAll('.condition-type');
         let hasValidCondition = false;
-        
+
         typeSelects.forEach(select => {
             if (select.value) {
                 const operator = select.closest('.condition-item').querySelector('.condition-operator').value;
                 const value = select.closest('.condition-item').querySelector('.condition-value').value;
-                
+
                 if (operator && value !== '') {
                     hasValidCondition = true;
                 }
             }
         });
-        
+
         if (!hasValidCondition) {
             if (!confirm('<?php echo addslashes(LANG_TEMPLATE_USERS_ACHIEVEMENT_CREATE_ALERT_NO_CONDITIONS); ?>')) {
                 e.preventDefault();

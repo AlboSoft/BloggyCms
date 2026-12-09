@@ -17,6 +17,7 @@
 | Настроить права пользователей | [Администратору → Пользователи и права](administrator/06-polzovateli-prava-dostizheniya.md) |
 | Настроить SEO, sitemap, RSS | [Администратору → SEO](administrator/09-seo.md) |
 | Установить дополнение или обновить движок | [Администратору → Дополнения и обновления](administrator/11-dopolneniya-i-obnovleniya.md) |
+| «Поставил пакет, а ничего не изменилось» | [Дополнения → раздел диагностики](administrator/11-dopolneniya-i-obnovleniya.md#поставил-пакет--ничего-не-изменилось) |
 | Понять архитектуру и жизненный цикл запроса | [Разработчику → Архитектура](developer/01-arhitektura-i-zhiznennyy-cikl.md) |
 | Подписаться на события движка | [Разработчику → События и хуки](developer/02-sobytiya-i-huki.md) |
 | Создать свой модуль (контроллер) | [Разработчику → Свой контроллер](developer/03-svoy-kontroller.md) |
@@ -42,7 +43,7 @@
 | 8 | [Настройки](administrator/08-nastroyki.md) | Общие настройки, настройки контроллеров, языки, иконки |
 | 9 | [SEO](administrator/09-seo.md) | Мета-теги, sitemap, RSS, robots.txt, Schema.org, IndexNow |
 | 10 | [Тема и оформление](administrator/10-tema.md) | Смена темы, устройство темы, своя тема |
-| 11 | [Дополнения и обновления](administrator/11-dopolneniya-i-obnovleniya.md) | Установка ZIP-пакетов, обновление движка |
+| 11 | [Дополнения и обновления](administrator/11-dopolneniya-i-obnovleniya.md) | ZIP-пакеты, пакет ядра `core`, одноразовый переход 1.0.0 → 1.1.0 |
 | 12 | [Обслуживание и безопасность](administrator/12-obsluzhivanie-i-bezopasnost.md) | Бэкапы, права на файлы, диагностика, чек-лист запуска |
 
 ## 🧑‍💻 Часть II. Разработчику

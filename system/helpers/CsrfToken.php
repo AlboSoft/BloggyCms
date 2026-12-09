@@ -1,20 +1,9 @@
 <?php
 
-/**
-* Класс для защиты форм и AJAX-запросов от CSRF-атак
-* @package Security
-*/
 class CsrfToken {
 
-    /**
-    * Токены, уже успешно проверенные в рамках текущего HTTP-запроса
-    * (чтобы повторная проверка в middleware + форме не отклоняла одноразовый токен)
-    */
     private static $verifiedInRequest = [];
 
-    /**
-    * Генерирует и сохраняет одноразовый CSRF токен формы в сессии
-    */
     public static function generate($formName = 'default') {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -36,9 +25,6 @@ class CsrfToken {
         return $token;
     }
 
-    /**
-    * Возвращает сессионный CSRF-токен (действует 1 час, подходит для множественных AJAX-запросов и форм админки)
-    */
     public static function getPersistentToken(): string {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -59,9 +45,6 @@ class CsrfToken {
         return $token;
     }
 
-    /**
-    * Проверяет CSRF токен конкретной формы (или сессионный токен)
-    */
     public static function verify($token, $formName = 'default') {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
@@ -97,10 +80,6 @@ class CsrfToken {
         return false;
     }
 
-    /**
-    * Универсальная проверка CSRF-токена для текущего POST/AJAX запроса
-    * Принимает токен из $_POST['csrf_token'], заголовка X-CSRF-Token или любого зарегистрированного токена формы
-    */
     public static function verifyRequest(?string $formName = null): bool {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();

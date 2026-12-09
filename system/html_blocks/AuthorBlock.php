@@ -1,7 +1,7 @@
 <?php
 
 class AuthorBlock extends BaseHtmlBlock {
-    
+
     public function getName(): string {
         return LANG_HTMLBLOCK_AUTHOR_NAME;
     }
@@ -19,7 +19,7 @@ class AuthorBlock extends BaseHtmlBlock {
     }
 
     public function getIcon(): string {
-        return 'bi bi-person-circle';
+        return 'person-circle';
     }
 
     public function getAuthor(): string {
@@ -36,11 +36,11 @@ class AuthorBlock extends BaseHtmlBlock {
 
     public function getSettingsForm($currentSettings = []): string {
         $settings = array_merge($this->getDefaultSettings(), $currentSettings);
-        
+
         $fieldsets = [];
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_AUTHOR_FIELDSET_MAIN, [
-            'icon' => 'bi bi-person',
+            'icon' => 'person',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::blockImage('avatar', [
@@ -71,9 +71,9 @@ class AuthorBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_AUTHOR_FIELDSET_SOCIAL, [
-            'icon' => 'bi bi-share',
+            'icon' => 'share',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::repeater('social_links', [
@@ -118,9 +118,9 @@ class AuthorBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_AUTHOR_FIELDSET_CONTACTS, [
-            'icon' => 'bi bi-envelope',
+            'icon' => 'envelope',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::string('email', [
@@ -143,9 +143,9 @@ class AuthorBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_AUTHOR_FIELDSET_BUTTON, [
-            'icon' => 'bi bi-ui-radios',
+            'icon' => 'ui-radios',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::checkbox('show_button', [
@@ -180,9 +180,9 @@ class AuthorBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_AUTHOR_FIELDSET_APPEARANCE, [
-            'icon' => 'bi bi-palette',
+            'icon' => 'palette',
             'columns' => 'custom',
             'fields' => [
                 \FieldFactory::select('avatar_style', [
@@ -256,9 +256,9 @@ class AuthorBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         $fieldsets[] = new \Fieldset(LANG_HTMLBLOCK_AUTHOR_FIELDSET_EXTRA, [
-            'icon' => 'bi bi-gear',
+            'icon' => 'gear',
             'columns' => '12',
             'fields' => [
                 \FieldFactory::string('custom_css_class', [
@@ -271,7 +271,7 @@ class AuthorBlock extends BaseHtmlBlock {
                 ]),
             ]
         ]);
-        
+
         ob_start();
         ?>
         <div class="row g-4">
@@ -282,7 +282,7 @@ class AuthorBlock extends BaseHtmlBlock {
         <?php
         return ob_get_clean();
     }
-    
+
     private function getDefaultSettings(): array {
         return [
             'avatar' => '',
@@ -306,33 +306,33 @@ class AuthorBlock extends BaseHtmlBlock {
             'padding_bottom' => 40,
         ];
     }
-    
+
     public function validateSettings($settings): array {
         return [true, []];
     }
-    
+
     public function prepareSettings($settings): array {
         if (!is_array($settings)) {
             return $this->getDefaultSettings();
         }
-        
+
         $prepared = array_merge($this->getDefaultSettings(), $settings);
-        
+
         $uploadResult = BlockImageHelper::handleUpload('avatar', $this->getSystemName(), $prepared['avatar'] ?? '');
         if ($uploadResult['success']) {
             $prepared['avatar'] = $uploadResult['value'];
         }
         $prepared['avatar'] = BlockImageHelper::handleDelete('avatar', $prepared['avatar'] ?? '');
         unset($prepared['avatar_file'], $prepared['remove_avatar']);
-        
-        $textFields = ['name', 'role', 'description', 'email', 'phone', 'website', 
+
+        $textFields = ['name', 'role', 'description', 'email', 'phone', 'website',
                        'button_text', 'button_url', 'custom_css_class', 'custom_id'];
         foreach ($textFields as $field) {
             if (isset($prepared[$field])) {
                 $prepared[$field] = trim($prepared[$field]);
             }
         }
-        
+
         if (isset($prepared['social_links']) && is_array($prepared['social_links'])) {
             $filteredLinks = [];
             foreach ($prepared['social_links'] as $link) {
@@ -345,22 +345,22 @@ class AuthorBlock extends BaseHtmlBlock {
             }
             $prepared['social_links'] = $filteredLinks;
         }
-        
+
         $prepared['show_button'] = isset($settings['show_button']) ? (int)$settings['show_button'] : 0;
         $prepared['show_shadow'] = isset($settings['show_shadow']) ? (int)$settings['show_shadow'] : 1;
         $prepared['padding_top'] = (int)($settings['padding_top'] ?? 40);
         $prepared['padding_bottom'] = (int)($settings['padding_bottom'] ?? 40);
-        
+
         return $prepared;
     }
-    
+
     public function getAvatarUrl($settings) {
         if (!empty($settings['avatar'])) {
             return BlockImageHelper::getImageUrl($settings['avatar']);
         }
         return '';
     }
-    
+
     public function processFrontend($settings = [], $templateName = null): string {
         $this->avatarUrl = $this->getAvatarUrl($settings);
         $this->socialLinks = $settings['social_links'] ?? [];

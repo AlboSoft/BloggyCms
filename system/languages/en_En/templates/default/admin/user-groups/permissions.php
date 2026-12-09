@@ -1,5 +1,12 @@
 <?php
 define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_TITLE', 'Permissions: %s');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_GRANTED_LABEL', 'Granted');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_SUBTITLE', 'Choose what members of this group can do on the site. All changes take effect right after saving.');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_STATS', 'of %d permissions');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_SELECT_SECTION', 'All');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_SAVE_HINT', 'Switches change instantly but apply only after saving.');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_SELECT_ALL', 'Select all');
+define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_CLEAR_ALL', 'Clear all');
 define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_BACK_BTN', 'Back to Groups');
 define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_NO_PERMISSIONS_TITLE', 'No permissions available');
 define('LANG_TEMPLATE_USERS_GROUPS_PERMISSIONS_NO_PERMISSIONS_HINT', 'Create permissions.php files in controllers');

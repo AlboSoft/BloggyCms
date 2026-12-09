@@ -1,7 +1,4 @@
 <?php
-/**
-* Template Name: Основной макет
-*/
 
 $maintenanceMode = SettingsHelper::get('general', 'maintenance_mode', false);
 $isAdmin = isset($_SESSION['is_admin']) && $_SESSION['is_admin'];
@@ -61,11 +58,15 @@ $faviconUrl = !empty($favicon) ? BASE_URL . '/' . $favicon : BASE_URL . '/templa
     <?php echo base_front_css(['bootstrap.min','main']); ?>
     <link rel="stylesheet" href="<?php echo get_blocks_css_url(); ?>">
     <?php echo render_front_css(); ?>
+    <script>
+        window.BASE_URL = '<?php echo BASE_URL ?>';
+    </script>
+    <script src="<?php echo BASE_URL; ?>/templates/default/admin/assets/js/bloggy-icons.js"></script>
 </head>
 <body>
 
     <div id="front-notifications-container" class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 9999;"></div>
-    
+
     <?php echo render_html_block('header'); ?>
     <?php echo render_html_block('breadcrumbs'); ?>
 
@@ -80,8 +81,8 @@ $faviconUrl = !empty($favicon) ? BASE_URL . '/' . $favicon : BASE_URL . '/templa
     <?php echo render_front_bottom_js(); ?>
 
     <?php if(isset($_SESSION['toast'])) { ?>
-        <div id="notification-data" 
-             data-message="<?php echo html($_SESSION['toast']['message']); ?>" 
+        <div id="notification-data"
+             data-message="<?php echo html($_SESSION['toast']['message']); ?>"
              data-type="<?php echo html($_SESSION['toast']['type']); ?>"
              style="display: none;"></div>
         <?php unset($_SESSION['toast']); ?>

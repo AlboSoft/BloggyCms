@@ -28,8 +28,8 @@ if(!empty($settings['accent_color'])) {
     $customStyles[] = '--accent-color: ' . html($settings['accent_color']);
     $hex = ltrim($settings['accent_color'], '#');
     if(strlen($hex) === 6) {
-        $rgb = hexdec(substr($hex, 0, 2)) . ', ' . 
-               hexdec(substr($hex, 2, 2)) . ', ' . 
+        $rgb = hexdec(substr($hex, 0, 2)) . ', ' .
+               hexdec(substr($hex, 2, 2)) . ', ' .
                hexdec(substr($hex, 4, 2));
         $customStyles[] = '--accent-rgb: ' . $rgb;
     }
@@ -67,7 +67,7 @@ if(function_exists('bloggy_icon')) {
 
 <section id="<?php echo html($settings['custom_id'] ?? ''); ?>" class="<?php echo $sectionClass; ?>" style="<?php echo implode('; ', $customStyles); ?>">
     <div class="container">
-        
+
         <?php if(!empty($settings['badge']) || !empty($settings['title']) || !empty($settings['description'])) { ?>
             <div class="header">
                 <?php if(!empty($settings['badge'])) { ?>
@@ -81,9 +81,9 @@ if(function_exists('bloggy_icon')) {
                 <?php } ?>
             </div>
         <?php } ?>
-        
+
         <?php if(!empty($tags)) { ?>
-            
+
             <?php if($displayStyle === 'cloud') { ?>
                 <div class="tags-cloud">
                     <?php foreach($tags as $tag) {
@@ -98,7 +98,7 @@ if(function_exists('bloggy_icon')) {
                         <?php if($showPostCount) { ?>
                             <span class="tag-pill-count"><?php echo $tag['posts_count'] ?? 0; ?></span>
                         <?php } ?>
-                        
+
                     </a>
                     <?php } ?>
                 </div>
@@ -117,15 +117,15 @@ if(function_exists('bloggy_icon')) {
                             <?php } elseif($imageStyle === 'icon' && $showIcon) { ?>
                                 <div class="tag-card-icon"><?php echo $tagIcon; ?></div>
                             <?php } ?>
-                            
+
                             <h3 class="tag-card-title">
                                 <span class="tag-hash">#</span><?php echo html($tag['name']); ?>
                             </h3>
-                            
+
                             <?php if($showPostCount) { ?>
                                 <div class="tag-card-meta">
                                     <span class="tag-posts-count">
-                                        <?php echo $tag['posts_count'] ?? 0; ?> 
+                                        <?php echo $tag['posts_count'] ?? 0; ?>
                                         <?php echo plural_form($tag['posts_count'] ?? 0, ['пост', 'поста', 'постов']); ?>
                                     </span>
                                 </div>
@@ -187,7 +187,7 @@ if(function_exists('bloggy_icon')) {
                     <?php } ?>
                 </div>
             <?php } ?>
-            
+
         <?php } else { ?>
             <div class="empty-state">
                 <div class="empty-state-icon">
@@ -199,6 +199,6 @@ if(function_exists('bloggy_icon')) {
                 <p>Пока на сайте нет тегов или они не назначены постам</p>
             </div>
         <?php } ?>
-        
+
     </div>
 </section>

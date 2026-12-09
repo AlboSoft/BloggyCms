@@ -1,5 +1,8 @@
 <?php
 define('LANG_TEMPLATE_PROFILE_ONLINE_TITLE', 'В сети');
+define('LANG_TEMPLATE_PROFILE_LAST_VISIT', 'Последний визит:');
+define('LANG_TEMPLATE_PROFILE_NO_ACTIVITY', 'Ещё не заходил(а) на сайт');
+define('LANG_TEMPLATE_PROFILE_EDIT_BTN_TITLE', 'Настройки профиля');
 define('LANG_TEMPLATE_PROFILE_ABOUT_TITLE', 'О себе');
 define('LANG_TEMPLATE_PROFILE_ABOUT_EMPTY', '%s ещё не добавил информацию о себе.');
 define('LANG_TEMPLATE_PROFILE_ADDITIONAL_TITLE', 'Дополнительно');
@@ -29,4 +32,17 @@ define('LANG_TEMPLATE_PROFILE_GO_TO_POSTS_BTN', 'Перейти к постам'
 define('LANG_TEMPLATE_PROFILE_RESTRICTED_TITLE', 'Доступ ограничен');
 define('LANG_TEMPLATE_PROFILE_RESTRICTED_ADMIN_TEXT', 'У этого пользователя нет закладок, только публикации.');
 define('LANG_TEMPLATE_PROFILE_RESTRICTED_TEXT', 'Вы не можете просматривать закладки этого пользователя');
-define('LANG_TEMPLATE_PROFILE_LOGIN_BTN', 'Войти в систему');
+define('LANG_TEMPLATE_PROFILE_LOGIN_BTN', 'Войти в систему');define('LANG_TEMPLATE_PROFILE_NOTIFICATIONS_BTN', 'Мои уведомления');
+define('LANG_TEMPLATE_PROFILE_BAN_TITLE', 'Аккаунт заблокирован');
+define('LANG_TEMPLATE_PROFILE_BAN_BADGE', 'Забанен');
+define('LANG_TEMPLATE_PROFILE_BAN_BADGE_UNTIL', 'до %s');
+define('LANG_TEMPLATE_PROFILE_BAN_UNTIL', 'Ваш аккаунт заблокирован до %s. Комментирование и реакции недоступны.');
+define('LANG_TEMPLATE_PROFILE_BAN_FOREVER', 'Ваш аккаунт заблокирован бессрочно. Комментирование и реакции недоступны.');
+define('LANG_TEMPLATE_PROFILE_BAN_REASON', 'Причина:');
+define('LANG_TEMPLATE_PROFILE_CREATE_POST_BTN', 'Написать пост');
+define('LANG_TEMPLATE_PROFILE_MY_POSTS_BTN', 'Мои посты');
+define('LANG_TEMPLATE_PROFILE_NO_POSTS_OWN_TEXT', 'Поделитесь первой публикацией — она появится здесь и в общей ленте постов.');
+define('LANG_TEMPLATE_PROFILE_TAB_POSTS', 'Публикации');
+define('LANG_TEMPLATE_PROFILE_TAB_ABOUT', 'О себе');
+define('LANG_TEMPLATE_PROFILE_TAB_ACHIEVEMENTS', 'Достижения');
+define('LANG_TEMPLATE_PROFILE_TAB_BOOKMARKS', 'Закладки');

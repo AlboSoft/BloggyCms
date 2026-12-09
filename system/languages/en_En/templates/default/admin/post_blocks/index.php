@@ -44,3 +44,6 @@ define('LANG_TEMPLATE_POSTBLOCKS_INDEX_PREVIEW_PRESET_LABEL', 'Preset');
 define('LANG_TEMPLATE_POSTBLOCKS_INDEX_TOGGLE_SAVED', 'Block settings updated');
 define('LANG_TEMPLATE_POSTBLOCKS_INDEX_TOGGLE_ERROR', 'Failed to save the setting');
 define('LANG_TEMPLATE_POSTBLOCKS_INDEX_TOGGLE_DISABLED_WARNING', 'The block is disabled and will not appear in the builders');
+define('LANG_TEMPLATE_POSTBLOCKS_INDEX_STAT_FRONTEND', 'on site');
+define('LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_FRONTEND', 'On site');
+define('LANG_TEMPLATE_POSTBLOCKS_INDEX_SWITCH_FRONTEND_HINT', 'Allow using this block when creating posts on the site');

@@ -35,8 +35,8 @@
                     </div>
                     <td class="text-center">
                         <div class="form-check form-switch d-inline-block">
-                            <input type="checkbox" 
-                                class="form-check-input controller-toggle" 
+                            <input type="checkbox"
+                                class="form-check-input controller-toggle"
                                 data-controller="<?php echo $controller['key']; ?>"
                                 <?php echo $controller['is_enabled'] ? 'checked' : ''; ?>
                                 <?php echo isset($controller['is_protected']) && $controller['is_protected'] ? 'disabled' : ''; ?>
@@ -81,14 +81,14 @@
                                     <?php echo LANG_TEMPLATE_CONTROLLERS_INDEX_HAS_SETTINGS; ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if($controller['has_routing']) { ?>
                                 <span class="badge bg-primary text-primary border" title="<?php echo LANG_TEMPLATE_CONTROLLERS_INDEX_HAS_ROUTING_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'signpost-split', '14', '#afcbf5ff', 'me-1'); ?>
                                     <?php echo LANG_TEMPLATE_CONTROLLERS_INDEX_HAS_ROUTING; ?>
                                 </span>
                             <?php } ?>
-                            
+
                             <?php if($controller['is_system']) { ?>
                                 <span class="badge bg-info text-info border" title="<?php echo LANG_TEMPLATE_CONTROLLERS_INDEX_SYSTEM_TITLE; ?>">
                                     <?php echo bloggy_icon('bs', 'shield-fill-check', '14', '#0b7c92ff', 'me-1'); ?>

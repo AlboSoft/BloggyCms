@@ -1,9 +1,5 @@
 <?php
-/**
- * @name Современный
- * @description Стильный шаблон с градиентами и тенями
- * @version 2.0.0
- */
+
 ?>
 
 <?php echo add_frontend_css('/templates/default/front/assets/forms/css/modern.css'); ?>
@@ -16,15 +12,15 @@
                 <p><?php echo nl2br(html($formDescription)); ?></p>
             </div>
         <?php } ?>
-        
+
         <form action="<?php echo html($actionUrl); ?>" method="POST" class="modern-form" enctype="multipart/form-data" id="form-<?php echo html($formSlug); ?>" data-ajax="true">
-            
+
             <input type="hidden" name="form_id" value="<?php echo html($formId); ?>">
             <input type="hidden" name="form_slug" value="<?php echo html($formSlug); ?>">
             <?php if (!empty($csrfToken)) { ?>
                 <input type="hidden" name="csrf_token" value="<?php echo html($csrfToken); ?>">
             <?php } ?>
-            
+
             <div class="form-fields">
                 <?php foreach ($structure as $field) { ?>
                     <?php if ($field['type'] === 'hidden') { ?>
@@ -50,13 +46,13 @@
                                     <?php } ?>
                                 </label>
                             <?php } ?>
-                            
+
                             <?php
                                 $value = html($field['default_value'] ?? '');
                                 $placeholder = html($field['placeholder'] ?? '');
                                 $required = !empty($field['required']) ? 'required' : '';
                             ?>
-                            
+
                             <?php if (in_array($field['type'], ['text', 'email', 'tel', 'number', 'password', 'date'])) { ?>
                                 <input type="<?php echo html($field['type']); ?>" id="field-<?php echo html($field['name']); ?>" name="<?php echo html($field['name']); ?>" class="form-input" value="<?php echo $value; ?>" placeholder="<?php echo $placeholder; ?>" <?php echo $required; ?>>
                             <?php } elseif ($field['type'] === 'textarea') { ?>
@@ -91,7 +87,7 @@
                             <?php } elseif ($field['type'] === 'file') { ?>
                                 <input type="file" id="field-<?php echo html($field['name']); ?>" name="<?php echo html($field['name']); ?>" class="form-file" <?php if (!empty($field['multiple'])) { ?>multiple<?php } ?> <?php if (!empty($field['accept'])) { ?>accept="<?php echo html($field['accept']); ?>"<?php } ?> <?php echo $required; ?>>
                             <?php } ?>
-                            
+
                             <?php if (!empty($options['show_descriptions']) && !empty($field['description'])) { ?>
                                 <small class="field-description"><?php echo html($field['description']); ?></small>
                             <?php } ?>

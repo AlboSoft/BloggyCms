@@ -4,7 +4,7 @@ class GalleryBlockAdmin {
         this.itemsContainer = this.container.querySelector('#gallery-items-container');
         this.addButton = this.container.querySelector('#add-gallery-item');
         this.template = this.container.querySelector('#gallery-template');
-        
+
         if (this.itemsContainer && !this.itemsContainer.hasAttribute('data-initialized')) {
             this.itemsContainer.setAttribute('data-initialized', 'true');
             this.init();
@@ -31,14 +31,14 @@ class GalleryBlockAdmin {
                     this.removeGalleryItem(removeBtn.closest('.gallery-item'));
                 }
             });
-            
+
             this.itemsContainer.addEventListener('change', (e) => {
                 const fileInput = e.target.closest('.gallery-image-input');
                 if (fileInput) {
                     this.showImagePreview(fileInput);
                 }
             });
-            
+
             this.itemsContainer.setAttribute('data-event-bound', 'true');
         }
     }
@@ -59,7 +59,7 @@ class GalleryBlockAdmin {
 
     attachPreviewToExisting() {
         if (!this.itemsContainer) return;
-        
+
         this.itemsContainer.querySelectorAll('.gallery-image-input').forEach(input => {
             if (input.files && input.files.length > 0 && input.files[0]) {
                 this.showImagePreview(input);
@@ -69,24 +69,24 @@ class GalleryBlockAdmin {
 
     addGalleryItem() {
         if (!this.itemsContainer || !this.template) return;
-        
+
         let nextIndex = this.itemsContainer.querySelectorAll('.gallery-item').length;
         let html = this.template.innerHTML.replace(/__INDEX__/g, nextIndex);
-        
+
         const temp = document.createElement('div');
         temp.innerHTML = html;
         const newItem = temp.firstElementChild;
-        
+
         this.itemsContainer.appendChild(newItem);
         this.updateIndices();
-        
+
         const altInput = newItem.querySelector('input[name*="[alt_text]"]');
         if (altInput) altInput.focus();
     }
 
     removeGalleryItem(itemElement) {
         if (!this.itemsContainer) return;
-        
+
         const items = this.itemsContainer.querySelectorAll('.gallery-item');
         if (items.length > 1) {
             itemElement.remove();
@@ -98,11 +98,11 @@ class GalleryBlockAdmin {
 
     showImagePreview(fileInput) {
         if (!fileInput || !fileInput.files || !fileInput.files[0]) return;
-        
+
         const item = fileInput.closest('.gallery-item');
         const previewContainer = item?.querySelector('.new-image-preview');
         const previewImg = previewContainer?.querySelector('.preview-image');
-        
+
         if (previewImg) {
             const reader = new FileReader();
             reader.onload = function(e) {
@@ -111,29 +111,29 @@ class GalleryBlockAdmin {
             };
             reader.readAsDataURL(fileInput.files[0]);
         }
-        
+
     }
 
     updateIndices() {
         if (!this.itemsContainer) return;
-        
+
         const items = this.itemsContainer.querySelectorAll('.gallery-item');
-        
+
         items.forEach((item, idx) => {
             item.setAttribute('data-index', idx);
-            
+
             const fileInput = item.querySelector('.gallery-image-input');
             if (fileInput) fileInput.name = fileInput.name.replace(/gallery_image_\d+/, `gallery_image_${idx}`);
-            
+
             const urlInput = item.querySelector('.gallery-image-url');
             if (urlInput) urlInput.name = `content[images][${idx}][image_url]`;
-            
+
             const altInput = item.querySelector('input[name*="[alt_text]"]');
             if (altInput) altInput.name = `content[images][${idx}][alt_text]`;
-            
+
             const captionInput = item.querySelector('input[name*="[caption]"]');
             if (captionInput) captionInput.name = `content[images][${idx}][caption]`;
-            
+
             const removeCheckbox = item.querySelector('input[type="checkbox"][name*="remove_gallery_image"]');
             if (removeCheckbox) {
                 removeCheckbox.name = `remove_gallery_image_${idx}`;

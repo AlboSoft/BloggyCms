@@ -2,20 +2,12 @@
 
 namespace postblocks\actions;
 
-/**
-* Действие получения списка пресетов для постблока
-* @package postblocks\actions
-*/
 class AdminGetPresets extends PostBlockAction {
-    
-    /**
-    * Метод выполнения получения списка пресетов
-    * @return void
-    */
+
     public function execute() {
 
         header('Content-Type: application/json');
-        
+
         try {
 
             $input = json_decode(file_get_contents('php://input'), true);

@@ -1,7 +1,7 @@
 <?php
     add_admin_js('templates/default/admin/assets/js/controllers/menu-icons.js');
     add_admin_js('templates/default/admin/assets/js/controllers/shortcode-preview.js');
-    
+
     if (!isset($parentItem)) {
         $parentItem = null;
     }
@@ -32,39 +32,39 @@
                             <?php echo sprintf(LANG_TEMPLATE_MENU_ITEM_FORM_PARENT_INFO, html($parentItem['title'])); ?>
                         </div>
                     <?php } ?>
-                    
+
                     <form method="POST" id="item-form">
                         <input type="hidden" name="csrf_token" value="<?php echo $csrf_token; ?>">
-                        
+
                         <div class="mb-4">
                             <label class="form-label">
                                 <?php echo bloggy_icon('bs', 'fonts', '16', '#000', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_TITLE_LABEL; ?>
                                 <span class="text-danger">*</span>
                             </label>
-                            <input type="text" 
-                                   class="form-control form-control-lg" 
-                                   name="title" 
-                                   value="<?php echo html($formData['title'] ?? ''); ?>" 
+                            <input type="text"
+                                   class="form-control form-control-lg"
+                                   name="title"
+                                   value="<?php echo html($formData['title'] ?? ''); ?>"
                                    placeholder="<?php echo LANG_TEMPLATE_MENU_ITEM_FORM_TITLE_PLACEHOLDER; ?>"
                                    maxlength="100"
                                    required>
                         </div>
-                        
+
                         <div class="mb-4">
                             <label class="form-label">
                                 <?php echo bloggy_icon('bs', 'chat-text', '16', '#000', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_DESCRIPTION_LABEL; ?>
                             </label>
-                            <input type="text" 
-                                   class="form-control" 
-                                   name="description" 
-                                   value="<?php echo html($formData['description'] ?? ''); ?>" 
+                            <input type="text"
+                                   class="form-control"
+                                   name="description"
+                                   value="<?php echo html($formData['description'] ?? ''); ?>"
                                    placeholder="<?php echo LANG_TEMPLATE_MENU_ITEM_FORM_DESCRIPTION_PLACEHOLDER; ?>"
                                    maxlength="255">
                             <div class="form-text"><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_DESCRIPTION_HINT; ?></div>
                         </div>
-                        
+
                         <div class="mb-4">
                             <label class="form-label">
                                 <?php echo bloggy_icon('bs', 'link', '16', '#000', 'me-1'); ?>
@@ -72,31 +72,31 @@
                                 <span class="text-danger">*</span>
                             </label>
                             <div class="input-group">
-                                <input type="text" 
-                                       class="form-control" 
-                                       name="url" 
+                                <input type="text"
+                                       class="form-control"
+                                       name="url"
                                        id="item-url"
-                                       value="<?php echo html($formData['url'] ?? ''); ?>" 
+                                       value="<?php echo html($formData['url'] ?? ''); ?>"
                                        placeholder="/page <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_URL_PLACEHOLDER; ?>"
                                        maxlength="255"
                                        required>
                             </div>
                             <div class="form-text"><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_URL_HINT; ?></div>
                         </div>
-                        
+
                         <div class="mb-4">
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <label class="form-label mb-0">
                                     <?php echo bloggy_icon('bs', 'code-slash', '16', '#000', 'me-1'); ?>
                                     <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_SHORTCODES_LABEL; ?>
                                 </label>
-                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none" 
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
                                         data-bs-toggle="collapse" data-bs-target="#shortcodeHelp">
                                     <?php echo bloggy_icon('bs', 'info-circle', '16', '#000', 'me-1'); ?>
                                     <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_SHORTCODES_HELP; ?>
                                 </button>
                             </div>
-                            
+
                             <div class="d-flex flex-wrap gap-1 mb-2" id="shortcode-buttons">
                                 <button type="button" class="btn btn-outline-secondary btn-sm shortcode-btn" data-shortcode="{username}">{username}</button>
                                 <button type="button" class="btn btn-outline-secondary btn-sm shortcode-btn" data-shortcode="{user_id}">{user_id}</button>
@@ -107,7 +107,7 @@
                                 <button type="button" class="btn btn-outline-secondary btn-sm shortcode-btn" data-shortcode="{month}">{month}</button>
                                 <button type="button" class="btn btn-outline-secondary btn-sm shortcode-btn" data-shortcode="{day}">{day}</button>
                             </div>
-                            
+
                             <div class="collapse" id="shortcodeHelp">
                                 <div class="card card-body bg-light p-2 small">
                                     <table class="table table-sm table-borderless mb-0">
@@ -124,13 +124,13 @@
                                     </table>
                                 </div>
                             </div>
-                            
+
                             <div class="shortcode-preview small text-muted mt-2" id="shortcode-preview" style="display: none;">
                                 <?php echo bloggy_icon('bs', 'eye', '16', '#000', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_SHORTCODE_PREVIEW; ?> <span id="preview-text"></span>
                             </div>
                         </div>
-                        
+
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-4">
@@ -148,30 +148,30 @@
                                     </select>
                                 </div>
                             </div>
-                            
+
                             <div class="col-md-6">
                                 <div class="mb-4">
                                     <label class="form-label">
                                         <?php echo bloggy_icon('bs', 'code-slash', '16', '#000', 'me-1'); ?>
                                         <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_CSS_CLASS_LABEL; ?>
                                     </label>
-                                    <input type="text" 
-                                           class="form-control" 
-                                           name="class" 
-                                           value="<?php echo html($formData['class'] ?? ''); ?>" 
-                                           placeholder="my-class another-class" 
+                                    <input type="text"
+                                           class="form-control"
+                                           name="class"
+                                           value="<?php echo html($formData['class'] ?? ''); ?>"
+                                           placeholder="my-class another-class"
                                            maxlength="50">
                                     <div class="form-text"><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_CSS_CLASS_HINT; ?></div>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="border-top pt-4 mt-2">
                             <h6 class="text-muted mb-3">
                                 <?php echo bloggy_icon('bs', 'image', '16', '#000', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_SETTINGS_TITLE; ?>
                             </h6>
-                            
+
                             <div class="row">
                                 <div class="col-md-12">
                                     <label class="form-label">
@@ -179,9 +179,9 @@
                                         <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_LABEL; ?>
                                     </label>
                                     <div class="input-group mb-2">
-                                        <input type="text" 
-                                               class="form-control" 
-                                               id="item-icon-id" 
+                                        <input type="text"
+                                               class="form-control"
+                                               id="item-icon-id"
                                                name="icon_id"
                                                value="<?php echo html($formData['icon']['id'] ?? ''); ?>"
                                                placeholder="<?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_PLACEHOLDER; ?>"
@@ -189,22 +189,22 @@
                                         <input type="hidden" name="icon_set" id="item-icon-set" value="<?php echo html($formData['icon']['set'] ?? 'bs'); ?>">
                                         <input type="hidden" name="icon_size" id="item-icon-size-hidden" value="<?php echo html($formData['icon']['size'] ?? 20); ?>">
                                         <input type="hidden" name="icon_color" id="item-icon-color-hidden" value="<?php echo html($formData['icon']['color'] ?? '#000000'); ?>">
-                                        <button type="button" 
-                                                class="btn btn-outline-primary" 
+                                        <button type="button"
+                                                class="btn btn-outline-primary"
                                                 id="select-icon-btn"
                                                 onclick="window.menuIconManager.openIconSelector()">
                                             <?php echo bloggy_icon('bs', 'images', '16', '#000', 'me-1'); ?>
                                             <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_SELECT_BTN; ?>
                                         </button>
-                                        <button type="button" 
-                                                class="btn btn-outline-danger" 
+                                        <button type="button"
+                                                class="btn btn-outline-danger"
                                                 id="clear-icon-btn">
                                             <?php echo bloggy_icon('bs', 'x-circle', '16', '#000'); ?>
                                         </button>
                                     </div>
                                 </div>
                             </div>
-                            
+
                             <div id="icon-preview" class="text-center mb-3" style="display: <?php echo !empty($formData['icon']['id']) ? 'block' : 'none'; ?>;">
                                 <div id="selected-icon-preview" style="font-size: 48px;">
                                     <?php if (!empty($formData['icon']['id'])) {
@@ -213,39 +213,39 @@
                                 </div>
                                 <small class="text-muted" id="icon-name"><?php echo html($formData['icon']['id'] ?? ''); ?></small>
                             </div>
-                            
+
                             <div class="row mt-2">
                                 <div class="col-md-6">
                                     <label class="form-label small">
                                         <?php echo bloggy_icon('bs', 'rulers', '14', '#000', 'me-1'); ?>
                                         <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_SIZE_LABEL; ?>
                                     </label>
-                                    <input type="number" 
-                                           class="form-control form-control-sm" 
-                                           id="item-icon-size" 
+                                    <input type="number"
+                                           class="form-control form-control-sm"
+                                           id="item-icon-size"
                                            value="<?php echo html($formData['icon']['size'] ?? 20); ?>"
                                            min="8"
                                            max="128">
                                 </div>
-                                
+
                                 <div class="col-md-6">
                                     <label class="form-label small">
                                         <?php echo bloggy_icon('bs', 'palette', '14', '#000', 'me-1'); ?>
                                         <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_COLOR_LABEL; ?>
                                     </label>
-                                    <input type="color" 
-                                           class="form-control form-control-color" 
-                                           id="item-icon-color" 
+                                    <input type="color"
+                                           class="form-control form-control-color"
+                                           id="item-icon-color"
                                            value="<?php echo html($formData['icon']['color'] ?? '#000000'); ?>"
                                            title="<?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_COLOR_TITLE; ?>">
                                 </div>
                             </div>
-                            
+
                             <div class="row mt-4">
                                 <div class="col-md-12">
                                     <div class="form-check form-switch">
-                                        <input class="form-check-input" 
-                                            type="checkbox" 
+                                        <input class="form-check-input"
+                                            type="checkbox"
                                             role="switch"
                                             id="item-icon-only"
                                             name="icon_only"
@@ -261,13 +261,13 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="border-top pt-4 mt-2">
                             <div class="form-check form-switch">
-                                <input class="form-check-input" 
-                                    type="checkbox" 
+                                <input class="form-check-input"
+                                    type="checkbox"
                                     role="switch"
-                                    id="item-extra" 
+                                    id="item-extra"
                                     name="is_extra"
                                     value="1"
                                     <?php echo ($formData['is_extra'] ?? false) ? 'checked' : ''; ?>>
@@ -275,18 +275,18 @@
                                     <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_EXTRA_MENU_ITEM; ?>
                                 </label>
                                 <div class="form-text text-muted small mt-1">
-                                    <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_EXTRA_MENU_HINT; ?> 
+                                    <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_EXTRA_MENU_HINT; ?>
                                     <code class="bg-light px-1 rounded">{li-extra}</code>
                                 </div>
                             </div>
                         </div>
-                        
+
                         <div class="border-top pt-4 mt-2">
                             <h6 class="text-muted mb-3">
                                 <?php echo bloggy_icon('bs', 'shield-lock', '16', '#000', 'me-1'); ?>
                                 <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_VISIBILITY_TITLE; ?>
                             </h6>
-                            
+
                             <div class="row">
                                 <div class="col-md-6">
                                     <label class="form-label small">
@@ -297,7 +297,7 @@
                                     <select class="form-select form-select-sm" id="item-show-to" name="show_to_groups[]" multiple size="4">
                                         <option value=""><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ALL_GROUPS; ?></option>
                                         <?php foreach ($groups as $group) { ?>
-                                            <option value="<?php echo $group['id']; ?>" 
+                                            <option value="<?php echo $group['id']; ?>"
                                                 <?php echo in_array($group['id'], $formData['show_to_groups'] ?? []) ? 'selected' : ''; ?>>
                                                 <?php echo html($group['name']); ?>
                                             </option>
@@ -305,7 +305,7 @@
                                     </select>
                                     <div class="form-text small"><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_SHOW_TO_GROUPS_HINT; ?></div>
                                 </div>
-                                
+
                                 <div class="col-md-6">
                                     <label class="form-label small">
                                         <?php echo bloggy_icon('bs', 'eye-slash', '14', '#000', 'me-1'); ?>
@@ -315,7 +315,7 @@
                                     <select class="form-select form-select-sm" id="item-hide-from" name="hide_from_groups[]" multiple size="4">
                                         <option value=""><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_NO_HIDE; ?></option>
                                         <?php foreach ($groups as $group) { ?>
-                                            <option value="<?php echo $group['id']; ?>" 
+                                            <option value="<?php echo $group['id']; ?>"
                                                 <?php echo in_array($group['id'], $formData['hide_from_groups'] ?? []) ? 'selected' : ''; ?>>
                                                 <?php echo html($group['name']); ?>
                                             </option>
@@ -324,7 +324,7 @@
                                     <div class="form-text small"><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_HIDE_FROM_GROUPS_HINT; ?></div>
                                 </div>
                             </div>
-                            
+
                             <div class="alert alert-info mt-2 p-2 small">
                                 <?php echo bloggy_icon('bs', 'info-circle', '16', '#000', 'me-1'); ?>
                                 <strong><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_PRIORITY_TITLE; ?></strong> <?php echo LANG_TEMPLATE_MENU_ITEM_FORM_PRIORITY_TEXT; ?>
@@ -334,7 +334,7 @@
                 </div>
             </div>
         </div>
-        
+
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white border-0">
@@ -349,7 +349,7 @@
                             <small class="text-muted">ID: <?php echo $menu['id']; ?></small>
                         </div>
                     </div>
-                    
+
                     <?php if (isset($parentItem) && $parentItem) { ?>
                         <div class="mb-3">
                             <label class="form-label"><?php echo LANG_TEMPLATE_MENU_ITEM_FORM_PARENT_LABEL; ?></label>
@@ -362,7 +362,7 @@
                     <?php } ?>
                 </div>
             </div>
-            
+
             <div class="card border-0 shadow-sm">
                 <div class="card-body">
                     <div class="d-grid gap-2">
@@ -398,14 +398,14 @@
                         <span class="input-group-text border-0 bg-light">
                             <?php echo bloggy_icon('bs', 'search', '16', '#000'); ?>
                         </span>
-                        <input type="text" 
-                               id="iconSearchModal" 
-                               class="form-control border-0 bg-light" 
+                        <input type="text"
+                               id="iconSearchModal"
+                               class="form-control border-0 bg-light"
                                placeholder="<?php echo LANG_TEMPLATE_MENU_ITEM_FORM_ICON_SEARCH_PLACEHOLDER; ?>"
                                autocomplete="off">
                     </div>
                 </div>
-                
+
                 <div class="icon-selector-container">
                     <ul class="nav nav-tabs" id="iconSelectorTabs" role="tablist"></ul>
                     <div class="tab-content pt-3" id="iconSelectorTabsContent"></div>

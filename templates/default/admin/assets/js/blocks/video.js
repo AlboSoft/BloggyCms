@@ -1,10 +1,10 @@
 (function() {
     'use strict';
-    
+
     function initVideoBlockForm(container) {
         if (!container || container._videoBlockInitialized) return;
         container._videoBlockInitialized = true;
-        
+
         const typeSelect = container.querySelector('[data-video-type-select]');
         const uploadSection = container.querySelector('[data-upload-section]');
         const externalSection = container.querySelector('[data-external-section]');
@@ -13,19 +13,19 @@
         const urlInput = container.querySelector('[data-video-url-input]');
         const fileInput = container.querySelector('[data-video-file]');
         const videoUrlHidden = container.querySelector('[data-video-url-hidden]');
-        
+
         if (!typeSelect) return;
-        
+
         function updateVisibility() {
             const type = typeSelect.value;
-            
+
             if (uploadSection) {
                 uploadSection.style.display = type === 'upload' ? 'block' : 'none';
             }
             if (externalSection) {
                 externalSection.style.display = type !== 'upload' ? 'block' : 'none';
             }
-            
+
             if (type === 'rutube') {
                 if (urlLabel) urlLabel.textContent = 'Ссылка на видео Rutube';
                 if (urlHint) urlHint.innerHTML = 'Пример: https://rutube.ru/video/private/xxx/ или https://rutube.ru/video/xxx/';
@@ -35,8 +35,7 @@
                 if (urlHint) urlHint.innerHTML = 'Пример: https://vk.com/video-xxx_xxx или https://vk.com/video?z=video-xxx_xxx';
                 if (urlInput) urlInput.placeholder = 'https://vk.com/video...';
             }
-            
-            // Обновляем required атрибуты
+
             if (fileInput) {
                 fileInput.required = (type === 'upload');
             }
@@ -44,17 +43,17 @@
                 urlInput.required = (type !== 'upload');
             }
         }
-        
+
         typeSelect.addEventListener('change', updateVisibility);
-        
+
         updateVisibility();
-        
+
         if (fileInput) {
             fileInput.addEventListener('change', function() {
                 if (this.value && videoUrlHidden) {}
             });
         }
-        
+
         if (urlInput && videoUrlHidden) {
             urlInput.addEventListener('input', function() {
                 if (typeSelect.value !== 'upload') {
@@ -63,18 +62,18 @@
             });
         }
     }
-    
+
     function initAllVideoBlocks() {
         const containers = document.querySelectorAll('[data-video-block]');
         containers.forEach(container => initVideoBlockForm(container));
     }
-    
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', initAllVideoBlocks);
     } else {
         initAllVideoBlocks();
     }
-    
+
     if (typeof window.MutationObserver !== 'undefined') {
         const observer = new MutationObserver(function(mutations) {
             mutations.forEach(function(mutation) {
@@ -92,11 +91,11 @@
                 });
             });
         });
-        
+
         observer.observe(document.body, {
             childList: true,
             subtree: true
         });
     }
-    
+
 })();

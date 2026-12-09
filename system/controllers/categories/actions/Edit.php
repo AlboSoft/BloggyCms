@@ -2,22 +2,14 @@
 
 namespace categories\actions;
 
-/**
-* Действие редактирования существующей категории
-* @package categories\actions
-*/
 class Edit extends CategoryAction {
-    
+
     protected $pageTitle;
-    
-    /**
-    * Метод выполнения редактирования категории
-    * @return void
-    */
+
     public function execute() {
 
         $id = $this->params['id'] ?? null;
-        
+
         if (!$id) {
             \Notification::error(LANG_ACTION_CATEGORIES_EDIT_ID_NOT_SPECIFIED);
             $this->redirect(ADMIN_URL . '/categories');
@@ -26,18 +18,18 @@ class Edit extends CategoryAction {
 
         $this->pageTitle = LANG_ACTION_CATEGORIES_EDIT_PAGE_TITLE;
         $this->addBreadcrumb(LANG_ACTION_CATEGORIES_EDIT_BREADCRUMB_CATEGORIES, ADMIN_URL . '/categories');
-        
+
         try {
             $category = $this->categoryModel->getById($id);
-            
+
             if (!$category) {
                 \Notification::error(LANG_ACTION_CATEGORIES_EDIT_CATEGORY_NOT_FOUND);
                 $this->redirect(ADMIN_URL . '/categories');
                 return;
             }
-            
+
             $this->addBreadcrumb(LANG_ACTION_CATEGORIES_EDIT_BREADCRUMB_EDIT . $category['name']);
-            
+
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 try {
                     $data = [
@@ -50,9 +42,11 @@ class Edit extends CategoryAction {
                         'noindex' => isset($_POST['noindex']) ? 1 : 0,
                         'sort_order' => (int)($_POST['sort_order'] ?? 0),
                         'password_protected' => isset($_POST['password_protected']) ? 1 : 0,
-                        'password' => isset($_POST['password_protected']) && !empty($_POST['password']) 
-                            ? trim($_POST['password']) 
-                            : null
+                        'password' => isset($_POST['password_protected']) && !empty($_POST['password'])
+                            ? trim($_POST['password'])
+                            : null,
+                        'user_posts_mode' => $this->resolveUserPostsMode(),
+                        'allowed_groups' => $this->resolveAllowedGroups()
                     ];
 
                     if (!empty($_FILES['image']['name'])) {
@@ -61,42 +55,42 @@ class Edit extends CategoryAction {
                         $maxSize = 5120;
                         $fileName = \FileUpload::upload($_FILES['image'], $uploadDir, $allowedTypes, $maxSize);
                         $data['image'] = 'categories/' . $fileName;
-                        
+
                         if (!empty($category['image'])) {
                             $oldImagePath = UPLOADS_PATH . '/images/' . $category['image'];
                             \FileUpload::delete($oldImagePath);
                         }
-                    } 
+                    }
                     elseif (isset($_POST['delete_image']) && $_POST['delete_image']) {
                         if (!empty($category['image'])) {
                             $oldImagePath = UPLOADS_PATH . '/images/' . $category['image'];
                             \FileUpload::delete($oldImagePath);
                         }
                         $data['image'] = '';
-                    } 
+                    }
                     else {
                         $data['image'] = $category['image'] ?? '';
                     }
-                    
+
                     if (!isset($_POST['password_protected']) || !$_POST['password_protected']) {
                         $data['password'] = null;
                     }
-                    
+
                     $result = $this->categoryModel->update($id, $data);
-                    
+
                     if (!$result) {
                         throw new \Exception(LANG_ACTION_CATEGORIES_EDIT_UPDATE_FAILED);
                     }
-                    
+
                     $fieldModel = new \FieldModel($this->db);
                     $fieldManager = new \FieldManager($this->db);
                     $customFields = $fieldModel->getActiveByEntityType('category');
-                    
+
                     $currentValues = [];
                     foreach ($customFields as $field) {
                         $currentValues[$field['system_name']] = $fieldModel->getFieldValue(
-                            'category', 
-                            $id, 
+                            'category',
+                            $id,
                             $field['system_name']
                         );
                     }
@@ -104,17 +98,17 @@ class Edit extends CategoryAction {
                     foreach ($customFields as $field) {
                         try {
                             $value = $fieldManager->processFieldValue(
-                                $field, 
-                                $_POST, 
-                                $_FILES, 
+                                $field,
+                                $_POST,
+                                $_FILES,
                                 $currentValues
                             );
-                            
+
                             if ($value !== null) {
-                                $config = is_array($field['config']) 
-                                    ? $field['config'] 
+                                $config = is_array($field['config'])
+                                    ? $field['config']
                                     : json_decode($field['config'] ?? '{}', true);
-                                
+
                                 $fieldModel->saveFieldValue(
                                     'category',
                                     $id,
@@ -126,31 +120,52 @@ class Edit extends CategoryAction {
                             \Notification::error(sprintf(LANG_ACTION_CATEGORIES_EDIT_FIELD_ERROR, $field['name'], $e->getMessage()));
                         }
                     }
-                    
+
                     \Notification::success(LANG_ACTION_CATEGORIES_EDIT_SUCCESS);
                     $this->redirect(ADMIN_URL . '/categories');
                     return;
-                    
+
                 } catch (\Exception $e) {
                     \Notification::error(LANG_ACTION_CATEGORIES_EDIT_ERROR . $e->getMessage());
                     $category = $this->categoryModel->getById($id);
                     $this->render('admin/categories/form', [
-                        'category' => $category, 
+                        'category' => $category,
                         'data' => array_merge($category, $_POST),
                         'pageTitle' => $this->pageTitle
                     ]);
                     return;
                 }
             }
-            
+
             $this->render('admin/categories/form', [
                 'category' => $category,
                 'pageTitle' => $this->pageTitle
             ]);
-            
+
         } catch (\Exception $e) {
             \Notification::error(LANG_ACTION_CATEGORIES_EDIT_LOAD_ERROR . $e->getMessage());
             $this->redirect(ADMIN_URL . '/categories');
         }
+    }
+
+    private function resolveUserPostsMode() {
+        $mode = $_POST['user_posts_mode'] ?? 'all';
+
+        return in_array($mode, ['all', 'groups', 'none'], true) ? $mode : 'all';
+    }
+
+    private function resolveAllowedGroups() {
+        if (($_POST['user_posts_mode'] ?? 'all') !== 'groups') {
+            return null;
+        }
+
+        $groups = $_POST['allowed_groups'] ?? [];
+        if (!is_array($groups)) {
+            return null;
+        }
+
+        $groups = array_values(array_unique(array_map('intval', $groups)));
+
+        return empty($groups) ? null : json_encode($groups);
     }
 }

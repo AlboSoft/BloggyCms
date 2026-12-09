@@ -1,34 +1,31 @@
 <?php
 
-/**
-* Контроллер управления языковыми настройками
-*/
 class LanguageController extends Controller {
-    
+
     public function __construct($db) {
         parent::__construct($db);
     }
-    
+
     public function indexAction() {
         $this->addBreadcrumb(LANG_CONTROLLER_LANGUAGE_BREADCRUMB_DASHBOARD, ADMIN_URL);
         $this->addBreadcrumb(LANG_CONTROLLER_LANGUAGE_BREADCRUMB_LANGUAGE);
-        
+
         $settings = $this->getLanguageSettings();
-        
+
         $this->render('admin/language/index', [
             'settings' => $settings,
             'availableLocales' => $this->getAvailableLocales(),
             'pageTitle' => LANG_CONTROLLER_LANGUAGE_PAGE_TITLE
         ]);
     }
-    
+
     public function saveAction() {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             Notification::error(LANG_CONTROLLER_LANGUAGE_INVALID_METHOD);
             $this->redirect(ADMIN_URL . '/language');
             return;
         }
-        
+
         try {
             $adminLanguage = $_POST['admin_language'] ?? 'ru_RU';
             $siteLanguage = $_POST['site_language'] ?? 'ru_RU';
@@ -38,21 +35,21 @@ class LanguageController extends Controller {
             if (!isset($availableLocales[$adminLanguage]) || !isset($availableLocales[$siteLanguage])) {
                 throw new Exception(LANG_CONTROLLER_LANGUAGE_INVALID_LOCALE);
             }
-            
+
             $generalSettings = $this->settingsModel->get('general');
             $oldAdminLanguage = $generalSettings['admin_language'] ?? 'ru_RU';
             $generalSettings['admin_language'] = $adminLanguage;
             $generalSettings['site_language'] = $siteLanguage;
             $generalSettings['allow_user_language_switch'] = $allowUserSwitch;
             $this->settingsModel->save('general', $generalSettings);
-            
+
             $languageChanged = ($adminLanguage != $oldAdminLanguage);
             if ($languageChanged) {
                 $_SESSION['admin_language'] = $adminLanguage;
             }
-            
+
             Notification::success(LANG_CONTROLLER_LANGUAGE_SAVE_SUCCESS);
-            
+
             if ($languageChanged) {
                 $languageDisplayName = (strcasecmp($adminLanguage, 'en_en') === 0) ? LANG_CONTROLLER_LANGUAGE_ENGLISH : LANG_CONTROLLER_LANGUAGE_RUSSIAN;
                 $htmlLang = htmlspecialchars(strtolower(substr((string)$adminLanguage, 0, 2)), ENT_QUOTES, 'UTF-8');
@@ -240,57 +237,53 @@ class LanguageController extends Controller {
                     </html>';
                 exit;
             }
-            
+
         } catch (Exception $e) {
             Notification::error(LANG_CONTROLLER_LANGUAGE_SAVE_ERROR . $e->getMessage());
         }
-        
+
         $this->redirect(ADMIN_URL . '/language');
     }
-    
+
     private function getLanguageSettings() {
         $generalSettings = $this->settingsModel->get('general');
-        
+
         return [
             'admin_language' => $generalSettings['admin_language'] ?? 'ru_RU',
             'site_language' => $generalSettings['site_language'] ?? 'ru_RU',
             'allow_user_switch' => $generalSettings['allow_user_language_switch'] ?? false
         ];
     }
-    
-    /**
-    * Получение списка доступных языков из папки system/languages
-    * Название языка берется из файла core/Language.php каждого пакета
-    */
+
     private function getAvailableLocales() {
         $locales = [];
         $langPath = SYSTEM_PATH . '/languages';
-        
+
         if (!is_dir($langPath)) {
             return $locales;
         }
-        
+
         $dirs = @scandir($langPath) ?: [];
         foreach ($dirs as $dir) {
             if ($dir === '.' || $dir === '..') continue;
             if (!is_dir($langPath . '/' . $dir)) continue;
-            
+
             $langName = $dir;
             $langFile = $langPath . '/' . $dir . '/core/Language.php';
-            
+
             if (file_exists($langFile)) {
                 $langData = include $langFile;
                 if (is_array($langData) && isset($langData['name'])) {
                     $langName = $langData['name'];
                 }
             }
-            
+
             $locales[$dir] = [
                 'code' => $dir,
                 'name' => $langName
             ];
         }
-        
+
         return $locales;
     }
 }

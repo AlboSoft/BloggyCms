@@ -19,19 +19,19 @@
         <div class="card-body p-0">
             <form method="POST" id="blockForm" enctype="multipart/form-data">
                 <input type="hidden" name="block_type" value="<?php echo $selectedType; ?>">
-                
+
                 <nav class="px-4 pt-4">
                     <div class="nav nav-tabs" id="nav-tab" role="tablist">
                         <button class="nav-link active" id="nav-basic-tab" data-bs-toggle="tab" data-bs-target="#nav-basic" type="button" role="tab" aria-controls="nav-basic" aria-selected="true">
                             <?php echo bloggy_icon('bs', 'info-circle', '16', '#000', 'me-2'); ?>
                             <?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_TAB_BASIC; ?>
                         </button>
-                        
+
                         <button class="nav-link" id="nav-settings-tab" data-bs-toggle="tab" data-bs-target="#nav-settings" type="button" role="tab" aria-controls="nav-settings" aria-selected="false">
                             <?php echo bloggy_icon('bs', 'gear', '16', '#000', 'me-2'); ?>
                             <?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_TAB_SETTINGS; ?>
                         </button>
-                        
+
                         <button class="nav-link" id="nav-assets-tab" data-bs-toggle="tab" data-bs-target="#nav-assets" type="button" role="tab" aria-controls="nav-assets" aria-selected="false">
                             <?php echo bloggy_icon('bs', 'palette', '16', '#000', 'me-2'); ?>
                             <?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_TAB_ASSETS; ?>
@@ -45,10 +45,10 @@
                             <div class="col-md-4">
                                 <div class="mb-4">
                                     <label class="form-label fw-semibold"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_BLOCK_NAME; ?></label>
-                                    <input type="text" 
-                                        name="name" 
-                                        class="form-control form-control-lg" 
-                                        value="<?php echo html($block['name'] ?? ''); ?>" 
+                                    <input type="text"
+                                        name="name"
+                                        class="form-control form-control-lg"
+                                        value="<?php echo html($block['name'] ?? ''); ?>"
                                         placeholder="<?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_BLOCK_NAME_PLACEHOLDER; ?>"
                                         required>
                                     <div class="form-text"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_BLOCK_NAME_HINT; ?></div>
@@ -60,10 +60,10 @@
                                         <?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_SYSTEM_NAME; ?>
                                         <span class="text-danger ms-1">*</span>
                                     </label>
-                                    <input type="text" 
-                                        name="slug" 
-                                        class="form-control" 
-                                        value="<?php echo html($block['slug'] ?? ''); ?>" 
+                                    <input type="text"
+                                        name="slug"
+                                        class="form-control"
+                                        value="<?php echo html($block['slug'] ?? ''); ?>"
                                         placeholder="<?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_SYSTEM_NAME_PLACEHOLDER; ?>"
                                         <?php echo isset($block) ? 'disabled' : ''; ?>
                                         required>
@@ -80,11 +80,11 @@
                                         <label class="form-label fw-semibold"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_TEMPLATE; ?></label>
                                         <select name="template" class="form-select" id="block-template-select">
                                             <?php foreach ($availableTemplates as $templateKey => $templateName) { ?>
-                                                <option value="<?php echo html($templateKey); ?>" 
+                                                <option value="<?php echo html($templateKey); ?>"
                                                     <?php echo ($selectedTemplate == $templateKey) ? 'selected' : ''; ?>>
                                                     <?php 
                                                     $displayName = preg_replace('/\s*\[.*?\]$/', '', $templateName);
-                                                    echo html($displayName); 
+                                                    echo html($displayName);
                                                     ?>
                                                 </option>
                                             <?php } ?>
@@ -96,7 +96,7 @@
                                 </div>
                             <?php } ?>
                         </div>
-                        
+
                         <?php if ($selectedType !== 'DefaultBlock') { ?>
                             <div class="alert alert-info">
                                 <div class="d-flex">
@@ -129,7 +129,7 @@
                                     ?>
                                     <div class="mb-4 p-4 bg-light rounded border">
                                         <div class="form-check form-switch mb-3">
-                                            <input class="form-check-input" type="checkbox" 
+                                            <input class="form-check-input" type="checkbox"
                                                 id="use_fragment" name="settings[use_fragment]" value="1"
                                                 <?php echo $useFragment ? 'checked' : ''; ?>>
                                             <label class="form-check-label fw-semibold" for="use_fragment">
@@ -138,7 +138,7 @@
                                             </label>
                                             <div class="form-text mt-1 ms-4"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_USE_FRAGMENT_HINT; ?></div>
                                         </div>
-                                        
+
                                         <div id="fragment-selector" class="mt-3" style="display: <?php echo $useFragment ? 'block' : 'none'; ?>;">
                                             <div class="row mb-4">
                                                 <div class="col-md-8">
@@ -152,7 +152,7 @@
                                                     <div class="form-text"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_SELECT_FRAGMENT_HINT; ?></div>
                                                 </div>
                                             </div>
-                                            
+
                                             <div id="fragment-shortcodes" class="mt-4" style="display: <?php echo $useFragment ? 'block' : 'none'; ?>;">
                                                 <div class="card border-0 bg-light">
                                                     <div class="card-header bg-white border-bottom py-2">
@@ -172,7 +172,7 @@
                                             </div>
                                         </div>
                                     </div>
-                                    
+
                                     <div class="mb-4" id="html-editor-container">
                                         <label class="form-label fw-semibold d-flex align-items-center">
                                             <?php echo bloggy_icon('bs', 'code', '18', '#0d6efd', 'me-2'); ?>
@@ -326,7 +326,7 @@
                                         class="form-control asset-path-input"
                                         value=""
                                         placeholder="templates/default/front/assets/js/my-block.js">
-                                    <button type="button" class="btn btn-outline-primary select-asset-btn" 
+                                    <button type="button" class="btn btn-outline-primary select-asset-btn"
                                             data-asset-type="js"
                                             data-bs-toggle="tooltip"
                                             title="<?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_SELECT_FROM_FOLDER; ?>">
@@ -373,7 +373,7 @@
                         <div class="modal-content">
                             <div class="modal-header">
                                 <h5 class="modal-title">
-                                    <i class="bi bi-folder2-open me-2"></i>
+                                    <?php echo bloggy_icon('bs', 'folder2-open', null, 'currentColor', 'me-2'); ?>
                                     <span id="asset-modal-title"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_SELECT_FILE; ?></span>
                                 </h5>
                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
@@ -394,14 +394,14 @@
                                     </div>
                                 </div>
                                 <div id="asset-no-files" class="alert alert-warning" style="display: none;">
-                                    <i class="bi bi-exclamation-triangle me-2"></i>
+                                    <?php echo bloggy_icon('bs', 'exclamation-triangle', null, 'currentColor', 'me-2'); ?>
                                     <?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_NO_FILES; ?>
                                 </div>
                             </div>
                             <div class="modal-footer">
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_CANCEL_BTN; ?></button>
                                 <button type="button" class="btn btn-primary" id="asset-manual-path">
-                                    <i class="bi bi-pencil me-1"></i><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_ENTER_PATH; ?>
+                                    <?php echo bloggy_icon('bs', 'pencil', null, 'currentColor', 'me-1'); ?><?php echo LANG_TEMPLATE_HTMLBLOCKS_FORM_ENTER_PATH; ?>
                                 </button>
                             </div>
                         </div>

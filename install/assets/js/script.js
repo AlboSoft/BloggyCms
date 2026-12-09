@@ -15,19 +15,19 @@ function getCurrentLang() {
 function initToggleSwitches() {
     document.querySelectorAll('.toggle-switch').forEach(toggle => {
         let checkbox = null;
-        
+
         const parent = toggle.closest('label');
         if (parent) {
             checkbox = parent.querySelector('input[type="checkbox"]');
         }
-        
+
         if (!checkbox) {
             checkbox = toggle.previousElementSibling;
             if (checkbox && checkbox.type !== 'checkbox') {
                 checkbox = null;
             }
         }
-        
+
         if (!checkbox) {
             let parentElement = toggle.parentElement;
             while (parentElement && !checkbox) {
@@ -35,7 +35,7 @@ function initToggleSwitches() {
                 parentElement = parentElement.parentElement;
             }
         }
-        
+
         if (checkbox && checkbox.type === 'checkbox') {
             const slider = toggle.querySelector('.toggle-slider');
             if (checkbox.checked && slider) {
@@ -43,16 +43,16 @@ function initToggleSwitches() {
             } else if (slider) {
                 slider.style.backgroundColor = '#ccc';
             }
-            
+
             toggle.addEventListener('click', function(e) {
                 e.preventDefault();
                 e.stopPropagation();
-                
+
                 checkbox.checked = !checkbox.checked;
-                
+
                 const changeEvent = new Event('change', { bubbles: true });
                 checkbox.dispatchEvent(changeEvent);
-                
+
                 const sliderEl = this.querySelector('.toggle-slider');
                 if (sliderEl) {
                     if (checkbox.checked) {
@@ -62,7 +62,7 @@ function initToggleSwitches() {
                     }
                 }
             });
-            
+
             checkbox.addEventListener('change', function() {
                 const sliderEl = toggle.querySelector('.toggle-slider');
                 if (sliderEl) {
@@ -81,13 +81,13 @@ function initFormValidation() {
     const forms = document.querySelectorAll('.needs-validation');
     const lang = getCurrentLang();
     const errorMessage = lang === 'ru' ? 'Заполните все обязательные поля' : 'Please fill all required fields';
-    
+
     forms.forEach(form => {
         form.addEventListener('submit', function(event) {
             if (!form.checkValidity()) {
                 event.preventDefault();
                 event.stopPropagation();
-                
+
                 const firstInvalid = form.querySelector(':invalid');
                 if (firstInvalid) {
                     firstInvalid.classList.add('error');
@@ -96,7 +96,7 @@ function initFormValidation() {
                 }
                 return;
             }
-            
+
             const requiredFields = form.querySelectorAll('[required]');
             let hasEmpty = false;
             requiredFields.forEach(field => {
@@ -107,23 +107,23 @@ function initFormValidation() {
                     field.classList.remove('error');
                 }
             });
-            
+
             if (hasEmpty) {
                 event.preventDefault();
                 event.stopPropagation();
                 showNotification(errorMessage, 'error');
                 return;
             }
-            
+
             const submitBtn = form.querySelector('button[type="submit"]');
             if (submitBtn && !submitBtn.disabled) {
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<span class="spinner"></span>';
             }
-            
+
             form.classList.add('was-validated');
         });
-        
+
         form.querySelectorAll('[required]').forEach(field => {
             field.addEventListener('input', function() {
                 this.classList.remove('error');
@@ -135,90 +135,133 @@ function initFormValidation() {
 function initPasswordStrength() {
     const passwordInput = document.getElementById('admin_password');
     if (!passwordInput) return;
-    
+
     const lang = getCurrentLang();
-    const weakText = lang === 'ru' ? 'Слабый пароль' : 'Weak password';
-    const mediumText = lang === 'ru' ? 'Средний пароль' : 'Medium password';
-    const strongText = lang === 'ru' ? 'Надёжный пароль' : 'Strong password';
     const formGroup = passwordInput.closest('.form-group');
-    let strengthContainer = formGroup ? formGroup.querySelector('.password-strength') : null;
+    let strengthContainer = document.getElementById('password-strength')
+        || (formGroup ? formGroup.querySelector('.password-strength') : null);
 
     if (!strengthContainer) {
         strengthContainer = document.createElement('div');
         strengthContainer.className = 'password-strength';
-        strengthContainer.innerHTML = `
-            <div class="strength-meter">
-                <div class="strength-bar" style="width: 0"></div>
-            </div>
-            <div class="strength-text" style="font-size: 0.85rem; color: var(--text-muted);"></div>
-        `;
+        strengthContainer.id = 'password-strength';
+        strengthContainer.setAttribute('data-level', '0');
+        strengthContainer.setAttribute('data-labels', JSON.stringify({
+            1: lang === 'ru' ? 'Очень слабый' : 'Very weak',
+            2: lang === 'ru' ? 'Слабый' : 'Weak',
+            3: lang === 'ru' ? 'Хороший' : 'Good',
+            4: lang === 'ru' ? 'Надёжный' : 'Strong'
+        }));
 
         const passwordWrapper = passwordInput.closest('.password-wrapper');
         (passwordWrapper || passwordInput).insertAdjacentElement('afterend', strengthContainer);
     }
 
-    const strengthBar = strengthContainer.querySelector('.strength-bar');
-    const strengthText = strengthContainer.querySelector('.strength-text');
+    let meter = strengthContainer.querySelector('.strength-meter');
+    if (!meter) {
+        meter = document.createElement('div');
+        meter.className = 'strength-meter';
+        meter.setAttribute('aria-hidden', 'true');
+        strengthContainer.insertBefore(meter, strengthContainer.firstChild);
+    }
+    meter.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+        const segment = document.createElement('span');
+        segment.className = 'strength-segment';
+        meter.appendChild(segment);
+    }
 
-    if (!strengthBar || !strengthText) return;
+    let textEl = strengthContainer.querySelector('.strength-text');
+    if (!textEl) {
+        textEl = document.createElement('div');
+        textEl.className = 'strength-text';
+        textEl.setAttribute('role', 'status');
+        textEl.setAttribute('aria-live', 'polite');
+        strengthContainer.appendChild(textEl);
+    }
+    let labelEl = textEl.querySelector('.strength-text__label');
+    if (!labelEl) {
+        labelEl = document.createElement('span');
+        labelEl.className = 'strength-text__label';
+        textEl.insertBefore(labelEl, textEl.firstChild);
+    }
 
-    const updateStrength = function() {
+    let labels = {};
+    try {
+        labels = JSON.parse(strengthContainer.getAttribute('data-labels') || '{}') || {};
+    } catch (e) {
+        labels = {};
+    }
+    const fallbackLabels = {
+        1: lang === 'ru' ? 'Очень слабый' : 'Very weak',
+        2: lang === 'ru' ? 'Слабый' : 'Weak',
+        3: lang === 'ru' ? 'Хороший' : 'Good',
+        4: lang === 'ru' ? 'Надёжный' : 'Strong'
+    };
+
+    const segments = Array.prototype.slice.call(meter.querySelectorAll('.strength-segment'));
+
+    function getPasswordLevel(password) {
+        if (!password) return 0;
+
+        let score = 0;
+        if (password.length >= 8) score++;
+        if (password.length >= 12) score++;
+        if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+
+        if (password.length < 8) return 1;
+        if (password.length < 10 && score < 3) return 1;
+
+        if (score <= 2) return 1;
+        if (score === 3) return 2;
+        if (score === 4) return 3;
+        return 4;
+    }
+
+    function updateStrength() {
         const password = passwordInput.value;
+        const level = getPasswordLevel(password);
 
-        strengthBar.className = 'strength-bar';
+        strengthContainer.setAttribute('data-level', String(level));
+
+        segments.forEach(function (segment, index) {
+            segment.classList.toggle('is-filled', index < level);
+        });
+
         if (!password) {
-            strengthText.textContent = '';
+            labelEl.textContent = '';
+            strengthContainer.setAttribute('data-level', '0');
             return;
         }
 
-        const strength = calculatePasswordStrength(password);
-        if (strength.score <= 1) {
-            strengthBar.classList.add('weak');
-            strengthText.textContent = weakText;
-        } else if (strength.score === 2) {
-            strengthBar.classList.add('medium');
-            strengthText.textContent = mediumText;
-        } else {
-            strengthBar.classList.add('strong');
-            strengthText.textContent = strongText;
-        }
-    };
+        labelEl.textContent = labels[level] || fallbackLabels[level];
+    }
 
     passwordInput.addEventListener('input', updateStrength);
     updateStrength();
-    
-    function calculatePasswordStrength(password) {
-        let score = 0;
-        
-        if (password.length >= 8) score++;
-        if (password.length >= 12) score++;
-        if (/[A-Z]/.test(password)) score++;
-        if (/[0-9]/.test(password)) score++;
-        if (/[^A-Za-z0-9]/.test(password)) score++;
-        
-        return { score: Math.min(score, 3) };
-    }
 }
 
 function initPasswordToggle() {
     const passwordFields = document.querySelectorAll('input[type="password"]');
     const lang = getCurrentLang();
     const toggleTitle = lang === 'ru' ? 'Показать/скрыть пароль' : 'Show/hide password';
-    
+
     passwordFields.forEach(field => {
         if (field.closest('.password-wrapper')?.querySelector('.password-toggle')) {
             return;
         }
-        
+
         const wrapper = field.parentElement;
-        
+
         if (!wrapper.classList.contains('password-wrapper')) {
             const newWrapper = document.createElement('div');
             newWrapper.className = 'password-wrapper';
             wrapper.parentNode.insertBefore(newWrapper, wrapper);
             newWrapper.appendChild(field);
         }
-        
+
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = 'password-toggle';
@@ -226,15 +269,15 @@ function initPasswordToggle() {
         toggleBtn.innerHTML = '<svg class="icon icon-eye" width="16" height="16" fill="currentColor" style="display: inline-block; vertical-align: middle;"><use href="../templates/default/admin/icons/bs.svg#eye"/></svg>';
         const parent = field.closest('.password-wrapper') || field.parentElement;
         parent.style.position = 'relative';
-        
+
         parent.appendChild(toggleBtn);
-        
+
         toggleBtn.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
             const type = field.getAttribute('type') === 'password' ? 'text' : 'password';
             field.setAttribute('type', type);
-            
+
             const icon = this.querySelector('use');
             if (icon) {
                 const href = type === 'password' ? '../templates/default/admin/icons/bs.svg#eye' : '../templates/default/admin/icons/bs.svg#eye-slash';
@@ -247,9 +290,9 @@ function initPasswordToggle() {
 function initDatabaseTest() {
     const testBtn = document.getElementById('test-connection');
     if (!testBtn) return;
-    
+
     const originalText = testBtn.innerHTML;
-    
+
     testBtn.addEventListener('click', async function() {
         const form = document.getElementById('db-form');
         const formData = new FormData(form);
@@ -258,17 +301,17 @@ function initDatabaseTest() {
         const successText = lang === 'ru' ? 'Подключение успешно!' : 'Connection successful!';
         const errorText = lang === 'ru' ? 'Ошибка' : 'Error';
         const networkErrorText = lang === 'ru' ? 'Ошибка сети' : 'Network error';
-        
+
         this.disabled = true;
         this.innerHTML = '<span class="spinner"></span> ' + checkingText;
-        
+
         try {
             const response = await fetch('ajax/test-connection.php', {
                 method: 'POST',
                 body: formData
             });
             const result = await response.json();
-            
+
             if (result.success) {
                 showNotification(successText, 'success');
             } else {
@@ -286,10 +329,10 @@ function initDatabaseTest() {
 function initProgressIndicator() {
     const progressBar = document.querySelector('.progress-bar');
     if (!progressBar) return;
-    
+
     const step = parseInt(document.body.dataset.step || 1);
     const progress = (step / 4) * 100;
-    
+
     setTimeout(() => {
         progressBar.style.width = progress + '%';
     }, 100);
@@ -298,34 +341,95 @@ function initProgressIndicator() {
 function initAutoDetectUrl() {
     const urlField = document.getElementById('site_url');
     if (!urlField || urlField.value) return;
-    
+
     const protocol = window.location.protocol + '//';
     const host = window.location.host;
     let path = window.location.pathname.split('/install')[0].replace(/\\/g, '/');
     const fullUrl = (protocol + host + path).replace(/\/+$/, '');
-    
+
     urlField.value = fullUrl;
 }
 
+function getNotificationContainer() {
+    let container = document.getElementById('install-notifications');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'install-notifications';
+        container.className = 'install-notifications';
+        container.setAttribute('aria-live', 'polite');
+        container.setAttribute('aria-atomic', 'true');
+        document.body.appendChild(container);
+    }
+    return container;
+}
+
 function showNotification(message, type = 'info') {
+    const lang = getCurrentLang();
+    const titles = {
+        success: lang === 'ru' ? 'Готово' : 'Success',
+        error: lang === 'ru' ? 'Ошибка' : 'Error',
+        warning: lang === 'ru' ? 'Внимание' : 'Warning',
+        info: lang === 'ru' ? 'Уведомление' : 'Notice'
+    };
+    const icons = {
+        success: 'M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 1 0-1.06 1.06l2.613 2.614a.75.75 0 0 0 1.089-.026l4.5-5.25a.75.75 0 0 0-.026-1.06z',
+        error: 'M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z',
+        warning: 'M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5zm.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2z',
+        info: 'M8 16A8 8 0 1 0 8 0a8 8 0 0 0 0 16zm.93-9.412-1 4.705c-.07.34.029.533.304.533.194 0 .487-.07.686-.246l-.088.416c-.287.346-.92.598-1.465.598-.703 0-1.002-.422-.808-1.319l.738-3.468c.064-.293.006-.399-.287-.47l-.451-.081.082-.381 2.29-.287zM8 5.5a1 1 0 1 1 0-2 1 1 0 0 1 0 2z'
+    };
+    const safeType = Object.prototype.hasOwnProperty.call(titles, type) ? type : 'info';
+
+    const container = getNotificationContainer();
+
     const notification = document.createElement('div');
-    notification.className = `alert alert-${type}`;
-    notification.style.cssText = `
-        position: fixed;
-        top: 20px;
-        right: 20px;
-        z-index: 9999;
-        min-width: 300px;
-        animation: slideIn 0.3s ease;
-    `;
-    notification.textContent = message;
-    
-    document.body.appendChild(notification);
-    
-    setTimeout(() => {
-        notification.style.animation = 'slideOut 0.3s ease';
-        setTimeout(() => notification.remove(), 300);
-    }, 5000);
+    notification.className = `install-toast install-toast--${safeType}`;
+    notification.setAttribute('role', 'status');
+
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'install-toast__icon';
+    iconWrap.innerHTML = '<svg width="18" height="18" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="' + icons[safeType] + '"/></svg>';
+
+    const body = document.createElement('div');
+    body.className = 'install-toast__body';
+
+    const title = document.createElement('div');
+    title.className = 'install-toast__title';
+    title.textContent = titles[safeType];
+
+    const text = document.createElement('div');
+    text.className = 'install-toast__text';
+    text.textContent = String(message);
+
+    body.appendChild(title);
+    body.appendChild(text);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'install-toast__close';
+    close.setAttribute('aria-label', lang === 'ru' ? 'Закрыть' : 'Close');
+    close.innerHTML = '<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414z"/></svg>';
+
+    notification.appendChild(iconWrap);
+    notification.appendChild(body);
+    notification.appendChild(close);
+    container.appendChild(notification);
+
+    requestAnimationFrame(function () {
+        notification.classList.add('is-visible');
+    });
+
+    let hideTimer = null;
+    const remove = function () {
+        if (hideTimer) {
+            clearTimeout(hideTimer);
+        }
+        notification.classList.remove('is-visible');
+        notification.classList.add('is-hiding');
+        setTimeout(function () { notification.remove(); }, 260);
+    };
+
+    close.addEventListener('click', remove);
+    hideTimer = setTimeout(remove, 5000);
 }
 
 window.generatePassword = function() {

@@ -11,7 +11,7 @@
             </a>
         </div>
     </div>
-    
+
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-body">
             <form method="get" class="row g-3 align-items-end">
@@ -25,7 +25,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label"><?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_INDEX_FILTER_SEARCH_LABEL; ?></label>
-                    <input type="text" name="search" class="form-control" placeholder="<?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_INDEX_FILTER_SEARCH_PLACEHOLDER; ?>" 
+                    <input type="text" name="search" class="form-control" placeholder="<?php echo LANG_TEMPLATE_USERS_ACHIEVEMENT_INDEX_FILTER_SEARCH_PLACEHOLDER; ?>"
                         value="<?php echo html($_GET['search'] ?? ''); ?>">
                 </div>
                 <div class="col-md-4">
@@ -37,7 +37,7 @@
             </form>
         </div>
     </div>
-    
+
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             <?php if (empty($achievements)) { ?>
@@ -70,16 +70,16 @@
                                 <tr>
                                     <td>
                                         <?php if ($achievement['image']) { ?>
-                                            <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo $achievement['image']; ?>" 
-                                                class="rounded" 
+                                            <img src="<?php echo BASE_URL; ?>/uploads/achievements/<?php echo $achievement['image']; ?>"
+                                                class="rounded"
                                                 style="width: 40px; height: 40px; object-fit: cover;"
                                                 alt="<?php echo html($achievement['name']); ?>">
                                         <?php } else { ?>
-                                            <div class="d-flex align-items-center justify-content-center rounded" 
+                                            <div class="d-flex align-items-center justify-content-center rounded"
                                                 style="width: 40px; height: 40px; background: <?php echo $achievement['icon_color']; ?>;">
                                                 <?php 
                                                 $iconName = str_replace('bi-', '', $achievement['icon']);
-                                                echo bloggy_icon('bs', $iconName, '20', '#fff'); 
+                                                echo bloggy_icon('bs', $iconName, '20', '#fff');
                                                 ?>
                                             </div>
                                         <?php } ?>
@@ -117,8 +117,8 @@
                                                     }
                                                     ?>
                                                     <span class="badge bg-info">
-                                                        <?php echo html($conditionText); ?> 
-                                                        <?php echo html($condition['operator']); ?> 
+                                                        <?php echo html($conditionText); ?>
+                                                        <?php echo html($condition['operator']); ?>
                                                         <?php echo html($condition['value']); ?>
                                                     </span>
                                                 <?php } ?>
