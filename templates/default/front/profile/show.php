@@ -392,7 +392,7 @@ $displayName = $user['display_name'] ?? $user['username'];
                 </div>
 
                 <?php if ($is_own_profile) { ?>
-                    <div class="tab-pane fade" id="profile-bookmarks" role="tabpanel">
+                    <div class="tab-pane fade tg-profile-bookmarks" id="profile-bookmarks" role="tabpanel">
                         <?php if (!empty($bookmarks)) { ?>
                             <div class="tg-bookmarks-list">
                                 <?php foreach ($bookmarks as $post) {
@@ -449,7 +449,8 @@ $displayName = $user['display_name'] ?? $user['username'];
                                             </div>
                                         </div>
 
-                                        <button class="remove-bookmark"
+                                        <button type="button" class="remove-bookmark"
+                                                aria-label="<?php echo html(LANG_TEMPLATE_PROFILE_BOOKMARKS_REMOVE_TITLE); ?>"
                                                 data-post-id="<?php echo (int)$post['id']; ?>"
                                                 title="<?php echo LANG_TEMPLATE_PROFILE_BOOKMARKS_REMOVE_TITLE; ?>">
                                             ✕

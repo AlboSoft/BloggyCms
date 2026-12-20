@@ -3062,7 +3062,8 @@ a:hover {
 }
 
 .tg-profile-bookmarks .tg-bookmarks-list {
-  padding: 16px 20px;
+  display: grid;
+  gap: 12px;
 }
 
 .tg-profile-bookmarks .bookmark-item {
@@ -3072,21 +3073,20 @@ a:hover {
   padding: 16px;
   border: 1px solid #eef2f6;
   border-radius: 10px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   background: #fff;
-  transition: all 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
   position: relative;
 }
 
 .tg-profile-bookmarks .bookmark-item:hover {
   border-color: #d0d9e4;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-  transform: translateY(-2px);
 }
 
 .tg-profile-bookmarks .bookmark-image-link {
-  flex: 0 0 80px;
-  height: 80px;
+  flex: 0 0 120px;
+  height: 90px;
   border-radius: 8px;
   overflow: hidden;
   background: #f8fafc;
@@ -3106,14 +3106,15 @@ a:hover {
 .tg-profile-bookmarks .bookmark-content {
   flex: 1;
   min-width: 0;
+  padding-right: 36px;
 }
 
 .tg-profile-bookmarks .bookmark-category {
   display: inline-block;
   font-size: 11px;
   font-weight: 600;
-  color: #4f46e5;
-  background: #eef2ff;
+  color: #2d527a;
+  background: #eef3f8;
   padding: 3px 8px;
   border-radius: 20px;
   margin-bottom: 8px;
@@ -3124,7 +3125,7 @@ a:hover {
 }
 
 .tg-profile-bookmarks .bookmark-category:hover {
-  background: #4f46e5;
+  background: #2d527a;
   color: #fff;
 }
 
@@ -3142,7 +3143,7 @@ a:hover {
 }
 
 .tg-profile-bookmarks .bookmark-title a:hover {
-  color: #4f46e5;
+  color: #2d527a;
 }
 
 .tg-profile-bookmarks .bookmark-excerpt {
@@ -3152,6 +3153,7 @@ a:hover {
   line-height: 1.5;
   display: -webkit-box;
   -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
 }
 
@@ -3199,13 +3201,11 @@ a:hover {
   justify-content: center;
   cursor: pointer;
   transition: all 0.2s ease;
-  opacity: 0;
-  transform: scale(0.9);
 }
 
-.tg-profile-bookmarks .bookmark-item:hover .remove-bookmark {
-  opacity: 1;
-  transform: scale(1);
+.tg-profile-bookmarks .remove-bookmark:focus-visible {
+  outline: 2px solid #2d527a;
+  outline-offset: 2px;
 }
 
 .tg-profile-bookmarks .remove-bookmark:hover {
@@ -5479,15 +5479,14 @@ a:hover {
 
 @media (max-width: 640px) {
   .tg-profile-bookmarks .bookmark-item {
-    flex-direction: column;
-    align-items: stretch;
+    gap: 12px;
     padding: 12px;
   }
 
   .tg-profile-bookmarks .bookmark-image-link {
-    flex: 0 0 auto;
-    width: 100%;
-    height: 120px;
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
   }
 
   .tg-profile-bookmarks .remove-bookmark {
