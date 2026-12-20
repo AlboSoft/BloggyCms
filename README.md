@@ -39,7 +39,7 @@
 ---
 
 > [!NOTE]
-> Current stable release: **BloggyCMS v1.0.0** (production-ready).
+> Current stable release: **BloggyCMS v1.1.0** (production-ready).
 
 ## Table of contents
 
