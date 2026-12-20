@@ -46,7 +46,7 @@ if ($isLoggedIn && $currentUserId) {
     }
 }
 
-$showNotifications = !empty($settings['show_notifications']);
+$showNotifications = !empty($settings['show_notifications'] ?? 1);
 $notifUnread = 0;
 $notifItems = [];
 $notifUrl = rtrim(BASE_URL, '/') . '/notifications';
